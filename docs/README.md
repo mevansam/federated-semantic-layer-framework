@@ -4,7 +4,7 @@
 
 This folder holds the design documents for the federated enterprise ontology and for the repository, tools, and tests that govern it. The documents follow ASD-STE100 Simplified Technical English.
 
-**Status:** Version 3.1. The documents are drafts for review. Nothing is built. This set includes the corrections of the peer review of set 12022026-0900. Build work starts only after the owners approve the documents and the proposed decisions (see [Build Phase 0](./build-phase-0.md) and the [decision register](./decisions.md)).
+**Status:** Version 3.2. The documents are drafts for review. Nothing is built. This set includes the corrections of the peer reviews of sets 12022026-0900 and 12022026-1302. Build work starts only after the owners approve the documents and the proposed decisions (see [Build Phase 0](./build-phase-0.md) and the [decision register](./decisions.md)).
 
 ## 1. What these documents describe
 
@@ -164,7 +164,7 @@ Each specification has a table of contents near the top. Use it to jump to a Par
 ## 6. Open items that affect all documents
 
 - The base IRI for all artifacts is not decided (placeholder PH-01).
-- The repository model is decided: one monorepository, `semantic-layer-governance`, with folder-level code owners (Q10).
+- The repository model is decided: one monorepository, `federated-semantic-layer-framework`, with folder-level code owners (Q10).
 - Several decisions need review, and some are Critical for Build Phase 0. The decision register lists them in its section "Pending decisions".
 - The worked example is a test fixture in the reserved namespace `{base}test/`. It never enters a release (D-23).
 - Tools fail when a parameter is undecided. They do not use a default.
@@ -177,6 +177,6 @@ Each specification has a table of contents near the top. Use it to jump to a Par
 - When you add a document, add it to the index in Section 2 and to the list at the top of the glossary.
 - Record every decision, question, parameter, and placeholder in the decision register only. Do not copy it into a specification. Use the next free number, and do not reuse a number.
 - When a record becomes Decided, write the decision into the specification section that it affects, and add a link to that section in the record.
-- Put each new version of the set in a new timestamped folder (`MMDDYYYY-HHMM`). Put a review next to the set that it reviews.
+- Put each new working version of the set in a new timestamped folder, `docs/tmp/MMDDYYYY-HHMM/`. Put a review next to the set that it reviews. Copy the approved version in place to `docs/` and commit it.
 - When you add or renumber a section, update the table of contents and the citations in other documents.
 - Keep the specifications consistent. A change in one document can need a change in another.

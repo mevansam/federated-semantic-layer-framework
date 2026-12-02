@@ -188,6 +188,7 @@ The standards layer is the top set of modules that every domain builds on. The s
 | Module template | The starting Turtle file and manifest for a new module (Ontology Design Specification Part E and Appendix E). |
 | Executable | A generated artifact that runs a rule: SHACL shapes, DMN, a formula contract, or a transition table. |
 | Retrieval route | A property of a knowledge rule that says when the runtime retrieves the rule for a question: a governed property in the working ABox, a cue phrase in the question, a value of a named property in the question, or always. |
+| Aggregation function | A function (`crv:Sum`, `crv:Count`, `crv:Min`, `crv:Max`) that turns the values of a multi-value formula input into one value (D-28). |
 | Question slot | A value that a formula reads from the question, for example "the amount of cash to raise". It has a value kind and cue words. Its evidence is the question. |
 | Expansion round | One step in which an agent adds facts to the working ABox. P-16 limits the number. |
 
@@ -206,7 +207,8 @@ The standards layer is the top set of modules that every domain builds on. The s
 | Shared | Owned by the enterprise (standards, hub, shared taxonomies). Used by all domains. |
 | Provider binding module | A module that holds tool descriptors, payload mappings, provider profiles, and system-of-record claims for one or more sub-domain scopes. The data provider owns it. A product-domain folder may store it. |
 | Provider profile | The constraint rules that a data provider owns. They validate the data that the provider tools return. |
-| System-of-record claim | A statement that a system is the authority for certain terms in a scope. |
+| System-of-record claim | A statement that a tool is the primary source of one property in one sub-domain scope (`tlv:SystemOfRecordClaim`). Its value has precedence over the values of secondary sources. |
+| Identity resolution tool | A tool that returns the enterprise identifier for a source key, so that the mappings of other tools mint the same instance IRI (REQ-TLV-5, PH-10). |
 | Data provider | The team or system that supplies data through a tool or API. |
 | Line of sight | The traceable link from a user-facing term through a sub-domain term to a data provider tool. Check V-25 enforces it. |
 | Request context | The values that describe who asks and how, for one request: segment, channel, and jurisdiction. The runtime takes them from the session. They are not facts in the graph. |

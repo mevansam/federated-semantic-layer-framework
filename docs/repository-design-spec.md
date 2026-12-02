@@ -2,7 +2,9 @@
 
 ## Purpose
 
-This document defines the proposed structure of the `semantic-layer-governance` repository. All documents of the specification set use this repository name and the `docs/` folder.
+This document defines the proposed structure of the `federated-semantic-layer-framework` repository. All documents of the specification set use this repository name and the `docs/` folder.
+
+**Version 3.2.** The repository is `federated-semantic-layer-framework`, the repository that holds this specification set. This version adds the `governance/` folder for the governance configuration and the Ontology Decision Records, and the `docs/tmp/` folder for timestamped working versions of the documents.
 
 **Version 3.1.** This version includes the corrections of the peer review of set 12022026-0900: the decided repository model, the product-domain view format, the binding IRI space, the test namespace, and the recorded samples and tool definitions of provider bindings.
 
@@ -37,7 +39,7 @@ This document maps the repository layout to the Governance Tooling Design Specif
 ## Repository layout
 
 ```text
-semantic-layer-governance/
+federated-semantic-layer-framework/
   docs/
     README.md
     governance-tooling-design-spec.md
@@ -48,6 +50,14 @@ semantic-layer-governance/
     open-items-readout.md
     glossary.md
     test-design-spec.md
+    tmp/
+      {MMDDYYYY-HHMM}/      timestamped working versions and their reviews
+
+  governance/
+    config/
+      governance-parameters.yaml
+    odr/
+      ODR-{number}.md
 
   source/
     apps/
@@ -208,7 +218,13 @@ The tree shows the target logical layout. Empty folders may not appear in versio
 
 ### `docs/`
 
-Store approved design specifications, plans, operating instructions, and decision records here.
+Store approved design specifications, plans, operating instructions, and the decision register (`decisions.md`) here.
+
+Store each working version of the documents in its own timestamped folder in `docs/tmp/{MMDDYYYY-HHMM}/`, with the reviews of that version. Copy the approved version in place to `docs/` and commit it. Do not change a timestamped folder after a later version exists.
+
+### `governance/`
+
+Store the governance configuration (`config/governance-parameters.yaml`, Governance Tooling Design Specification Section 20.4 and Appendix E) and the Ontology Decision Records (`odr/ODR-{number}.md`, Section 15) here. The council and the standards governance team own this folder. A change to the configuration needs an accepted ODR (REQ-ODR-1).
 
 Keep design specifications distinct from implementation plans. Update related documents when an approved design decision changes the layout.
 
@@ -338,6 +354,8 @@ This distinction follows the ontology design: business domains define and own ca
 | Reasoning hint | Domain steward |
 | Provider binding and mapping | Data provider; product or service owner manages the product integration context |
 | Governance tools and pipelines | Platform team |
+| Governance configuration and Ontology Decision Records (`governance/`) | Enterprise Ontology Council, with the standards governance team |
+| Decision register (`docs/decisions.md`) | Standards governance team |
 
 Use repository access controls to match these owners. A change must have approval from the owner of every affected resource. Apply additional approvals required by the Governance Tooling Design Specification.
 

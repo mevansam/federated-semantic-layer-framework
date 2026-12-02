@@ -12,6 +12,8 @@ This document extends these specifications:
 
 Read the [Glossary](./glossary.md) for the terms and acronyms that this document uses. This document follows ASD-STE100 Simplified Technical English. It is a design only. Do not build the test tools until the owners have reviewed this document.
 
+**Version 3.2.** This version changes the reasoning profile rules of Section 11 (the fast profile is used by the kind of claim), REQ-TEST-17, and the manifest example of Appendix A. These changes come from the peer review of set 12022026-1302.
+
 **Version 3.1.** This version includes the corrections of the peer review of set 12022026-0900: the OWL 2 EL profile rule for the fast profile (Section 11), the test namespace for fixtures (Section 12), N-Triples term syntax in table results (Section 7), and tests for response-shape isolation and tool definition digests (Section 8). The decision register (`decisions.md`) is the authoritative list of decisions.
 
 ## Table of contents
@@ -397,7 +399,7 @@ The pipeline runs tests at three levels. A test runs at its declared level and a
 
 | Level | When | Scope | Reasoning | Purpose |
 |---|---|---|---|---|
-| Module | Each pull request | Changed module and its imports. Inheritable tests of parents for a changed sub-domain. | `none` and `fast`. `full` when the import closure is outside OWL 2 EL or the test proves an absence (Section 11) | Fast feedback to the author |
+| Module | Each pull request | Changed module and its imports. Inheritable tests of parents for a changed sub-domain. | `none` and `fast`. `full` under the conditions of Section 11 | Fast feedback to the author |
 | Integration | Each integration build | All candidate modules merged | `none`, `fast`, `full`, and `rl` | Find cross-module effects |
 | Release | At the release cut-off, and after the graph load | The release graph set | All, plus the query pack | Prove the release |
 
@@ -428,7 +430,7 @@ sequenceDiagram
 
 **REQ-TEST-16.** A blocking test failure at any level SHALL stop the pipeline at that level. An advisory failure SHALL create a work item for the owner.
 
-**REQ-TEST-17.** The module level SHALL NOT run tests with `reasoning: full` or `reasoning: rl`. Those tests SHALL run at the integration level.
+**REQ-TEST-17.** The module level SHALL NOT run tests with `reasoning: rl`. Those tests SHALL run at the integration level. The module level SHALL run `reasoning: full` only under the conditions of Section 11, inside the time budget of P-20.
 
 **Time budgets.** Each level has a time budget that the platform lead sets (P-20). A test that exceeds its timeout SHALL fail, not hang.
 
@@ -438,19 +440,21 @@ sequenceDiagram
 |---|---|---|---|---|
 | None | `none` | No reasoner | All levels | Structure tests and tests on asserted data |
 | Fast | `fast` | A fast reasoner for the OWL 2 EL profile (an ELK-class reasoner) | Module level and above | Class hierarchy, type inference, quick consistency |
-| Full | `full` | A complete OWL 2 DL reasoner with explanations | Integration level and above | Consistency, unsatisfiable classes, full entailment, disjointness |
+| Full | `full` | A complete OWL 2 DL reasoner with explanations | Integration level and above. Module level under the rules below. | Consistency, unsatisfiable classes, full entailment, disjointness |
 | RL | `rl` | The OWL 2 RL runtime projection and its rule engine | Integration level and above | Behavior that the runtime sees (V-14) |
 
 The platform team selects the reasoner products. The table fixes the behavior.
 
 **Rules**
 
-1. The fast profile is complete only for OWL 2 EL. Before the runner runs a `fast` test, it SHALL test that the import closure is in OWL 2 EL. When the closure is outside OWL 2 EL, the result of the test is `error`. The author changes the test to `reasoning: full`.
-2. A `not-entail` test, and a `consistency` test that expects `consistent`, prove an absence. An incomplete reasoner cannot prove an absence. These tests SHALL use `reasoning: full`. V-32 checks this.
-3. The runner SHALL record the profile and the reasoner version in the report.
-4. V-13 at the module level SHALL use the fast profile when the import closure is in OWL 2 EL, and the full profile when it is not. V-13 at the enterprise level SHALL use the full profile. The time budget of a module-level full run is P-20.
-5. A test of the runtime behavior SHALL use `rl`. A `full` result does not prove the `rl` result.
-6. The platform team MAY select one reasoner that covers OWL 2 EL and OWL 2 RL for the fast profile (Governance and Tooling Specification Q19). The rules above do not change.
+1. The fast profile uses an OWL 2 EL reasoner. It is complete only when the import closure is in OWL 2 EL. Outside OWL 2 EL it ignores the axioms that it does not support. It never derives a false fact from the axioms that it uses. So a fact that it finds is a correct entailment, but a fact that it does not find is not proof of absence.
+2. Before the runner runs a `fast` test, it SHALL test whether the import closure is in OWL 2 EL, and record the result.
+3. **Positive claims** (`cq`, `entail`): when the closure is outside OWL 2 EL and the `fast` test passes, the result is `pass`. When it fails, the runner SHALL run the test again with the full profile. The full result is the result of the test. The report records both runs.
+4. **Absence claims** (`not-entail`, `cq-empty`, `verify` with a reasoner, and `consistency` that expects `consistent`): when the closure is in OWL 2 EL, `fast` is allowed. When the closure is outside OWL 2 EL, the test SHALL use the full profile. A `fast` absence test on a closure outside OWL 2 EL gives `error`.
+5. The runner SHALL record the profile and the reasoner version in the report.
+6. V-13 at the module level SHALL use the fast profile when the import closure is in OWL 2 EL, and the full profile when it is not. Consistency is an absence claim (rule 4). V-13 at the enterprise level SHALL use the full profile. The time budget of a module-level full run is P-20.
+7. A test of the runtime behavior SHALL use `rl`. A `full` result does not prove the `rl` result.
+8. The standards layer, the tool vocabulary, and many domain modules use OWL 2 RL characteristics (inverse, symmetric, and functional properties). They are outside OWL 2 EL. Rules 3 and 4 keep the fast profile useful for positive claims in these modules. The platform team MAY also select one reasoner that covers OWL 2 EL and OWL 2 RL for the fast profile (Q19). The rules above do not change.
 
 ## 12. Test data
 
@@ -655,7 +659,7 @@ The test framework needs tests, so that a bug in the runner does not hide a bug 
 | T-TF-1 | Run a competency question on the fixture with the right expected result | `pass` |
 | T-TF-2 | Change one row of the expected result | `fail` with a difference that shows the row |
 | T-TF-3 | Run the same suite twice | The same results and the same hashes (REQ-TEST-29) |
-| T-TF-4 | `fast` test on a module whose import closure is outside OWL 2 EL | `error` (outside the profile) |
+| T-TF-4 | `entail` test with `reasoning: fast` on a closure outside OWL 2 EL, for a fact that only the full reasoner finds | The runner runs the test again with the full profile. Result `pass`. The report records both runs. |
 | T-TF-5 | `not-entail` test with a data set that is not closed | The manifest check fails (REQ-TEST-3) |
 | T-TF-6 | Sub-domain that breaks an inherited parent test | Pull request blocked (REQ-TEST-14) |
 | T-TF-7 | Sub-domain with a council exception | The test is `quarantined` with an expiry date. Expired: the build fails. |
@@ -668,7 +672,7 @@ The test framework needs tests, so that a bug in the runner does not hide a bug 
 | T-TF-14 | Test data with a client-data pattern | GL-15 fails (REQ-TEST-18) |
 | T-TF-15 | Change an expected result in a pull request | The pull request shows the difference and needs the owner (REQ-TEST-23) |
 | T-TF-16 | Mapping test on an error-response sample | `pass` when the mapping returns the expected error handling |
-| T-TF-17 | `not-entail` test with `reasoning: fast` | V-32 fails (Section 11, rule 2) |
+| T-TF-17 | `not-entail` test with `reasoning: fast` on a closure outside OWL 2 EL | `error` (Section 11, rule 4) |
 | T-TF-18 | Release candidate that contains a fixture module | V-39 fails |
 | T-TF-19 | Expected CSV cell with a prefixed name | V-32 fails (Section 7) |
 | T-TF-20 | `tool` digest test with a changed recorded definition | `pass` when no call is planned and a context gap is recorded |
@@ -746,7 +750,7 @@ tests:
     source: "BQ-{id}"
     module: "{module-iri}"
     level: module
-    reasoning: fast
+    reasoning: full          # an absence claim; use fast only when the closure is in OWL 2 EL (Section 11, rule 4)
     data: [data/single-holder.ttl]
     data_closed: true
     query: cq/joint-accounts.rq

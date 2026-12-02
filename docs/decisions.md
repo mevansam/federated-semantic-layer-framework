@@ -5,7 +5,7 @@
 | Item | Value |
 |---|---|
 | Document | Decision register |
-| Version | 3.1 |
+| Version | 3.2 |
 | Status | In force from Build Phase 0 Stage 0 |
 | Scope | Every design decision, question, parameter, and placeholder of the specification set: decided, needing review, or open |
 | Writing standard | ASD-STE100 Simplified Technical English |
@@ -18,11 +18,11 @@
 - [2. Status summary](#2-status-summary)
 - [3. Pending decisions](#3-pending-decisions)
 - [4. Design decisions](#4-design-decisions)
-  - [D-01](#d-01-canonical-and-sub-domain-ontologies) · [D-02](#d-02-sub-domain-extension-and-depth) · [D-03](#d-03-rule-instances-are-the-source-of-truth) · [D-04](#d-04-one-partitioning-taxonomy) · [D-05](#d-05-ownership-of-the-standards-layer) · [D-06](#d-06-standards-team-and-council-are-separate) · [D-07](#d-07-five-business-rule-kinds) · [D-08](#d-08-order-of-deliverables) · [D-09](#d-09-sub-domains-are-the-line-of-sight-to-data-providers) · [D-10](#d-10-tool-vocabulary-in-the-standards-layer) · [D-11](#d-11-business-rules-and-reasoning-hints) · [D-12](#d-12-operand-scopes-for-formula-inputs) · [D-13](#d-13-working-abox-for-each-question) · [D-14](#d-14-product-domain-views-and-binding-storage) · [D-15](#d-15-request-context-taxonomy-family) · [D-16](#d-16-output-variants-of-a-tool) · [D-17](#d-17-entitlement-boundary) · [D-18](#d-18-tool-descriptors-and-hints-are-governed-items) · [D-19](#d-19-one-governance-configuration-that-fails-closed) · [D-20](#d-20-output-variants-and-context-schemes-are-governed-items) · [D-21](#d-21-tool-definition-digest) · [D-22](#d-22-obqc-is-a-secondary-control) · [D-23](#d-23-reserved-test-namespace-for-fixtures) · [D-24](#d-24-context-schemes-have-the-reference-role) · [D-25](#d-25-binding-iri-space) · [D-26](#d-26-variant-selection-before-the-call-plan) · [D-27](#d-27-concept-valued-jurisdiction-on-rules)
+  - [D-01](#d-01-canonical-and-sub-domain-ontologies) · [D-02](#d-02-sub-domain-extension-and-depth) · [D-03](#d-03-rule-instances-are-the-source-of-truth) · [D-04](#d-04-one-partitioning-taxonomy) · [D-05](#d-05-ownership-of-the-standards-layer) · [D-06](#d-06-standards-team-and-council-are-separate) · [D-07](#d-07-five-business-rule-kinds) · [D-08](#d-08-order-of-deliverables) · [D-09](#d-09-sub-domains-are-the-line-of-sight-to-data-providers) · [D-10](#d-10-tool-vocabulary-in-the-standards-layer) · [D-11](#d-11-business-rules-and-reasoning-hints) · [D-12](#d-12-operand-scopes-for-formula-inputs) · [D-13](#d-13-working-abox-for-each-question) · [D-14](#d-14-product-domain-views-and-binding-storage) · [D-15](#d-15-request-context-taxonomy-family) · [D-16](#d-16-output-variants-of-a-tool) · [D-17](#d-17-entitlement-boundary) · [D-18](#d-18-tool-descriptors-and-hints-are-governed-items) · [D-19](#d-19-one-governance-configuration-that-fails-closed) · [D-20](#d-20-output-variants-and-context-schemes-are-governed-items) · [D-21](#d-21-tool-definition-digest) · [D-22](#d-22-obqc-is-a-secondary-control) · [D-23](#d-23-reserved-test-namespace-for-fixtures) · [D-24](#d-24-context-schemes-have-the-reference-role) · [D-25](#d-25-binding-iri-space) · [D-26](#d-26-variant-selection-before-the-call-plan) · [D-27](#d-27-concept-valued-jurisdiction-on-rules) · [D-28](#d-28-aggregation-in-formula-inputs) · [D-29](#d-29-rule-output-dependency-order)
 - [5. Test design decisions](#5-test-design-decisions)
   - [D-T1](#d-t1-owners-write-competency-questions) · [D-T2](#d-t2-sub-domains-re-run-inherited-parent-tests) · [D-T3](#d-t3-reasoning-profile-for-pull-requests) · [D-T4](#d-t4-one-enterprise-test-runner) · [D-T5](#d-t5-coverage-thresholds-are-parameters)
 - [6. Questions](#6-questions)
-  - [Q1](#q1-relaxation-of-canonical-rules) · [Q2](#q2-approval-of-rule-instance-changes) · [Q3](#q3-rule-changes-that-need-compliance-approval) · [Q4](#q4-lens-taxonomies-of-version-1) · [Q5](#q5-formula-language) · [Q6](#q6-authoring-tools-for-rule-owners) · [Q7](#q7-security-policy-code-as-linked-policy-rules) · [Q8](#q8-release-cadence-and-lanes) · [Q9](#q9-domain-list-and-canonical-ontologies) · [Q10](#q10-repository-model) · [Q11](#q11-registry-product) · [Q12](#q12-repositories-for-sub-domains) · [Q13](#q13-sources-that-serve-a-whole-canonical-scope) · [Q15](#q15-owner-of-tool-registry-links) · [Q16](#q16-source-of-truth-for-metric-definitions) · [Q17](#q17-owner-of-the-use-case-register) · [Q18](#q18-lineage-for-risk-and-regulatory-reporting) · [Q19](#q19-reasoner-for-the-fast-profile) · [Q-O3](#q-o3-new-rtv-relationship-types) · [Q-O4](#q-o4-core-iris-or-fibo-iris-in-domains) · [Q-O6](#q-o6-instance-iri-policy-model) · [Q-O8](#q-o8-monetary-attributes) · [Q-O9](#q-o9-place-of-answer-templates) · [Q-O11](#q-o11-response-when-the-context-is-unknown) · [Q-O12](#q-o12-jurisdiction-scheme-and-iso-3166) · [Q-O13](#q-o13-approval-of-output-variants) · [Q-O14](#q-o14-product-domain-view-format) · [Q-O15](#q-o15-digest-input-of-a-tool-definition) · [Q-T1](#q-t1-format-of-table-results) · [Q-T2](#q-t2-reasoner-products) · [Q-T3](#q-t3-masked-real-values-in-recorded-responses) · [Q-T4](#q-t4-when-the-mutation-check-runs) · [Q-T5](#q-t5-generator-unit-tests) · [Q21](#q21-source-control-identity-and-ci-services) · [Q22](#q22-build-and-release-locations) · [Q23](#q23-access-control-groups-for-code-owners) · [Q24](#q24-first-domain) · [Q25](#q25-governance-metadata-model-requirements)
+  - [Q1](#q1-relaxation-of-canonical-rules) · [Q2](#q2-approval-of-rule-instance-changes) · [Q3](#q3-rule-changes-that-need-compliance-approval) · [Q4](#q4-lens-taxonomies-of-version-1) · [Q5](#q5-formula-language) · [Q6](#q6-authoring-tools-for-rule-owners) · [Q7](#q7-security-policy-code-as-linked-policy-rules) · [Q8](#q8-release-cadence-and-lanes) · [Q9](#q9-domain-list-and-canonical-ontologies) · [Q10](#q10-repository-model) · [Q11](#q11-registry-product) · [Q12](#q12-repositories-for-sub-domains) · [Q13](#q13-sources-that-serve-a-whole-canonical-scope) · [Q15](#q15-owner-of-tool-registry-links) · [Q16](#q16-source-of-truth-for-metric-definitions) · [Q17](#q17-owner-of-the-use-case-register) · [Q18](#q18-lineage-for-risk-and-regulatory-reporting) · [Q19](#q19-reasoner-for-the-fast-profile) · [Q-O3](#q-o3-new-rtv-relationship-types) · [Q-O4](#q-o4-core-iris-or-fibo-iris-in-domains) · [Q-O6](#q-o6-instance-iri-policy-model) · [Q-O8](#q-o8-monetary-attributes) · [Q-O9](#q-o9-place-of-answer-templates) · [Q-O11](#q-o11-response-when-the-context-is-unknown) · [Q-O12](#q-o12-jurisdiction-scheme-and-iso-3166) · [Q-O13](#q-o13-approval-of-output-variants) · [Q-O14](#q-o14-product-domain-view-format) · [Q-O15](#q-o15-digest-input-of-a-tool-definition) · [Q-T1](#q-t1-format-of-table-results) · [Q-T2](#q-t2-reasoner-products) · [Q-T3](#q-t3-masked-real-values-in-recorded-responses) · [Q-T4](#q-t4-when-the-mutation-check-runs) · [Q-T5](#q-t5-generator-unit-tests) · [Q21](#q21-source-control-identity-and-ci-services) · [Q22](#q22-build-and-release-locations) · [Q23](#q23-access-control-groups-for-code-owners) · [Q24](#q24-first-domain) · [Q25](#q25-governance-metadata-model-requirements) · [Q26](#q26-merge-of-facts-across-sub-domains)
 - [7. Parameters](#7-parameters)
   - [P-01](#p-01-enterprise-release-cadence) · [P-02](#p-02-release-cut-off-point) · [P-03](#p-03-council-meeting-cadence) · [P-04](#p-04-forum-cadences) · [P-05](#p-05-expedited-review-response-time) · [P-06](#p-06-finding-response-times) · [P-07](#p-07-publication-objection-window) · [P-08](#p-08-minimum-provisional-period) · [P-09](#p-09-minimum-deprecation-period) · [P-10](#p-10-minimum-test-cases-per-rule-type) · [P-11](#p-11-ai-detector-review) · [P-12](#p-12-standards-review-cadence) · [P-13](#p-13-metric-targets) · [P-14](#p-14-phase-durations) · [P-15](#p-15-taxonomy-refresh-cadences) · [P-16](#p-16-maximum-expansion-rounds) · [P-17](#p-17-triple-store) · [P-18](#p-18-taxonomy-to-ontology-mapping-predicate) · [P-19](#p-19-test-coverage-thresholds) · [P-20](#p-20-test-time-budgets) · [P-21](#p-21-context-combination-limit) · [P-22](#p-22-obqc-rule-thresholds) · [P-23](#p-23-intent-selection-threshold)
 - [8. Placeholders](#8-placeholders)
@@ -109,18 +109,18 @@ The phases are those of Governance Tooling Design Specification Section 23.2. Th
 
 | Type | Decided | Needs review | Open | Total |
 |---|---|---|---|---|
-| Design decisions | 19 | 8 | 0 | 27 |
+| Design decisions | 19 | 10 | 0 | 29 |
 | Test design decisions | 2 | 3 | 0 | 5 |
-| Questions | 27 | 5 | 6 | 38 |
+| Questions | 27 | 5 | 7 | 39 |
 | Parameters | 0 | 0 | 23 | 23 |
 | Placeholders | 0 | 0 | 19 | 19 |
-| **All** | **48** | **16** | **48** | **112** |
+| **All** | **48** | **18** | **49** | **115** |
 
 | Criticality of pending records | Count |
 |---|---|
 | Critical | 10 |
-| High | 14 |
-| Medium | 38 |
+| High | 15 |
+| Medium | 40 |
 | Low | 2 |
 
 ---
@@ -142,13 +142,14 @@ This table lists every record that is Open or Needs review. It is sorted by crit
 | [PH-10](#ph-10-instance-iri-policy) | Instance IRI policy | Open | Critical | Phase 0 Stage 0 (V-40 on the fixture) | Standards governance team, with data providers |
 | [PH-15](#ph-15-payload-mapping-language) | Payload mapping language | Open | Critical | Phase 0 Stage 0 (V-40 on the fixture) | Standards governance team, with data providers |
 | [D-19](#d-19-one-governance-configuration-that-fails-closed) | One governance configuration that fails closed | Needs review | High | Phase 0 Stage 1 (WP-G1 creates the configuration) | Standards governance team; platform team |
+| [D-28](#d-28-aggregation-in-formula-inputs) | Aggregation in formula inputs | Needs review | High | Phase 0 Stage 3 (CRV 1.2 includes `crv:aggregation`) | Standards governance team; business rule owners |
 | [D-T3](#d-t3-reasoning-profile-for-pull-requests) | Reasoning profile for pull requests | Needs review | High | Phase 0 Stage 2 (V-13 and the test runner) | Platform team; standards governance team |
 | [D-T4](#d-t4-one-enterprise-test-runner) | One enterprise test runner | Needs review | High | Phase 0 Stage 2 (WP-G14) | Platform team |
-| [Q-O15](#q-o15-digest-input-of-a-tool-definition) | Digest input of a tool definition | Needs review | High | Phase 0 Stage 2 (V-26) | AI platform team |
 | [Q19](#q19-reasoner-for-the-fast-profile) | Reasoner for the fast profile | Needs review | High | Phase 0 Stage 2 (WP-G2 selects the tools) | Platform team |
 | [Q22](#q22-build-and-release-locations) | Build and release locations | Open | High | Phase 0 Stage 2 (build outputs); Phase 1 (releases) | Platform owners |
 | [Q23](#q23-access-control-groups-for-code-owners) | Access-control groups for code owners | Open | High | Phase 0 Stage 1 | Platform owners; domain owners |
 | [Q25](#q25-governance-metadata-model-requirements) | Governance metadata model requirements | Open | High | Phase 0 Stage 1 (WP-G1 registry) | Standards governance team |
+| [Q-O15](#q-o15-digest-input-of-a-tool-definition) | Digest input of a tool definition | Needs review | High | Phase 0 Stage 2 (V-26) | AI platform team |
 | [P-03](#p-03-council-meeting-cadence) | Council meeting cadence | Open | High | Phase 0 (council charter) | Council charter |
 | [P-20](#p-20-test-time-budgets) | Test time budgets | Open | High | Phase 0 Stage 2 | Platform lead |
 | [PH-02](#ph-02-pinned-fibo-production-release-and-omg-commons-version) | Pinned FIBO Production release and OMG Commons version | Open | High | Phase 0 Stage 3 (WP-O3) | Standards governance team |
@@ -158,11 +159,13 @@ This table lists every record that is Open or Needs review. It is sorted by crit
 | [D-22](#d-22-obqc-is-a-secondary-control) | OBQC is a secondary control | Needs review | Medium | Phase 1 (runtime design update) | AI platform lead; council |
 | [D-24](#d-24-context-schemes-have-the-reference-role) | Context schemes have the REFERENCE role | Needs review | Medium | Phase 1 (context schemes) | Taxonomy owners |
 | [D-26](#d-26-variant-selection-before-the-call-plan) | Variant selection before the call plan | Needs review | Medium | Phase 1 (runtime design update; output variants) | AI platform lead |
+| [D-29](#d-29-rule-output-dependency-order) | Rule output dependency order | Needs review | Medium | Phase 1 (rule executors, V-29) | Standards governance team; AI platform lead |
 | [D-T5](#d-t5-coverage-thresholds-are-parameters) | Coverage thresholds are parameters | Needs review | Medium | Phase 1 (V-33 coverage gate) | Council |
-| [Q-O14](#q-o14-product-domain-view-format) | Product-domain view format | Needs review | Medium | Phase 1 (first product-domain view) | Product owners; standards governance team |
 | [Q16](#q16-source-of-truth-for-metric-definitions) | Source of truth for metric definitions | Needs review | Medium | Phase 1 (first derivation rules used as metrics) | Data governance; council |
 | [Q17](#q17-owner-of-the-use-case-register) | Owner of the use-case register | Needs review | Medium | Phase 1 (first canonical module, REQ-UC-2) | Council |
 | [Q18](#q18-lineage-for-risk-and-regulatory-reporting) | Lineage for risk and regulatory reporting | Open | Medium | Phase 1 (runtime audit record) | Business owners; compliance |
+| [Q26](#q26-merge-of-facts-across-sub-domains) | Merge of facts across sub-domains | Open | Medium | Phase 1 (first question at canonical scope over more than one sub-domain) | Domain owners; AI platform lead |
+| [Q-O14](#q-o14-product-domain-view-format) | Product-domain view format | Needs review | Medium | Phase 1 (first product-domain view) | Product owners; standards governance team |
 | [P-01](#p-01-enterprise-release-cadence) | Enterprise release cadence | Open | Medium | Phase 1 (first enterprise release) | Council |
 | [P-02](#p-02-release-cut-off-point) | Release cut-off point | Open | Medium | Phase 1 | Council |
 | [P-04](#p-04-forum-cadences) | Forum cadences | Open | Medium | Phase 1 | Council |
@@ -542,6 +545,38 @@ Decisions about the structure and behavior of the ontology, its governance, and 
 | Source | Peer review M8 |
 | ODR | Not yet |
 
+### D-28 Aggregation in formula inputs
+
+| Field | Value |
+|---|---|
+| Type | Design decision |
+| Status | Needs review |
+| Criticality | High |
+| Needed by | Phase 0 Stage 3 (CRV 1.2 includes `crv:aggregation`) |
+| Owner | Standards governance team; business rule owners |
+| Proposed decision | A `crv:LinkedScope` or `crv:NeighborhoodScope` input that can have more than one value names an aggregation function (`crv:Sum`, `crv:Count`, `crv:Min`, `crv:Max`). Sum and count give 0 for no value; min and max give no value. Values with different units are not combined. Without an aggregation, more than one value is an error. |
+| Rationale | Formulas such as a household net worth or a goal funded by several accounts need a sum over many values. Every operand scope of version 3.1 binds one value. |
+| If rejected | Keep single-value inputs. Formulas over several accounts need a derived property that a tool provides. |
+| Written in | [Ontology 10.5](./ontology-design-spec.md#105-inputs-operands-and-formulas); [Ontology 18.6](./ontology-design-spec.md#186-business-rules); [Ontology Appendix A](./ontology-design-spec.md#appendix-a-common-rule-vocabulary-12-turtle); [Governance 12.1](./governance-tooling-design-spec.md#121-check-catalog) |
+| Source | Peer review of set 12022026-1302, Risk 1 |
+| ODR | Not yet |
+
+### D-29 Rule output dependency order
+
+| Field | Value |
+|---|---|
+| Type | Design decision |
+| Status | Needs review |
+| Criticality | Medium |
+| Needed by | Phase 1 (rule executors, V-29) |
+| Owner | Standards governance team; AI platform lead |
+| Proposed decision | Rules that read the outputs of other rules (`crv:RuleOutputScope`) run in the order of these dependencies. The dependencies do not form a cycle; V-29 rejects a cycle. |
+| Rationale | The worked example chains rules (the holding term reads the holding days). Version 3.1 did not define the order or reject a cycle. |
+| If rejected | Forbid `crv:RuleOutputScope`. Each rule computes its own inputs. |
+| Written in | [Ontology 10.5](./ontology-design-spec.md#105-inputs-operands-and-formulas); [Ontology 11.6](./ontology-design-spec.md#116-how-an-agent-builds-the-working-abox); [Governance 12.1](./governance-tooling-design-spec.md#121-check-catalog) |
+| Source | Peer review of set 12022026-1302, Risk 1 |
+| ODR | Not yet |
+
 ---
 
 ## 5. Test design decisions
@@ -582,11 +617,11 @@ Decisions about how modules are tested.
 | Needed by | Phase 0 Stage 2 (V-13 and the test runner) |
 | Owner | Platform team; standards governance team |
 | Current decision | Pull request checks use the fast reasoning profile. Full reasoning runs in the integration build (confirmed in version 3.0). |
-| Proposed decision | Pull request checks use the fast reasoning profile when the module import closure is in OWL 2 EL. Otherwise, and for tests that must prove an absence, they use the full profile inside the time budget of P-20. Full reasoning of all modules together runs in the integration build (Section 11). |
-| Rationale | Pull requests stay fast. A fast reasoner is complete only inside OWL 2 EL, so a fast pass outside the profile proves nothing. |
+| Proposed decision | Pull request checks use the fast reasoning profile by the kind of claim. When the import closure is in OWL 2 EL, the fast profile is used for all tests. When it is outside OWL 2 EL, a positive claim that the fast profile proves passes; a positive claim that fails runs again with the full profile; an absence claim and the V-13 consistency check use the full profile, inside the time budget of P-20. Full reasoning of all modules together runs in the integration build. |
+| Rationale | Pull requests stay fast. A fast reasoner is complete only inside OWL 2 EL, but it never derives a false fact from the axioms that it uses. The standards layer, the TLV, and many domain modules use OWL 2 RL characteristics, so most closures are outside OWL 2 EL (peer review of set 12022026-1302, DEF-01). |
 | If rejected | Keep the version 3.0 rule. Record that a fast-profile pass outside OWL 2 EL does not prove consistency. |
 | Written in | [Test 10](./test-design-spec.md#10-execution-levels); [Test 11](./test-design-spec.md#11-reasoning-profiles); [Governance 12.2](./governance-tooling-design-spec.md#122-competency-questions) |
-| Source | Original design; amendment from peer review M7 |
+| Source | Original design; amendment from peer review M7; revised after the peer review of set 12022026-1302 (DEF-01, DEF-02) |
 | ODR | Not yet |
 
 ### D-T4 One enterprise test runner
@@ -867,8 +902,8 @@ Questions for owners. A decided question has a final answer and a link to the se
 | Needed by | Phase 0 Stage 2 (WP-G2 selects the tools) |
 | Owner | Platform team |
 | Question | Which reasoner gives the fast profile: an OWL 2 EL reasoner only, or a reasoner that covers OWL 2 EL and OWL 2 RL together? |
-| Proposed decision | An OWL 2 EL reasoner with the profile test of Section 12.2. Evaluate a combined EL and RL reasoner in WP-G2. |
-| Rationale | Modules outside OWL 2 EL use the slower full profile |
+| Proposed decision | An OWL 2 EL reasoner with the profile test of Section 12.2, used by the kind of claim (D-T3). Evaluate a combined EL and RL reasoner in WP-G2. |
+| Rationale | Most modules are outside OWL 2 EL. Absence claims in those modules use the slower full profile. A combined EL and RL reasoner would cover more of them. |
 | Written in | [Test 11](./test-design-spec.md#11-reasoning-profiles); [Governance 12.2](./governance-tooling-design-spec.md#122-competency-questions) |
 | Source | Peer review M7 |
 | ODR | Not yet |
@@ -1142,6 +1177,21 @@ Questions for owners. A decided question has a final answer and a link to the se
 | Question | Are REQ-GM-1 to REQ-GM-3 of the governance metadata model accepted? |
 | Used in | [Governance 19.2](./governance-tooling-design-spec.md#192-model-and-key-queries) |
 | Source | Repository Design Specification, Build Phase 0, and Governance 24.1 (unnumbered open items in version 3.0) |
+| ODR | Not yet |
+
+### Q26 Merge of facts across sub-domains
+
+| Field | Value |
+|---|---|
+| Type | Question |
+| Status | Open |
+| Criticality | Medium |
+| Needed by | Phase 1 (first question at canonical scope over more than one sub-domain) |
+| Owner | Domain owners; AI platform lead |
+| Question | A question at canonical scope covers every sub-domain that specializes the grounded terms. How do the facts of several sub-domains merge when they describe one shared entity, such as a household or a person? |
+| Guidance | System-of-record claims have a sub-domain scope (REQ-LOS-3), so they do not decide this case. Options: a canonical-scope system-of-record claim that the primary domain owner approves; record each conflicting value as an ambiguity, as REQ-FRM-6 does. Also decide whether `core:asOfDate` comes from the request as-of time instead of from tool output, so that it cannot have several values. |
+| Used in | [Ontology 11.6](./ontology-design-spec.md#116-how-an-agent-builds-the-working-abox); [Ontology 16.6](./ontology-design-spec.md#166-provider-binding-module-the-line-of-sight-to-data-providers) |
+| Source | Peer review of set 12022026-1302, Risk 3 |
 | ODR | Not yet |
 
 ---
@@ -1637,10 +1687,10 @@ Values that the templates and examples mark with `{{PH-nn}}`. Do not replace a p
 | Criticality | Critical |
 | Needed by | Phase 0 Stage 0 (V-40 on the fixture) |
 | Owner | Standards governance team, with data providers |
-| Guidance | Define how payload mappings mint instance IRIs from source keys, so that facts from different tools join (REQ-TLV-5). |
-| Used in | [Ontology 5.2](./ontology-design-spec.md#52-module-types) |
+| Guidance | Define how payload mappings mint instance IRIs from source keys, so that facts from different tools join (REQ-TLV-5). Sources such as planning, CRM, custody, and workplace systems seldom share a natural key. Decide where the shared enterprise identifier comes from. One pattern is an identity resolution tool that returns the enterprise identifier for a source key; other tools take it as a `tlv:PriorToolOutput` input. |
+| Used in | [Ontology 5.2](./ontology-design-spec.md#52-module-types); [Ontology 11.4](./ontology-design-spec.md#114-requirements) |
 | Notes | Related decided question: Q-O6 (one central policy). |
-| Source | Placeholder register, Ontology 20 (version 3.0) |
+| Source | Placeholder register, Ontology 20 (version 3.0); guidance extended after the peer review of set 12022026-1302 (Risk 2) |
 | ODR | Not yet |
 
 ### PH-11 Authorization scope names
@@ -1810,3 +1860,4 @@ Values that the templates and examples mark with `{{PH-nn}}`. Do not replace a p
 |---|---|
 | 3.1 (set 12022026-1302) | First register. Built from the decision tables of the specifications of set 12022026-0900 and the peer-review corrections. |
 | 3.1 (in-place change of set 12022026-1302) | All decisions, questions, parameters, and placeholders moved from the specifications into this register. Duplicates removed and merged. Added criticality, needed by, owner, and section links for every record. Added Q21 to Q25 for open items that had no number. D-19, D-T3, D-T4, and D-T5 changed to Needs review: no owner answer confirmed them, or version 3.1 proposes a change. |
+| 3.2 | Changes from the peer review of set 12022026-1302. New records D-28, D-29, and Q26. D-T3 and Q19 revised: the fast reasoning profile is used by the kind of claim. PH-10 guidance extended with the identity resolution pattern. |

@@ -4,10 +4,10 @@
 | Item | Value |
 |---|---|
 | Document | Enterprise Ontology Governance and Tooling Design Specification |
-| Version | 3.1 |
-| Status | Draft for review. Includes the corrections of the peer review of set 12022026-0900. |
+| Version | 3.2 |
+| Status | Draft for review. Includes the corrections of the peer reviews of sets 12022026-0900 and 12022026-1302. |
 | Scope | How teams own, change, check, release, and govern the enterprise ontology, and the tools that do this |
-| Companion documents | Decision register (`decisions.md`); Enterprise Ontology Design Specification v3.1 (the "Ontology Design Specification"); Detailed Design Specification v2.2 for the runtime semantic query platform (the "runtime design", or "PD") |
+| Companion documents | Decision register (`decisions.md`); Enterprise Ontology Design Specification v3.2 (the "Ontology Design Specification"); Detailed Design Specification v2.2 for the runtime semantic query platform (the "runtime design", or "PD") |
 | Replaces | Parts A, C, D, E, F, and H of the Enterprise Ontology Governance Design Specification v2.2 |
 | Writing standard | ASD-STE100 Simplified Technical English. Technical names keep their standard form. |
 
@@ -94,6 +94,7 @@
     - [WP-G11 Release publisher, agent views, and catalog APIs](#wp-g11-release-publisher-agent-views-and-catalog-apis)
     - [WP-G12 Documentation portal](#wp-g12-documentation-portal)
     - [WP-G14 Test framework](#wp-g14-test-framework)
+    - [WP-G15 Authoring converters](#wp-g15-authoring-converters)
     - [WP-G13 Graph build and load](#wp-g13-graph-build-and-load)
 - [Part H – Measures, plan, and open items](#part-h--measures-plan-and-open-items)
   - [23. Metrics, roadmap, and risks](#23-metrics-roadmap-and-risks)
@@ -167,7 +168,7 @@ The [Glossary](./glossary.md) defines the acronyms, terms, and identifier patter
 | Enterprise check | A check that runs on the integration build of all candidate modules |
 | Finding | The result of a check or detector that needs action: a violation, a conflict, or an ambiguity |
 | Work item | A tracked task with an owner and a due date, created from a finding or a request |
-| Ontology Decision Record (ODR) | The record of a governance decision, kept in the governance repository |
+| Ontology Decision Record (ODR) | The record of a governance decision, kept in `governance/odr/` |
 | Enterprise release | A signed, versioned assembly of approved modules |
 | Product-domain view | A product or service view that composes published terms from canonical or sub-domain ontologies. It is not an ontology or ownership boundary. |
 | Runtime change class | The effect of a change on the runtime: C1 cosmetic, C2 behavioral, C3 semantic (runtime design) |
@@ -557,7 +558,7 @@ The standards governance team owns the catalog. The council approves changes to 
 | V-01 | Syntax of RDF, OWL, SHACL, SKOS, FEEL, DMN, YAML manifests | Module | Parsers | Critical | Yes |
 | V-02 | Required annotations | Module | SHACL meta-shapes (Appendix B) | High | Yes |
 | V-03 | Naming, IRI, and namespace ownership | Module | Meta-shapes, registry lookup | High | Yes |
-| V-04 | Dependency rules DEP-1 to DEP-12 | Module | Import graph and axiom-location analysis | High | Yes |
+| V-04 | Dependency rules DEP-1 to DEP-14 | Module | Import graph and axiom-location analysis | High | Yes |
 | V-05 | Partition rules REQ-PART-1 to 3 | Module | Axiom and import analysis | High | Yes |
 | V-06 | RTV conformance | Module | Property hierarchy analysis | High | Yes |
 | V-07 | CRV conformance: one CRV kind per rule type and hint type; annotation-property use on classes | Module | Class hierarchy and property-kind analysis | High | Yes |
@@ -582,7 +583,7 @@ The standards governance team owns the catalog. The council approves changes to 
 | V-26 | Tool descriptor conforms to the TLV shape, including one `tlv:schemaDigest`; the recorded tool definition has the same digest; descriptor and recorded definition text has no instruction-like content | Module | SHACL (TLV shape), digest compare, text scan (Section 12.6) | High | Yes |
 | V-27 | Tool inputs resolvable; no input dependency cycle; provided terms are in a bound sub-domain | Module and enterprise | SPARQL and graph analysis (Appendix D) | High | Yes |
 | V-28 | Every knowledge rule has a retrieval route; route targets are published properties; cues are language-tagged | Module | SHACL and SPARQL | High | Yes |
-| V-29 | Formula inputs resolvable: each input property is provided by a tool in scope, is a rule output, is a parameter, or is a question slot; constants are parameters; expressions use only library functions | Module and enterprise | Expression parser, registry, tool index | High | Yes |
+| V-29 | Formula inputs resolvable: each input property is provided by a tool in scope, is a rule output, is a parameter, or is a question slot; constants are parameters; expressions use only library functions; aggregation only on linked and neighborhood inputs; no cycle in rule output dependencies | Module and enterprise | Expression parser, registry, tool index | High | Yes |
 | V-30 | No unresolved placeholder (`{{`) in a candidate module | Module | Text scan | Critical | Yes |
 | V-31 | Hint retrieval tests pass: each test question retrieves or does not retrieve the hint as expected | Module and enterprise | Retrieval test runner | High | Yes |
 | V-32 | Test manifest valid: required fields, every file listed, no placeholder in an active test | Module | Manifest schema and file scan (Test Design Specification) | High | Yes |
@@ -597,7 +598,7 @@ The standards governance team owns the catalog. The council approves changes to 
 
 ### 12.2 Competency questions
 
-A competency question is a business question that the ontology must answer. Each canonical ontology and sub-domain keeps a set as executable tests: the question in plain language, a SPARQL query, and the expected result on test data. Competency questions also become example queries for agents. The Test Design Specification ([test-design-spec.md](./test-design-spec.md)) defines the common test format, the test kinds, the tests that each module level owns, inherited parent tests, the reasoning profiles, and the checks V-32 to V-35. V-13 uses the fast reasoning profile at module level and the full profile at enterprise level. The fast profile uses an OWL 2 EL reasoner. Such a reasoner is complete only for OWL 2 EL. Before V-13 uses the fast profile, it tests that the module import closure is in OWL 2 EL. When the closure is outside OWL 2 EL, V-13 uses the full profile for the module, inside the time budget of P-20. A module owner cannot change this to a pass.
+A competency question is a business question that the ontology must answer. Each canonical ontology and sub-domain keeps a set as executable tests: the question in plain language, a SPARQL query, and the expected result on test data. Competency questions also become example queries for agents. The Test Design Specification ([test-design-spec.md](./test-design-spec.md)) defines the common test format, the test kinds, the tests that each module level owns, inherited parent tests, the reasoning profiles, and the checks V-32 to V-35. V-13 uses the fast reasoning profile at module level and the full profile at enterprise level. The fast profile uses an OWL 2 EL reasoner. Such a reasoner is complete only for OWL 2 EL. Before V-13 uses the fast profile, it tests that the module import closure is in OWL 2 EL. When the closure is outside OWL 2 EL, V-13 uses the full profile for the module, inside the time budget of P-20. A module owner cannot change this to a pass. Consistency is an absence claim. The other tests use the fast profile by the kind of claim (Test Design Specification Section 11).
 
 ### 12.3 Semantic diff
 
@@ -851,7 +852,7 @@ sequenceDiagram
 
 ## 15. Ontology Decision Records
 
-Every council decision, every approved override or exception, every placeholder decision, every parameter decision, and every resolution of a High or Critical finding has an ODR in the governance repository. Appendix A gives the template.
+Every council decision, every approved override or exception, every placeholder decision, every parameter decision, and every resolution of a High or Critical finding has an ODR. ODRs are stored in `governance/odr/` of the repository (Repository Design Specification). Appendix A gives the template. The decision register (`decisions.md`) links each decided record to its ODR.
 
 **REQ-ODR-1.** A parameter value or placeholder value SHALL enter the governance configuration only through an accepted ODR. The configuration records the ODR number.
 
@@ -970,7 +971,7 @@ flowchart LR
 
 ### 18.1 Repositories
 
-The repository model is decided (Q10): one monorepository, `semantic-layer-governance`, with folder-level code owners. The Repository Design Specification defines its layout: `source/` for the governance tools and `semantic-model/` for the ontology content. The `semantic-model/` folder separates `shared/` content from `federated/` content. The names `onto-*` in the table are logical areas of the enterprise ontology. They are not separate repositories in the default model. The table gives the folder of each area.
+The repository model is decided (Q10): one monorepository, `federated-semantic-layer-framework`, with folder-level code owners. The Repository Design Specification defines its layout: `source/` for the governance tools and `semantic-model/` for the ontology content. The `semantic-model/` folder separates `shared/` content from `federated/` content. The names `onto-*` in the table are logical areas of the enterprise ontology. They are not separate repositories in the default model. The table gives the folder of each area.
 
 | Logical area | Folder in the repository | Owner | Content |
 |---|---|---|---|
@@ -979,7 +980,7 @@ The repository model is decided (Q10): one monorepository, `semantic-layer-gover
 | `onto-domain-{domain}` | `semantic-model/federated/domains/{domain}/canonical/` | Domain owner | Canonical ontologies, rule catalogs, hint catalogs, ontology tests |
 | `onto-subdomain-{name}` | `semantic-model/federated/domains/{domain}/subdomains/{subdomain}/` | Sub-domain steward | Sub-domain ontologies, rule catalogs, and tests. A sub-domain that needs separate access control MAY move to its own repository. |
 | `onto-product-{product}` | `semantic-model/federated/product-domains/{product-domain}/` | Product or service owner | Product-domain view, intent profiles, product- or service-specific provider binding modules, and tests. Each binding references its approved sub-domain scope or scopes. |
-| `onto-governance` | `source/` and `docs/` | Council and platform team | Governance tools, check catalog, governance configuration, ODRs, council minutes |
+| `onto-governance` | `source/`, `governance/`, and `docs/` | Council and platform team | Governance tools and check catalog (`source/`); governance configuration and ODRs (`governance/`); decision register and council minutes (`docs/`) |
 | `onto-release` | `build/` | Platform team | Release manifests and notes (generated). Do not commit generated content unless the release process requires it. |
 
 In the monorepository, folder-level code owners and path-based pipeline rules replace the access boundary of a separate repository (Section 18.2). If Q10 decides on a polyrepository model, each logical area becomes one repository and the paths stay the same inside it. The module ownership and dependency rules do not change.
@@ -1213,11 +1214,13 @@ The documentation portal is generated from the release. Each page shows the defi
 
 ### 20.4 Governance configuration
 
-**REQ-CFG-1.** All parameter values (Section 24.2) and placeholder decisions SHALL be in one versioned configuration file in the governance repository (Appendix E).
+**REQ-CFG-1.** All parameter values (Section 24.2) and placeholder decisions SHALL be in one versioned configuration file, `governance/config/governance-parameters.yaml` (Appendix E).
 
 **REQ-CFG-2.** Each value SHALL refer to the ODR that decided it.
 
 **REQ-CFG-3.** A tool that needs a value that is not decided SHALL fail closed: it stops, reports the missing parameter, and opens a parameter decision work item. It SHALL NOT use a default value that is not in the configuration.
+
+**REQ-CFG-4.** A tool SHALL read a parameter only when the step that needs it runs. A tool SHALL NOT stop at start because a parameter of another step is undecided. This lets Build Phase 0 run while most parameters are undecided.
 
 ### 20.5 Use-case register and maturity self-assessment
 
@@ -1248,6 +1251,7 @@ flowchart LR
   G3 --> G4["WP-G4<br/>Tool, hint, formula checks"]
   G3 --> G5["WP-G5<br/>Generators"]
   G3 --> G14["WP-G14<br/>Test framework"]
+  G5 --> G15["WP-G15<br/>Authoring converters"]
   G14 --> G6
   G1 --> G10["WP-G10<br/>Taxonomy hub"]
   G4 --> G6["WP-G6<br/>Integration pipeline"]
@@ -1408,6 +1412,16 @@ Each work package gives the dependencies, inputs, steps, outputs, and acceptance
 | Outputs | `onto-test` runner, manifest schema, reports, checks V-32 to V-35 |
 | Acceptance | All tests of Test Design Specification Section 18 pass. The worked example fixture has a test for each test kind. |
 
+### WP-G15 Authoring converters
+
+| Item | Content |
+|---|---|
+| Depends on | WP-G3; WP-G5 for rule instances |
+| Inputs | Section 17 (authoring tools, Q6); Ontology Design Specification Sections 10, 11, and 17 |
+| Steps | 1. Define form and spreadsheet templates for terms, rule instances with parameters and effective dates, reasoning hints, tool descriptors, and system-of-record claims. 2. Build the converters from these templates to CRV, TLV, and `ent` Turtle. 3. Make the conversion deterministic, so that a changed cell gives a small Turtle difference. 4. Render each pull request in readable form for business reviewers: the changed terms, rules, parameters, and effective dates as tables. 5. Run the module pipeline on the converted output. |
+| Outputs | Templates, converters, and the pull request rendering |
+| Acceptance | A rule owner changes a parameter and an effective date in a spreadsheet. The converter gives the Turtle change, the pipeline passes, and the reviewer sees the change as a table. A malformed sheet fails with a message that names the cell. |
+
 ### WP-G13 Graph build and load
 
 | Item | Content |
@@ -1415,7 +1429,7 @@ Each work package gives the dependencies, inputs, steps, outputs, and acceptance
 | Depends on | WP-G6 |
 | Inputs | Appendix F; Ontology Design Specification Sections 5, 14, and 19 |
 | Steps | 1. Build the graph builder CLI and the graph manifest of Appendix F. 2. Build the SSSOM-to-RDF conversion step. 3. Build the graph loader for the approved triple store (P-17). 4. Build the load checks of Section F.9, including GL-17. 5. Build the query pack of Section F.8. 6. Run the acceptance tests of Section F.12 on the end-to-end fixture. |
-| Outputs | `graph-build` CLI, graph manifest schema, loader, query pack, graph snapshot in the release |
+| Outputs | `onto-graph` CLI, graph manifest schema, loader, query pack, graph snapshot in the release |
 | Acceptance | All tests of Section F.12 pass. A graph built twice from the same release is identical. |
 
 ---
@@ -1453,7 +1467,7 @@ The phases are in order of dependency. This document does not define durations. 
 | Phase | Outcomes | Work packages |
 |---|---|---|
 | 0. Foundations | Council chartered. Decision register in force. Parameters needed for Phase 0 decided. Standards layer v1 (core, RTV, CRV 1.2 with business rules and hints, TLV 1.1, `ent`). Module pipeline with the checks of WP-G3. Worked example fixture in the test namespace, with its `tool` test. Taxonomy hub v1 with the partitioning taxonomy. The detailed plan is `build-phase-0.md`. | WP-G1 to WP-G3, WP-G10, WP-G14 (static kinds and `tool`), part of WP-G4 (V-27, V-40 on the fixture), WP-O1 to WP-O4, WP-O8 |
-| 1. First domains | Canonical ontologies for the first domains. Sub-domains and provider binding modules for the first data providers. Rule and hint catalogs with generated executables. Tool, hint, and formula checks. First enterprise release. | WP-G4 to WP-G6, WP-G11, WP-O5 to WP-O7 |
+| 1. First domains | Canonical ontologies for the first domains. Sub-domains and provider binding modules for the first data providers. Rule and hint catalogs with generated executables. Tool, hint, and formula checks. Authoring converters for business owners. First enterprise release. | WP-G4 to WP-G6, WP-G11, WP-G15, WP-O5 to WP-O7 |
 | 2. Federation at scale | Remaining domains. Line-of-business sub-domains. Lens taxonomies. Detector and workflow integration. | WP-G7, WP-G9 |
 | 3. Intelligent governance | AI-assisted detection with measured precision. Full impact analysis. Runtime feedback loop. Documentation portal. | WP-G8, WP-G12 |
 | 4. Optimization | Contributions to FIBO. Promotion of stable sub-domain content to canonical. More automated decisions under council-approved rules. | none |
@@ -1503,13 +1517,14 @@ These changes will be made in the next iteration, after this specification and t
 | §12.5 Domain resolution | Resolve domain and sub-domain scope | Add product-domain views as consumer selections. Keep provider bindings scoped to approved sub-domain ontologies. |
 | §12.3 Grounding, §12.5 Domain resolution | Labels from the pinned ontology | Add lens labels, retrieval cues, and disambiguation entries. Resolve sub-domain scope. |
 | Query IR | Parameters from the question | Fill question slots by value kind and cue (Ontology Design Specification Section 10.5). |
+| Merge of facts | Not defined | Keep the primary-source value of a system-of-record claim (REQ-TLV-11). Merge across sub-domains as Q26 decides. |
 | Tool call and payload alignment | Align the payload to the schema | Select the output variant of each candidate tool by request context before the call plan. Plan with the effective contract (D-26). Compare the live tool definition digest with `tlv:schemaDigest` before each call and fail closed on a mismatch (D-21). Do not put server-supplied tool text in the model context. Check each triple against the variant. Drop triples outside the variant and record a finding (Ontology Design Specification Sections 11.4, 11.6, 11.8, and 11.9). |
 | §12.3 Grounding, intent | Intent from the question | Text and vector indexes give candidates only. Select an intent deterministically (P-23), otherwise CLARIFY. Audit the candidates and scores (Ontology Design Specification REQ-TAX-20). |
 | OBQC | Ontology-based query check with repair | OBQC is a secondary control (D-22). Measure each check rule on recorded questions before it blocks (P-22). Record a baseline of plain retry without OBQC repair. |
 | Entitlement | Policy evaluation | The runtime does not evaluate a `crv:PolicyRule` to grant access. The policy decision point decides (Ontology Design Specification REQ-CTX-11). |
 | §12.8 Tool selection, §17.6 Tool descriptors | Descriptors bound to ontology terms | Use TLV tool descriptors and the working ABox procedure and decision table (Ontology Design Specification Sections 11.6 and 11.7). Order calls by input dependencies. |
 | §10.2 Governed criterion | Rule-catalog lookup | Query the rule and hint catalog API by class, output, effective date, and jurisdiction (D-27). |
-| §12.12 Rules, §12.13 Calculation, §20.2 Formula contract | DMN and formula contracts as bundle assets | Retrieve knowledge rules by retrieval routes. Execute business rules through their executables, with operand scopes. Record rule instance IRI, version, and artifact hash. |
+| §12.12 Rules, §12.13 Calculation, §20.2 Formula contract | DMN and formula contracts as bundle assets | Retrieve knowledge rules by retrieval routes. Execute business rules through their executables, with operand scopes and aggregation (D-28), in the order of their rule output dependencies (D-29). Record rule instance IRI, version, and artifact hash. |
 | Answer composition | Evidence placeholders | Apply answer guidelines, fact summaries, and context gaps. Fill answer templates with evidence references. |
 | §12.9, §12.14 SHACL | Shapes as bundle assets | Shapes are executables of constraint rules and provider profiles. They validate the working ABox. |
 | §18.1 Release bundle | Bundle content list | Build the bundle from an enterprise release, including hint catalogs and tool descriptors. |
@@ -1554,7 +1569,7 @@ PD v2.2 and the MVP backlog still contain availability and latency figures and a
 12. *Data Mesh: a Systematic Gray Literature Review* (federated computational governance) (2023). https://arxiv.org/pdf/2304.01062
 13. Model Context Protocol specification. https://modelcontextprotocol.io/specification
 14. ASD-STE100, *Simplified Technical English*. https://www.asd-ste100.org/
-15. Enterprise Ontology Design Specification v3.1 (companion).
+15. Enterprise Ontology Design Specification v3.2 (companion).
 16. Detailed Design Specification v2.2 – runtime platform (companion).
 
 ---
@@ -1596,6 +1611,17 @@ Pull requests, owners, due dates.
 
 ## Appendix B. SHACL meta-shapes
 
+The pipeline selects the shape set by the module type in the manifest. V-02 and V-06 validate the terms that the module declares. Imported terms are checked in their own module.
+
+| Module type | Shapes |
+|---|---|
+| Standards modules (core, RTV, CRV, TLV, `ent`), extraction and alignment modules | `ent:TermLabelShape`, `ent:ModuleHeaderShape`, `ent:DeprecatedTermShape` |
+| Canonical and sub-domain Entity Schemas | All standards shapes, `ent:DomainTermShape`, `ent:ObjectPropertyRtvShape` (V-06, REQ-RTV-1) |
+| Rule Schemas and rule catalogs | All standards shapes, `ent:DomainTermShape` on rule types and hint types, `ent:KnowledgeRuleRouteShape` |
+| Provider binding and output variant modules | `ent:ModuleHeaderShape`, the TLV shapes (V-26) |
+
+Standards terms are not classified under a partitioning node (REQ-TAX-3 applies to domain terms). Standards properties do not specialize an RTV type (REQ-RTV-1 applies to Entity Schemas).
+
 ```turtle
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -1605,13 +1631,26 @@ Pull requests, owners, due dates.
 @prefix crv:  <https://onto.example/std/crv/> .
 @prefix rt:   <https://onto.example/std/rtv/> .
 
-ent:ClassStandardShape
+ent:TermLabelShape
   a sh:NodeShape ;
-  sh:targetClass owl:Class ;
+  sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty ;
   sh:property [ sh:path skos:prefLabel ; sh:minCount 1 ; sh:uniqueLang true ;
                 sh:message "V-02: one preferred label per language." ] ;
   sh:property [ sh:path skos:definition ; sh:minCount 1 ;
-                sh:message "V-02: definition required." ] ;
+                sh:message "V-02: definition required." ] .
+
+ent:ModuleHeaderShape
+  a sh:NodeShape ;
+  sh:targetClass owl:Ontology ;
+  sh:property [ sh:path owl:versionIRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path ent:owner ; sh:minCount 1 ;
+                sh:message "V-02: the module needs a registered owner." ] ;
+  sh:property [ sh:path ent:maturity ; sh:minCount 1 ;
+                sh:message "V-02: the module needs a maturity." ] .
+
+ent:DomainTermShape
+  a sh:NodeShape ;
+  sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty ;
   sh:property [ sh:path ent:owner ; sh:minCount 1 ;
                 sh:message "V-02: registered owner required." ] ;
   sh:property [ sh:path ent:classifiedUnder ; sh:minCount 1 ;
@@ -1675,7 +1714,8 @@ PREFIX owl:  <http://www.w3.org/2002/07/owl#>
 PREFIX crv:  <https://onto.example/std/crv/>
 SELECT ?type (COUNT(DISTINCT ?kind) AS ?kinds) WHERE {
   ?type a owl:Class ; rdfs:subClassOf+ crv:KnowledgeRule .
-  FILTER(STRSTARTS(STR(?type), "https://onto.example/dom/") || STRSTARTS(STR(?type), "https://onto.example/sub/"))
+  # The check builds the pattern from PH-01. It covers production and fixture namespaces ({base}test/, D-23).
+  FILTER(REGEX(STR(?type), "^https://onto\\.example/(test/)?(dom|sub)/"))
   OPTIONAL {
     ?type rdfs:subClassOf+ ?kind .
     VALUES ?kind { crv:ConstraintRule crv:DerivationRule crv:DecisionRule crv:StateTransitionRule crv:PolicyRule
@@ -1736,7 +1776,7 @@ SELECT ?rule ?prop WHERE {
 ## Appendix E. Governance configuration template
 
 ```yaml
-# onto-governance/config/governance-parameters.yaml
+# governance/config/governance-parameters.yaml
 # Every value starts as "undecided". A tool that reads an undecided value fails closed (REQ-CFG-3).
 version: "0.1.0"
 parameters:
@@ -2049,7 +2089,7 @@ build/graph/
 | 6 | ROBOT with an OWL reasoner |
 | 8 | `source/libs/graph` writer and hasher |
 
-The builder code goes in `source/libs/graph/`. The command-line program goes in `source/apps/cli/graph-build/`.
+The builder code goes in `source/libs/graph/`. The command-line program `onto-graph` goes in `source/apps/cli/onto-graph/`.
 
 ### F.6 Load procedure
 
@@ -2118,7 +2158,7 @@ The design allows OWL reasoning only on `tbox` graphs. The taxonomy, mapping, pr
 
 ### F.8 Query patterns
 
-Agents and tools use SPARQL over the release dataset. The manifest names the graphs. Queries should use `FROM NAMED` clauses that the query pack generates from the manifest, or a union default graph that the store builds from the manifest. The queries below show the patterns. They use the prefixes of the Ontology Design Specification (Table 5-1).
+Agents and tools use SPARQL over the release dataset. The manifest names the graphs. Queries SHALL use `FROM` and `FROM NAMED` clauses that the query pack and the runtime APIs generate from the release manifest. They SHALL NOT rely on the default graph of the store: stores differ, and a union default graph can mix the graphs of several releases. The queries below show the patterns. They use the prefixes of the Ontology Design Specification (Table 5-1).
 
 **Pattern 1. From an intent to the resources of an agent route**
 

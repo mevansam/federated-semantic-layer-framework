@@ -4,10 +4,10 @@
 | Item | Value |
 |---|---|
 | Document | Enterprise Ontology Design Specification |
-| Version | 3.1 |
-| Status | Draft for review. Includes the corrections of the peer review of set 12022026-0900. |
+| Version | 3.2 |
+| Status | Draft for review. Includes the corrections of the peer reviews of sets 12022026-0900 and 12022026-1302. |
 | Scope | The structure of the enterprise ontology and the common vocabularies that all teams use |
-| Companion documents | Decision register (`decisions.md`); Enterprise Ontology Governance and Tooling Design Specification v3.1 (the "Governance and Tooling Specification"); Detailed Design Specification v2.2 for the runtime semantic query platform (the "runtime design", or "PD") |
+| Companion documents | Decision register (`decisions.md`); Enterprise Ontology Governance and Tooling Design Specification v3.2 (the "Governance and Tooling Specification"); Detailed Design Specification v2.2 for the runtime semantic query platform (the "runtime design", or "PD") |
 | Replaces | Parts B and G of the Enterprise Ontology Governance Design Specification v2.2 |
 | Writing standard | ASD-STE100 Simplified Technical English. Technical names keep their standard form. |
 
@@ -186,7 +186,7 @@ The [Glossary](./glossary.md) defines the acronyms, terms, and identifier patter
 | Data concept | A SKOS concept that classifies an information subject for discovery. The canonical Entity Schema remains the authority for business meaning. |
 | Intent navigation profile | A governed set of links from one intent to capabilities, product views, ontology terms, data concepts, and approved scopes. It guides discovery. It does not provide evidence. |
 | Request context | The set of context concepts that describe one request: at most one concept from each context scheme (segment, channel, jurisdiction). It is runtime data, not a fact about a customer. |
-| Context scheme | A LENS concept scheme for one dimension of request context: segment, channel, or jurisdiction. |
+| Context scheme | A REFERENCE concept scheme for one dimension of request context: segment, channel, or jurisdiction (D-24, in review). |
 | Process model | A representation of ordered process activities, branches, and transitions. Use it when journey sequence matters. Do not use SKOS hierarchy for sequence. |
 | Data asset | A dataset or data service described in an approved catalog. It is distinct from a business term and a provider field mapping. |
 | Domain | A subject area of the business with one accountable owner. |
@@ -812,6 +812,17 @@ classDiagram
 | `crv:ParameterScope` | A governed parameter value of the rule, for example a holding-period threshold | `crv:fromParameter` |
 | `crv:RuleOutputScope` | The output of another rule instance for the same subject, for example the days held, read by a holding-term decision | `crv:boundTo` (the rule instance), `crv:inputName` equal to the output name |
 
+**Aggregation.** A `crv:LinkedScope` or `crv:NeighborhoodScope` input can have more than one value, for example the balances of all accounts that fund one goal. Such an input SHALL name an aggregation function with `crv:aggregation` (D-28). The function turns the values into one value:
+
+| Aggregation | Result | Result when there is no value |
+|---|---|---|
+| `crv:Sum` | The sum of the values | `0` in the unit of the property |
+| `crv:Count` | The number of values | `0` |
+| `crv:Min` | The smallest value | No value. REQ-FRM-1 applies. |
+| `crv:Max` | The largest value | No value. REQ-FRM-1 applies. |
+
+Values in different units are not added. When the values of a `crv:Sum`, `crv:Min`, or `crv:Max` input have more than one `ent:unit` value, the formula does not run, and the runtime records the ambiguity.
+
 **REQ-FRM-1.** A formula SHALL run only when every required input has a value from its scope. When a required input has no value, the formula does not run, and the answer states which fact is missing.
 
 **REQ-FRM-2.** Regulatory and policy constants SHALL be `crv:Parameter` individuals with an authority. They SHALL NOT be literals inside an expression.
@@ -824,7 +835,11 @@ classDiagram
 
 **REQ-FRM-5.** `crv:applicabilityCondition` states when the formula applies. When the condition is false, the formula produces no outputs.
 
-**REQ-FRM-6.** A `crv:NeighborhoodScope` input with more than one value in the working ABox is an error. The formula does not run, and the runtime records the ambiguity.
+**REQ-FRM-6.** A `crv:NeighborhoodScope` input without `crv:aggregation` that has more than one value in the working ABox is an error. The formula does not run, and the runtime records the ambiguity.
+
+**REQ-FRM-7.** A `crv:LinkedScope` input without `crv:aggregation` SHALL have at most one value for each formula subject. More than one value is an error, as in REQ-FRM-6. An input of any other scope SHALL NOT have `crv:aggregation`.
+
+**REQ-FRM-8.** Rules that read the outputs of other rules (`crv:RuleOutputScope`) SHALL run in the order of these dependencies. The dependencies SHALL NOT form a cycle. Check V-29 rejects a cycle (D-29).
 
 **Question slots and value kinds.** A question slot is a value that a formula reads from the question, for example "the amount of cash to raise". The standards layer defines the value kinds (money, year, date, percent, number). A domain defines its slots with cue words. The runtime query parser decides the kind of each number from its form and the words next to it, and fills the slots. Slot cues are language-tagged.
 
@@ -981,8 +996,14 @@ classDiagram
 | `tlv:authorizationScope` | `tlv:DataSourceTool` | `xsd:string` | 1..* | Scope that the on-behalf-of token needs `{{PH-11}}`. |
 | `tlv:boundToSubdomain` | `tlv:DataSourceTool` | `owl:Ontology` | 1..* | The sub-domain ontology that the tool binds to (D-09). |
 | `tlv:schemaDigest` | `tlv:DataSourceTool` | `xsd:string` | 1 | Digest of the approved tool definition (D-21): `sha256:` followed by 64 lowercase hexadecimal digits. For an MCP tool, the digest covers the tool name, description, and input schema, in canonical JSON. For an API operation, it covers the OpenAPI operation object, in canonical JSON. |
+| `tlv:claimsProperty` | `tlv:SystemOfRecordClaim` | `rdf:Property` | 1 | The property that the system-of-record claim is about. |
+| `tlv:claimScope` | `tlv:SystemOfRecordClaim` | `owl:Ontology` | 1 | The sub-domain scope of the claim (REQ-LOS-3). |
+| `tlv:primarySource` | `tlv:SystemOfRecordClaim` | `tlv:DataSourceTool` | 1 | The tool whose value has precedence in the scope. |
+| `tlv:secondarySource` | `tlv:SystemOfRecordClaim` | `tlv:DataSourceTool` | 0..* | Another tool that provides the property in the scope. |
 
 Each tool descriptor also has `ent:owner` (the data provider), `ent:maturity`, `skos:prefLabel`, and `skos:definition`.
+
+**System-of-record claims.** A `tlv:SystemOfRecordClaim` states which tool has precedence for one property in one sub-domain scope (REQ-TLV-7). The provider binding module keeps its claims in `sor-claims.ttl`. The primary domain owner approves a claim (Governance and Tooling Specification Section 4).
 
 **Table 11-2. Input sources**
 
@@ -1005,11 +1026,13 @@ Each tool descriptor also has `ent:owner` (the data provider), `ent:maturity`, `
 
 **REQ-TLV-4.** The payload mapping SHALL produce only triples whose predicates are in `tlv:providesProperty` (plus `rdf:type` with a class in `tlv:providesInstancesOf`).
 
-**REQ-TLV-5.** The payload mapping SHALL mint instance IRIs by the enterprise instance IRI policy `{{PH-10}}`. Two tools that return the same real-world thing SHALL produce the same IRI, so that their facts join on one node.
+**REQ-TLV-5.** The payload mapping SHALL mint instance IRIs by the enterprise instance IRI policy `{{PH-10}}`. Two tools that return the same real-world thing SHALL produce the same IRI, so that their facts join on one node. Sources often do not share a natural key. The policy then needs a shared enterprise identifier. One pattern is an identity resolution tool: a tool that returns the enterprise identifier for a source key. Other tools take the enterprise identifier as a `tlv:PriorToolOutput` input, and their mappings mint IRIs from it. PH-10 decides the pattern.
 
 **REQ-TLV-6.** The payload mapping SHALL attach provenance to every triple: the tool, the tool version, the call identifier, the retrieval time, and the as-of time (PROV-O).
 
-**REQ-TLV-7.** When two tools in one sub-domain scope provide the same property, a system-of-record claim SHALL state which source has precedence for that scope.
+**REQ-TLV-7.** When two tools in one sub-domain scope provide the same property, a system-of-record claim (`tlv:SystemOfRecordClaim`) SHALL state which source has precedence for that scope.
+
+**REQ-TLV-11.** When the primary source and a secondary source give different values for a claimed property, the working ABox SHALL keep the value of the primary source. The runtime records the other value as a finding. A value that only a secondary source gives is kept, with its provenance.
 
 **REQ-TLV-8.** Every tool descriptor SHALL conform to the TLV shape (Appendix C). The pipeline runs the check.
 
@@ -1099,7 +1122,7 @@ sequenceDiagram
 **Procedure**
 
 1. **Ground.** Link the words of the question to classes, properties, and individuals through the lexicon.
-2. **Resolve scope.** Decide the sub-domain scope of the question, for example managed or self-directed. A question at canonical scope covers every sub-domain that specializes the grounded terms.
+2. **Resolve scope.** Decide the sub-domain scope of the question, for example managed or self-directed. A question at canonical scope covers every sub-domain that specializes the grounded terms. How the facts of several sub-domains merge for one shared entity is open (Q26).
 3. **Compute the needed classes.** Take the union of:
    1. the grounded classes;
    2. the classes named by `crv:seedsClass` in context seed hints;
@@ -1118,7 +1141,7 @@ sequenceDiagram
 9. **Validate.** Run the constraint rule executables (SHACL) and the provider profile on the working ABox. Mark facts that fail. Do not include response shapes in this run (REQ-CTX-14).
 10. **Retrieve rules and hints.** Retrieve knowledge rules by their retrieval routes (Section 10.6) over the working ABox and the question.
 11. **Expand.** For each retrieved expansion hint, follow `crv:expandsProperty` from the frontier. Also find each rule retrieved in step 10 that needs an input of a class that is not yet in the working ABox. For these classes, repeat steps 4 to 10. The maximum number of expansion rounds is parameter P-16.
-12. **Execute.** Run each derivation and decision rule whose required inputs are all present (REQ-FRM-1). Record the rule instance IRI, its version, and the artifact hash.
+12. **Execute.** Order the derivation and decision rules by their rule output dependencies (REQ-FRM-8). Run each rule whose required inputs are all present (REQ-FRM-1), in that order. Record the rule instance IRI, its version, and the artifact hash.
 13. **Answer.** Compose the answer only from the working ABox and the rule outputs. Every value has an evidence reference. State each retrieved context gap.
 14. **Discard.** Discard the working ABox after the audit record is written. The audit record keeps the evidence that the answer used (runtime design).
 
@@ -1572,6 +1595,9 @@ The primary navigation path links a customer intent or journey task to a profile
 | `nav:usesDataConcept` | Zero or more data concepts | Data-taxonomy concepts that help find required information |
 | `nav:requiresSubdomain` | Zero or more approved sub-domain scopes | Scopes used to resolve eligible provider bindings |
 | `nav:implementsIntent` | One intent `skos:Concept` on a process task | The intent implemented by a task, such as a BPMN task |
+| `nav:ProductView` | Class of product-domain view resources | A selection of published terms and sub-domain scopes for one product or service (Section 16.7) |
+| `nav:includesTerm` | One or more published classes or properties, on a product view | A term that the product view uses |
+| `nav:includesScope` | Zero or more approved sub-domain scopes, on a product view | A sub-domain scope that the product view uses |
 
 Every profile SHALL have exactly one `nav:forIntent` value. It SHALL identify at least one capability or product-domain view. Its ontology-term links SHALL resolve to published terms. Its product view and sub-domain links SHALL resolve to approved resources. A profile MAY identify more than one product view or sub-domain when the user’s context requires a choice.
 
@@ -1700,7 +1726,7 @@ A canonical domain ontology holds the enterprise-wide meaning for part of one do
 
 ### 15.2 Candidate domain register
 
-The domains and canonical ontologies below are **candidates**. The council confirms them (`{{PH-05}}`, `{{PH-06}}`, open question Q9 of the Governance and Tooling Specification). Teams SHALL NOT create a canonical ontology before its row is confirmed.
+The domains and canonical ontologies below are **candidates**. Q9 accepted this candidate structure. The council confirms each row and names its owner (`{{PH-05}}`, `{{PH-06}}`). Teams SHALL NOT create a canonical ontology before its row is confirmed.
 
 | Domain (partitioning level 1) | Candidate canonical ontologies (prefix) | Owner |
 |---|---|---|
@@ -2473,7 +2499,7 @@ hwpt:WealthPlanning a tlv:DataSourceTool ;
   tlv:toolVersion "1.0" ;
   tlv:boundToSubdomain <https://onto.example/test/sub/household-wealth-planning/hwp/> ;
   tlv:providesInstancesOf fpl:WealthPlan , fpl:FinancialGoal ;
-  tlv:providesProperty fpl:hasWealthPlan , fpl:includesAccount , fpl:fundsGoal , fpl:planName ,
+  tlv:providesProperty fpl:hasWealthPlan , fpl:includesAccount , acct:accountId , fpl:fundsGoal , fpl:planName ,
     fpl:rebalancingFrequency , fpl:goalName , fpl:targetAmount , fpl:targetDate , fpl:spendingEndDate ;
   tlv:hasInput [ a tlv:ToolInput ;
                  tlv:inputName "householdId" ;
@@ -2522,7 +2548,22 @@ hwpt:AccountData a tlv:DataSourceTool ;
   ent:maturity ent:Provisional .
 ```
 
-The endpoint, server, scope, and digest values are examples. The data provider supplies the real values. The fixture computes the digest of each recorded tool definition and stores it in the descriptor. The account identifiers come from the plan. The payload mapping of the planning tool mints account IRIs and `acct:accountId` values by the instance IRI policy (REQ-TLV-5). The account tool then uses these values.
+The endpoint, server, scope, and digest values are examples. The data provider supplies the real values. The fixture computes the digest of each recorded tool definition and stores it in the descriptor. The account identifiers come from the plan. The planning tool provides `acct:accountId` for each account that the plan includes. Its payload mapping mints the account IRIs by the instance IRI policy (REQ-TLV-5). The account tool takes these values as its input. Two tools in the same scope now provide `acct:accountId`, so the binding has a system-of-record claim (REQ-TLV-7). The account tool has precedence:
+
+```turtle
+@prefix tlv:  <https://onto.example/std/tlv/> .
+@prefix ent:  <https://onto.example/std/ent/> .
+@prefix acct: <https://onto.example/test/dom/account/acct/> .
+@prefix hwpt: <https://onto.example/test/bind/example-provider/household-planning/> .
+
+hwpt:AccountIdClaim a tlv:SystemOfRecordClaim ;
+  tlv:claimsProperty acct:accountId ;
+  tlv:claimScope <https://onto.example/test/sub/household-wealth-planning/hwp/> ;
+  tlv:primarySource hwpt:AccountData ;
+  tlv:secondarySource hwpt:WealthPlanning ;
+  ent:owner <https://onto.example/test/party/account-domain-owner> ;
+  ent:maturity ent:Provisional .
+```
 
 **Tool dependency graph**
 
@@ -2668,7 +2709,7 @@ taxri:HoldingTerm-v1 a taxr:HoldingTermRule ;
 
 fplri:GoalShortfall-v1 a fplr:GoalShortfallRule ;
   skos:prefLabel "goal shortfall"@en ;
-  crv:ruleText "The shortfall of a goal is its target amount minus the balance of the account that funds it."@en ;
+  crv:ruleText "The shortfall of a goal is its target amount minus the total balance of the accounts that fund it."@en ;
   crv:authority fplri:PlanningPolicy ;
   crv:effectiveFrom "2026-01-01"^^xsd:date ;
   crv:governsProperty fpl:targetAmount ;
@@ -2677,7 +2718,7 @@ fplri:GoalShortfall-v1 a fplr:GoalShortfallRule ;
     [ crv:inputName "goalName" ; crv:boundTo fpl:goalName ; crv:bindingScope crv:SubjectScope ;
       crv:isOptional true ; crv:defaultValue "The linked goal" ] ,
     [ crv:inputName "balance" ; crv:boundTo acct:balance ; crv:bindingScope crv:LinkedScope ;
-      crv:linkedVia fpl:fundsGoal ] ;
+      crv:linkedVia fpl:fundsGoal ; crv:aggregation crv:Sum ] ;
   crv:hasFormula [ a crv:Formula ;
     crv:expressionLanguage crv:EnterpriseFeel ;
     crv:hasOutputs ( [ crv:outputName "shortfall" ; crv:expression "targetAmount - balance" ] ) ] ;
@@ -2888,7 +2929,7 @@ The [decision register](./decisions.md) holds all questions of the specification
 
 ## 22. Repository layout
 
-The Governance and Tooling Specification decided the physical repository model (Q10): one monorepository, `semantic-layer-governance`, with folder-level code owners. This layout shows logical content areas. The names `onto-*` are logical area names, not repository names. In the `semantic-layer-governance` repository, they map to `semantic-model/shared/`, `semantic-model/federated/domains/`, and `semantic-model/federated/product-domains/`. A repository split does not change module ownership or dependency rules. The [Test Design Specification](./test-design-spec.md) defines the content of every `tests/` folder. Product-domain folders group product views and their provider binding modules. Each binding remains linked to its approved sub-domain scope or scopes.
+The Governance and Tooling Specification decided the physical repository model (Q10): one monorepository, `federated-semantic-layer-framework`, with folder-level code owners. This layout shows logical content areas. The names `onto-*` are logical area names, not repository names. In the `federated-semantic-layer-framework` repository, they map to `semantic-model/shared/`, `semantic-model/federated/domains/`, and `semantic-model/federated/product-domains/`. A repository split does not change module ownership or dependency rules. The [Test Design Specification](./test-design-spec.md) defines the content of every `tests/` folder. Product-domain folders group product views and their provider binding modules. Each binding remains linked to its approved sub-domain scope or scopes.
 
 ```text
 onto-standards/
@@ -2961,7 +3002,7 @@ Do the work packages in order. A work package starts only when the work packages
 |---|---|
 | Depends on | Governance and Tooling Specification WP-G1 (repositories and registry) |
 | Inputs | PH-01, Table 5-1 |
-| Steps | 1. Get the decision for PH-01. 2. Create the folders of Section 22 in the `semantic-layer-governance` repository (Repository Design Specification). 3. Register the standards prefixes (`core`, `rt`, `crv`, `tlv`, `ent`) and the taxonomy navigation prefixes (`nav`, `navp-{profile}`) in the registry. Reserve the namespace `{base}test/` and the module prefixes that start with `t-` (REQ-NS-5). 4. Add the templates of Sections 15.4, 15.5, 16.6, 16.7, and 17.4 to `semantic-model/shared/templates/`. |
+| Steps | 1. Get the decision for PH-01. 2. Create the folders of Section 22 in the `federated-semantic-layer-framework` repository (Repository Design Specification). 3. Register the standards prefixes (`core`, `rt`, `crv`, `tlv`, `ent`) and the taxonomy navigation prefixes (`nav`, `navp-{profile}`) in the registry. Reserve the namespace `{base}test/` and the module prefixes that start with `t-` (REQ-NS-5). 4. Add the templates of Sections 15.4, 15.5, 16.6, 16.7, and 17.4 to `semantic-model/shared/templates/`. |
 | Outputs | Repositories, registered prefixes, templates |
 | Acceptance | V-03 passes on an empty module from each template after its placeholders are replaced. |
 
@@ -2971,9 +3012,9 @@ Do the work packages in order. A work package starts only when the work packages
 |---|---|
 | Depends on | WP-O1 |
 | Inputs | Appendices A to D; Tables 7-1, 9-1, 10-1 to 10-4, 11-1, 11-2, 12-1 |
-| Steps | 1. Create `rtv.ttl` from Appendix B. 2. Create `crv.ttl` from Appendix A. 3. Create `tlv.ttl` and `tlv-shapes.ttl` from Appendix C. 4. Create `ent.ttl` from Appendix D. 5. Create `core.ttl` with the classes of Table 7-1. Use definitions from PH-08 when they are decided. Otherwise keep the class with maturity Provisional and open a work item. 6. Write a manifest for each module (Appendix E). |
+| Steps | 1. Create `rtv.ttl` from Appendix B. 2. Create `crv.ttl` from Appendix A. 3. Create `tlv.ttl` and `tlv-shapes.ttl` from Appendix C. 4. Create `ent.ttl` from Appendix D. 5. Create `core.ttl` with the classes of Table 7-1. Use definitions from PH-08 when they are decided. Otherwise keep the class with maturity Provisional and open a work item. 6. The appendices leave out labels and some definitions to save space. Add a `skos:prefLabel` and a `skos:definition` to each class and property, from Tables 9-1, 10-1 to 10-4, 11-1, and 12-1. Add `ent:owner` and `ent:maturity` to each module header. 7. Write a manifest for each module (Appendix E). |
 | Outputs | Five standards modules: core, RTV, and `ent` as version 1.0.0 candidates; CRV 1.2.0 and TLV 1.1.0 candidates (the versions of Appendices A and C) |
-| Acceptance | V-01, V-02, V-06, V-07, V-13, V-14 pass. V-26 (Governance and Tooling Specification WP-G3) validates the three tool descriptors of Section 18.5 with no violations. Each manifest has the requirements record of Section 5.3. |
+| Acceptance | V-01, V-02 (standards shape set), V-07, V-13, V-14 pass. The TLV shape passes its valid samples and rejects its invalid samples. WP-O8 checks the three tool descriptors of Section 18.5. Each manifest has the requirements record of Section 5.3. |
 
 ### WP-O3 Build the FIBO and Commons modules
 
@@ -3031,9 +3072,9 @@ Do the work packages in order. A work package starts only when the work packages
 |---|---|
 | Depends on | WP-O2 |
 | Inputs | Section 18 |
-| Steps | 1. Create the fixture modules of Section 18 in their full form, in the test namespace, with `t-` module prefixes and `test_only: true` (D-23). 2. Add test data for one household, with synthetic values. 3. Add recorded sample payloads and recorded tool definitions for the three tools. Compute their digests. 4. Add a `tool` test with the expected call order of Section 18.5. 5. When the rule executors and generators exist (WP-G5, WP-G14 step 6), add the question of Section 18.8 as an end-to-end test with expected retrieved rules and formula outputs. 6. Run the full check suite on the fixture in every pipeline change. |
+| Steps | 1. Create the fixture modules of Section 18 in their full form, in the test namespace, with `t-` module prefixes and `test_only: true` (D-23). 2. Add test data for one household, with synthetic values. 3. Add recorded sample payloads and recorded tool definitions for the three tools. Compute their digests. Add the system-of-record claim of Section 18.5. 4. Add a `tool` test with the expected call order of Section 18.5. 5. When the rule executors and generators exist (WP-G5, WP-G14 step 6), add the question of Section 18.8 as an end-to-end test with expected retrieved rules and formula outputs. 6. Run the full check suite on the fixture in every pipeline change. |
 | Outputs | A fixture that proves the checks and the runtime contract |
-| Acceptance | All blocking checks in scope pass on the fixture, including V-39 and V-40. The `tool` test gives the order CustomerProfile, then WealthPlanning, then AccountData. A release build that includes a fixture module fails. |
+| Acceptance | All blocking checks in scope pass on the fixture, including V-26 on the three tool descriptors and the system-of-record claim, V-27, V-39, and V-40. The `tool` test gives the order CustomerProfile, then WealthPlanning, then AccountData. A release build that includes a fixture module fails. |
 
 ## 24. Definition of done
 
@@ -3181,6 +3222,13 @@ crv:ParameterScope a crv:OperandScope ;
 crv:RuleOutputScope a crv:OperandScope ;
   skos:definition "The value is an output of another rule instance for the same subject."@en .
 
+crv:AggregationFunction a owl:Class ;
+  skos:definition "A function that turns the values of a linked or neighborhood input into one value."@en .
+crv:Sum a crv:AggregationFunction ; skos:definition "The sum of the values. The result for no value is 0."@en .
+crv:Count a crv:AggregationFunction ; skos:definition "The number of values. The result for no value is 0."@en .
+crv:Min a crv:AggregationFunction ; skos:definition "The smallest value. No value gives no result."@en .
+crv:Max a crv:AggregationFunction ; skos:definition "The largest value. No value gives no result."@en .
+
 crv:MoneyValue a crv:QuestionValueKind ; skos:prefLabel "money"@en .
 crv:YearValue a crv:QuestionValueKind ; skos:prefLabel "year"@en .
 crv:DateValue a crv:QuestionValueKind ; skos:prefLabel "date"@en .
@@ -3231,6 +3279,7 @@ crv:linkedVia a owl:ObjectProperty ; rdfs:domain crv:InputBinding .
 crv:fromSlot a owl:ObjectProperty ; rdfs:domain crv:InputBinding ; rdfs:range crv:QuestionSlot .
 crv:fromParameter a owl:ObjectProperty ; rdfs:domain crv:InputBinding ; rdfs:range crv:Parameter .
 crv:isOptional a owl:DatatypeProperty ; rdfs:domain crv:InputBinding ; rdfs:range xsd:boolean .
+crv:aggregation a owl:ObjectProperty ; rdfs:domain crv:InputBinding ; rdfs:range crv:AggregationFunction .
 crv:defaultValue a owl:DatatypeProperty ; rdfs:domain crv:InputBinding .
 crv:path a owl:DatatypeProperty ; rdfs:domain crv:InputBinding ; rdfs:range xsd:string .
 crv:outputName a owl:DatatypeProperty ; rdfs:range xsd:string .
@@ -3319,7 +3368,7 @@ rt:hasMeasure a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
 
 ## Appendix C. Tool Vocabulary 1.1 (Turtle and SHACL)
 
-This appendix includes the output variant terms of Section 11.8 and the schema digest of Section 11.3.
+This appendix includes the output variant terms of Section 11.8, the schema digest of Section 11.3, and the system-of-record claim terms of Section 11.3.
 
 ```turtle
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -3350,6 +3399,8 @@ tlv:OutputVariant a owl:Class ;
   skos:definition "The response shape of one data source tool for a set of request context concepts. A variant without a context concept is the default variant."@en .
 tlv:PayloadMapping a owl:Class ;
   skos:definition "The mapping that turns a tool payload into triples of the schema, with provenance."@en .
+tlv:SystemOfRecordClaim a owl:Class ;
+  skos:definition "A statement of which tool has precedence for one property in one sub-domain scope."@en .
 
 tlv:SessionContext a tlv:InputSource .
 tlv:PriorToolOutput a tlv:InputSource .
@@ -3382,6 +3433,12 @@ tlv:hasOutputVariant a owl:ObjectProperty ; owl:inverseOf tlv:variantOfTool .
 tlv:forContext a owl:ObjectProperty ; rdfs:domain tlv:OutputVariant ; rdfs:range skos:Concept ;
   skos:definition "A context concept that the request context must match for the variant to apply."@en .
 tlv:responseShape a owl:ObjectProperty ; rdfs:domain tlv:OutputVariant ; rdfs:range sh:NodeShape .
+
+# ---------- System-of-record claims ----------
+tlv:claimsProperty a owl:ObjectProperty ; rdfs:domain tlv:SystemOfRecordClaim ; rdfs:range rdf:Property .
+tlv:claimScope a owl:ObjectProperty ; rdfs:domain tlv:SystemOfRecordClaim ; rdfs:range owl:Ontology .
+tlv:primarySource a owl:ObjectProperty ; rdfs:domain tlv:SystemOfRecordClaim ; rdfs:range tlv:DataSourceTool .
+tlv:secondarySource a owl:ObjectProperty ; rdfs:domain tlv:SystemOfRecordClaim ; rdfs:range tlv:DataSourceTool .
 
 # ---------- Invocation properties ----------
 tlv:mcpServer a owl:DatatypeProperty ; rdfs:domain tlv:McpInvocation ; rdfs:range xsd:anyURI .
@@ -3426,6 +3483,14 @@ tlv:ToolInputShape a sh:NodeShape ;
   sh:property [ sh:path tlv:inputSource ; sh:minCount 1 ; sh:maxCount 1 ;
                 sh:in ( tlv:SessionContext tlv:PriorToolOutput tlv:QuestionSlotSource tlv:AsOfTime ) ] ;
   sh:property [ sh:path tlv:isRequired ; sh:minCount 1 ; sh:datatype xsd:boolean ] .
+
+# ---------- Shape for system-of-record claims (check V-26) ----------
+tlv:SystemOfRecordClaimShape a sh:NodeShape ;
+  sh:targetClass tlv:SystemOfRecordClaim ;
+  sh:property [ sh:path tlv:claimsProperty ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path tlv:claimScope ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path tlv:primarySource ; sh:minCount 1 ; sh:maxCount 1 ; sh:class tlv:DataSourceTool ] ;
+  sh:property [ sh:path tlv:secondarySource ; sh:class tlv:DataSourceTool ] .
 
 # ---------- Shape for output variants (checks V-37 and V-38) ----------
 tlv:OutputVariantShape a sh:NodeShape ;
