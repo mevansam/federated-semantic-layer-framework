@@ -12,7 +12,7 @@ This document extends these specifications:
 
 Read the [Glossary](./glossary.md) for the terms and acronyms that this document uses. This document follows ASD-STE100 Simplified Technical English. It is a design only. Do not build the test tools until the owners have reviewed this document.
 
-**Version 3.2.** This version changes the reasoning profile rules of Section 11 (the fast profile is used by the kind of claim), REQ-TEST-17, and the manifest example of Appendix A. These changes come from the peer review of set 12022026-1302.
+**Version 3.2.** This version changes the reasoning profile rules of Section 11 (the fast profile is used by the kind of claim, on the EL closure of the OWL 2 profile split), the closure graph of Section 5, REQ-TEST-17, and the manifest example of Appendix A. These changes come from the peer review of set 12022026-1302.
 
 **Version 3.1.** This version includes the corrections of the peer review of set 12022026-0900: the OWL 2 EL profile rule for the fast profile (Section 11), the test namespace for fixtures (Section 12), N-Triples term syntax in table results (Section 7), and tests for response-shape isolation and tool definition digests (Section 8). The decision register (`decisions.md`) is the authoritative list of decisions.
 
@@ -164,6 +164,8 @@ Each test has one kind. The kind sets the method and the pass condition.
 OWL uses the open-world assumption: a fact that is missing is unknown, not false. SPARQL queries on asserted triples use closed-world logic. This difference causes wrong tests. The rules below prevent it.
 
 **The closure graph.** For tests that need inference, the runner builds a **closure graph**. The closure graph is the union of the test data, the module and its imports, and the triples that the named reasoner infers. A test names its reasoning profile (Section 11). The runner caches the closure graph by input hash.
+
+The closure graph depends on the profile (Ontology Design Specification Section 9.3, REQ-PROF-5). The `fast` profile uses the **EL closure**: the main parts of the module and its imports. The `full` and `rl` profiles use the **full closure**: the main parts and the characteristics parts. The runner gives each reasoner the input of Ontology Design Specification REQ-DT-3: an `xsd:date` range becomes `rdfs:Literal`, and an `xsd:date` literal becomes an `xsd:string` literal with the same lexical form. The runner changes such literals in the inferred triples back to `xsd:date`, so that SPARQL queries and expected results use the original datatypes.
 
 | Need | Use | Reason |
 |---|---|---|
@@ -447,14 +449,14 @@ The platform team selects the reasoner products. The table fixes the behavior.
 
 **Rules**
 
-1. The fast profile uses an OWL 2 EL reasoner. It is complete only when the import closure is in OWL 2 EL. Outside OWL 2 EL it ignores the axioms that it does not support. It never derives a false fact from the axioms that it uses. So a fact that it finds is a correct entailment, but a fact that it does not find is not proof of absence.
-2. Before the runner runs a `fast` test, it SHALL test whether the import closure is in OWL 2 EL, and record the result.
-3. **Positive claims** (`cq`, `entail`): when the closure is outside OWL 2 EL and the `fast` test passes, the result is `pass`. When it fails, the runner SHALL run the test again with the full profile. The full result is the result of the test. The report records both runs.
-4. **Absence claims** (`not-entail`, `cq-empty`, `verify` with a reasoner, and `consistency` that expects `consistent`): when the closure is in OWL 2 EL, `fast` is allowed. When the closure is outside OWL 2 EL, the test SHALL use the full profile. A `fast` absence test on a closure outside OWL 2 EL gives `error`.
+1. The fast profile uses an OWL 2 EL reasoner. It is complete only when the EL closure is in OWL 2 EL. Outside OWL 2 EL it ignores the axioms that it does not support. It never derives a false fact from the axioms that it uses. So a fact that it finds is a correct entailment, but a fact that it does not find is not proof of absence.
+2. Before the runner runs a `fast` test, it SHALL test whether the EL closure is in OWL 2 EL, and record the result. The test leaves out data property ranges and literal datatypes (Ontology Design Specification REQ-PROF-1).
+3. **Positive claims** (`cq`, `entail`): a `fast` test that passes gives `pass`. When it fails, and the full closure has axioms that the EL reasoner did not use (characteristics parts, or main parts outside OWL 2 EL), the runner SHALL run the test again with the full profile on the full closure. The full result is the result of the test. The report records both runs.
+4. **Absence claims** (`not-entail`, `cq-empty`, `verify` with a reasoner, and `consistency` that expects `consistent`): when the EL closure is in OWL 2 EL, `fast` is allowed at module level. It proves the claim for the EL closure. When the EL closure is outside OWL 2 EL, the test SHALL use the full profile. A `fast` absence test on an EL closure outside OWL 2 EL gives `error`. At integration level, the runner SHALL run every absence test again with the full profile on the full closure, so that a characteristic cannot hide a wrong result.
 5. The runner SHALL record the profile and the reasoner version in the report.
-6. V-13 at the module level SHALL use the fast profile when the import closure is in OWL 2 EL, and the full profile when it is not. Consistency is an absence claim (rule 4). V-13 at the enterprise level SHALL use the full profile. The time budget of a module-level full run is P-20.
+6. V-13 at the module level SHALL use the fast profile on the EL closure when the EL closure is in OWL 2 EL, and the full profile on the full closure when it is not. Consistency is an absence claim (rule 4). V-13 at the enterprise level SHALL use the full profile. The time budget of a module-level full run is P-20.
 7. A test of the runtime behavior SHALL use `rl`. A `full` result does not prove the `rl` result.
-8. The standards layer, the tool vocabulary, and many domain modules use OWL 2 RL characteristics (inverse, symmetric, and functional properties). They are outside OWL 2 EL. Rules 3 and 4 keep the fast profile useful for positive claims in these modules. The platform team MAY also select one reasoner that covers OWL 2 EL and OWL 2 RL for the fast profile (Q19). The rules above do not change.
+8. The OWL 2 profile split keeps the main parts of the core, the RTV, and most Entity Schemas in OWL 2 EL (Ontology Design Specification Section 9.3). The fast profile is then complete for the EL closure of most modules. The platform team MAY also select one reasoner that covers OWL 2 EL and OWL 2 RL for the fast profile (Q19). The rules above do not change.
 
 ## 12. Test data
 
@@ -676,6 +678,9 @@ The test framework needs tests, so that a bug in the runner does not hide a bug 
 | T-TF-18 | Release candidate that contains a fixture module | V-39 fails |
 | T-TF-19 | Expected CSV cell with a prefixed name | V-32 fails (Section 7) |
 | T-TF-20 | `tool` digest test with a changed recorded definition | `pass` when no call is planned and a context gap is recorded |
+| T-TF-21 | `entail` test with `reasoning: fast` for a triple that only an inverse property in a characteristics part gives | The runner runs the test again with the full profile on the full closure. Result `pass`. |
+| T-TF-22 | `not-entail` test with `reasoning: fast` that passes on the EL closure and fails on the full closure | `pass` at module level; `fail` at integration level (Section 11, rule 4) |
+| T-TF-23 | `consistency` test with `reasoning: full` on a module with `xsd:date` ranges and literals | `pass`. The reasoner does not stop on the datatype (REQ-DT-3). |
 
 ## 19. Work package WP-G14
 

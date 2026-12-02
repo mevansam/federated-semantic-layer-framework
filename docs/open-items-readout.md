@@ -65,11 +65,12 @@ Findings B1 to m20 come from the peer review of set 12022026-0900. Findings DEF-
 | m14 | New and changed text uses short sentences | Do one editorial pass of the older long sentences in the two large specifications. | Document owners | Phase 1 |
 | m19 | REQ-UC-1 to REQ-UC-3 | Answer Q17. Create the register. Do the first maturity self-assessment at the end of Phase 0. | Council | End of Phase 0 |
 | m20 | REQ-LIN-1 | Answer Q18. When yes, define the audit record fields in the runtime design. | Business owners; AI platform lead | Phase 1 |
-| DEF-01, DEF-02 | Fast profile by the kind of claim (Test Section 11); D-T3 and Q19 revised | Accept D-T3. Answer Q19. Optionally split RTV into a hierarchy part and a characteristics part, so that more canonical modules stay in OWL 2 EL. | Platform team; standards governance team | Phase 0 Stage 2 |
+| DEF-01, DEF-02 | Fast profile by the kind of claim (Test Section 11); OWL 2 profile split of the RTV and the Entity Schemas (Ontology Section 9.3, D-30, V-41); D-T3 and Q19 revised | Accept D-T3 and D-30. Answer Q19. | Platform team; standards governance team | Phase 0 Stage 2 |
 | R1 | Aggregation (D-28) and rule output order (D-29) written into CRV 1.2, Section 11.6, and V-29 | Accept D-28 before Stage 3 and D-29 before the rule executors. Build the executors and V-29 (WP-G4, WP-G5). | Standards governance team | Phase 0 Stage 3 (D-28); Phase 1 (D-29) |
 | R2 | Identity resolution pattern in REQ-TLV-5 and the PH-10 guidance | Decide PH-10 with the data providers. | Standards governance team; data providers | Phase 0 Stage 0 |
 | R3 | Q26 opened; Section 11.6 step 2 says that the merge is open | Answer Q26 before the first question at canonical scope over more than one sub-domain. | Domain owners; AI platform lead | Phase 1 |
 | R4 | WP-G15 (authoring converters) added to Phase 1 | Build WP-G15 before business owners join. | Platform team | Phase 1 |
+| Datatypes (found in version 3.2) | `xsd:date` approved outside the OWL 2 datatype map; reasoner input transformation; V-42 (D-31) | Accept D-31. Test the transformation with the selected reasoners in WP-G2. | Standards governance team; platform team | Phase 0 Stage 2 |
 
 ---
 

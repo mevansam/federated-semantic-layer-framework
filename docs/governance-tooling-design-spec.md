@@ -316,9 +316,9 @@ Every governed item has an owner, a lifecycle, automated checks, conflict detect
 
 | Item | Lifecycle and release criteria | Automated checks | Conflict types | Who decides |
 |---|---|---|---|---|
-| Standards layer | Section 7; module criteria | V-01 to V-07, V-13, V-14, V-39 | C-LOG, C-STR | Council approves |
+| Standards layer | Section 7; module criteria | V-01 to V-07, V-13, V-14, V-39, V-41, V-42 | C-LOG, C-STR | Council approves |
 | Taxonomy hub | Section 7.2, taxonomy version | V-19, V-20 | C-TAX, C-OWN | Taxonomy owner; council for the partitioning taxonomy |
-| Canonical and sub-domain ontologies | Section 7.2, term, rule type, hint type | V-01 to V-18, V-30 | C-LEX to C-OWN | Domain owner; sub-domain steward |
+| Canonical and sub-domain ontologies | Section 7.2, term, rule type, hint type | V-01 to V-18, V-30, V-41, V-42 | C-LEX to C-OWN | Domain owner; sub-domain steward |
 | Business rule instances and executables | Section 7.2, rule instance | V-09, V-10, V-11, V-29 | C-RUL | Business rule owner; council for overrides |
 | Reasoning hint instances | Section 7.2, hint instance | V-28, V-31 | C-CUE, C-HNT | Domain steward; AI platform lead for always-applied hints |
 | Product-domain views | Section 7.2, consumer view | V-02, V-22 | C-CON | Product or service owner; domain owners for their published terms |
@@ -558,7 +558,7 @@ The standards governance team owns the catalog. The council approves changes to 
 | V-01 | Syntax of RDF, OWL, SHACL, SKOS, FEEL, DMN, YAML manifests | Module | Parsers | Critical | Yes |
 | V-02 | Required annotations | Module | SHACL meta-shapes (Appendix B) | High | Yes |
 | V-03 | Naming, IRI, and namespace ownership | Module | Meta-shapes, registry lookup | High | Yes |
-| V-04 | Dependency rules DEP-1 to DEP-14 | Module | Import graph and axiom-location analysis | High | Yes |
+| V-04 | Dependency rules DEP-1 to DEP-15 | Module | Import graph and axiom-location analysis | High | Yes |
 | V-05 | Partition rules REQ-PART-1 to 3 | Module | Axiom and import analysis | High | Yes |
 | V-06 | RTV conformance | Module | Property hierarchy analysis | High | Yes |
 | V-07 | CRV conformance: one CRV kind per rule type and hint type; annotation-property use on classes | Module | Class hierarchy and property-kind analysis | High | Yes |
@@ -567,7 +567,7 @@ The standards governance team owns the catalog. The council approves changes to 
 | V-10 | Business rule test cases pass on executables | Module | Engine runs | Critical | Yes |
 | V-11 | Generated artifacts unmodified; linked artifact hashes match | Module | Hash comparison | High | Yes |
 | V-12 | Extension contract, depth, and parent rules | Module | Axiom diff against parents, registry | High | Yes |
-| V-13 | Logical consistency and unsatisfiable classes. At module level, the check first tests that the import closure is in OWL 2 EL when it uses the fast profile (Section 12.2) | Module and enterprise | OWL profile validator and OWL reasoner | Critical | Yes |
+| V-13 | Logical consistency and unsatisfiable classes. At module level, the check runs on the EL closure and first tests that it is in OWL 2 EL when it uses the fast profile. At enterprise level, it runs on the full closure (Section 12.2) | Module and enterprise | OWL profile validator and OWL reasoner | Critical | Yes |
 | V-14 | OWL 2 RL runtime projection conforms | Module and enterprise | Profile validator | High | Yes |
 | V-15 | Modeling pitfalls | Module | Pitfall rules | Medium | No |
 | V-16 | Definition quality | Module | Rules and assisted review | Medium | No |
@@ -595,10 +595,12 @@ The standards governance team owns the catalog. The council approves changes to 
 | V-38 | Output variant narrows the tool contract: every path and target class is in the tool contract; SHACL Core only; the module references sub-domain terms only. Advisory finding when the default variant is wider than a context variant (REQ-CTX-15) | Module | SPARQL and shape scan (Section 12.5) | High | Yes |
 | V-39 | Test fixtures stay out of releases: no module with `test_only: true` and no IRI in `{base}test/` in a release candidate; no production module uses a `t-` prefix | Module and enterprise | Manifest and IRI scan (Section 12.6) | Critical | Yes |
 | V-40 | Ontology and data conformance: recorded sample payloads of each tool, after the payload mapping, use only declared and published terms, have the range datatypes, respect functional properties, and respect domain and range under RDFS | Module | Mapping run, SPARQL, and SHACL on recorded samples (Section 12.6) | High | Yes |
+| V-41 | OWL 2 profile split: the characteristics part holds only the axioms of REQ-PROF-2 about the properties of its own module and is in OWL 2 RL (blocking); the main part of the core, the RTV, and each Entity Schema is in OWL 2 EL, with data property ranges and literal datatypes left out (advisory) | Module | Axiom scan and OWL profile validator (Ontology Design Specification Section 9.3) | High (part 1); Medium (part 2) | Part 1 only |
+| V-42 | Datatypes: each data property range is in the OWL 2 datatype map or in Ontology Design Specification Table 13-1; no datatype of Table 13-1 in a datatype restriction, a data range, or a class expression | Module | SPARQL scan (Ontology Design Specification REQ-DT-1, REQ-DT-2) | High | Yes |
 
 ### 12.2 Competency questions
 
-A competency question is a business question that the ontology must answer. Each canonical ontology and sub-domain keeps a set as executable tests: the question in plain language, a SPARQL query, and the expected result on test data. Competency questions also become example queries for agents. The Test Design Specification ([test-design-spec.md](./test-design-spec.md)) defines the common test format, the test kinds, the tests that each module level owns, inherited parent tests, the reasoning profiles, and the checks V-32 to V-35. V-13 uses the fast reasoning profile at module level and the full profile at enterprise level. The fast profile uses an OWL 2 EL reasoner. Such a reasoner is complete only for OWL 2 EL. Before V-13 uses the fast profile, it tests that the module import closure is in OWL 2 EL. When the closure is outside OWL 2 EL, V-13 uses the full profile for the module, inside the time budget of P-20. A module owner cannot change this to a pass. Consistency is an absence claim. The other tests use the fast profile by the kind of claim (Test Design Specification Section 11).
+A competency question is a business question that the ontology must answer. Each canonical ontology and sub-domain keeps a set as executable tests: the question in plain language, a SPARQL query, and the expected result on test data. Competency questions also become example queries for agents. The Test Design Specification ([test-design-spec.md](./test-design-spec.md)) defines the common test format, the test kinds, the tests that each module level owns, inherited parent tests, the reasoning profiles, and the checks V-32 to V-35. V-13 uses the fast reasoning profile at module level and the full profile at enterprise level. The fast profile uses an OWL 2 EL reasoner. Such a reasoner is complete only for OWL 2 EL. At module level, V-13 runs on the EL closure: the main parts of the module and its imports, without their characteristics parts (Ontology Design Specification Section 9.3). Before V-13 uses the fast profile, it tests that the EL closure is in OWL 2 EL. When it is not, V-13 uses the full profile on the full closure, inside the time budget of P-20. At enterprise level, V-13 runs on the full closure, so it finds an inconsistency that a characteristic causes. Every reasoner run uses the reasoner input of Ontology Design Specification REQ-DT-3, so that `xsd:date` does not stop a reasoner or a profile validator. A module owner cannot change this to a pass. Consistency is an absence claim. The other tests use the fast profile by the kind of claim (Test Design Specification Section 11).
 
 ### 12.3 Semantic diff
 
@@ -1308,9 +1310,9 @@ Each work package gives the dependencies, inputs, steps, outputs, and acceptance
 |---|---|
 | Depends on | WP-G2 |
 | Inputs | Section 10 stages; Table 12-1; Appendices B and D |
-| Steps | 1. Create a pipeline template with the stages of Section 10. 2. Implement V-01 to V-09, V-12, V-15, V-16, V-18, and V-30. 3. Implement V-13 at module level with the OWL 2 EL profile test of Section 12.2, and V-14. 4. Implement V-26 with the TLV shape, the digest compare, and the text scan (Section 12.6). 5. Implement V-39. 6. Post the semantic diff and results as a pull request comment. 7. Check that approvers are registered owners. 8. Register the candidate version on merge. |
+| Steps | 1. Create a pipeline template with the stages of Section 10. 2. Implement V-01 to V-09, V-12, V-15, V-16, V-18, and V-30. 3. Build the closure builder with the EL closure and the full closure (Ontology Design Specification REQ-PROF-5). Implement V-13 at module level with the OWL 2 EL profile test of Section 12.2, V-14 on the full closure, V-41, and V-42. The closure builder applies the datatype transformation of Ontology Design Specification REQ-DT-3. 4. Implement V-26 with the TLV shape, the digest compare, and the text scan (Section 12.6). 5. Implement V-39. 6. Post the semantic diff and results as a pull request comment. 7. Check that approvers are registered owners. 8. Register the candidate version on merge. |
 | Outputs | Module pipeline template used by every module repository |
-| Acceptance | Each check fails on a prepared invalid module and passes on the valid version. Prepared defects include: an inconsistent module; a module outside OWL 2 EL that the fast profile would pass; a tool descriptor with no schema digest; a recorded tool definition with a different digest; a description with an instruction to the model; a production module that imports a `test_only` module. |
+| Acceptance | Each check fails on a prepared invalid module and passes on the valid version. Prepared defects include: an inconsistent module; a module outside OWL 2 EL that the fast profile would pass; a characteristics part with a subclass axiom; a data property with a datatype outside the OWL 2 datatype map and Table 13-1; a module with `xsd:date` ranges and literals that a full reasoner must accept; a tool descriptor with no schema digest; a recorded tool definition with a different digest; a description with an instruction to the model; a production module that imports a `test_only` module. |
 
 ### WP-G4 Tool, hint, and formula checks
 
@@ -1526,6 +1528,7 @@ These changes will be made in the next iteration, after this specification and t
 | §10.2 Governed criterion | Rule-catalog lookup | Query the rule and hint catalog API by class, output, effective date, and jurisdiction (D-27). |
 | §12.12 Rules, §12.13 Calculation, §20.2 Formula contract | DMN and formula contracts as bundle assets | Retrieve knowledge rules by retrieval routes. Execute business rules through their executables, with operand scopes and aggregation (D-28), in the order of their rule output dependencies (D-29). Record rule instance IRI, version, and artifact hash. |
 | Answer composition | Evidence placeholders | Apply answer guidelines, fact summaries, and context gaps. Fill answer templates with evidence references. |
+| OWL 2 RL engine input | Working ABox and projection as they are | Apply the datatype transformation of Ontology Design Specification REQ-DT-3 to the input of the RL engine. Keep the original datatypes in the working ABox and the answer. |
 | §12.9, §12.14 SHACL | Shapes as bundle assets | Shapes are executables of constraint rules and provider profiles. They validate the working ABox. |
 | §18.1 Release bundle | Bundle content list | Build the bundle from an enterprise release, including hint catalogs and tool descriptors. |
 | §18.2 Change classes | C1 to C4 | Add the mapping of Section 8.2. |
@@ -1856,8 +1859,8 @@ Each content type has one source format, one triple form, and one target graph k
 |---|---|---|---|
 | SKOS schemes: `skos:ConceptScheme`, `skos:Concept`, `skos:prefLabel`, `skos:altLabel`, `skos:definition`, `skos:broader`, `skos:narrower`, `skos:inScheme` | `semantic-model/shared/taxonomies/schemes/{scheme}/{version}/scheme.ttl`; domain and product-domain `taxonomies/schemes` | Loaded as they are. No conversion. | `taxonomy` |
 | Taxonomy hub data: partition overlay, crosswalks, scheme and mapping registries | `shared/taxonomies/partition-overlay`, `crosswalks`, `registries` | Loaded as they are | `taxonomy` |
-| Standards ontologies: core, RTV, CRV, TLV, `ent`, external extracts, alignments | `shared/ontologies/*` | OWL in RDF. Loaded as they are. | `tbox` |
-| Canonical and sub-domain Entity Schemas | `federated/domains/{domain}/...` | OWL in RDF. Loaded as they are. | `tbox` |
+| Standards ontologies: core, RTV, CRV, TLV, `ent`, external extracts, alignments, with their characteristics parts | `shared/ontologies/*` | OWL in RDF. Loaded as they are. A characteristics part is its own graph. | `tbox` |
+| Canonical and sub-domain Entity Schemas, with their characteristics parts | `federated/domains/{domain}/...` | OWL in RDF. Loaded as they are. A characteristics part is its own graph. | `tbox` |
 | Rule Schemas, rule catalogs, hint catalogs | Domain and sub-domain rule folders | RDF. The generated executables stay as linked files. Only their IRIs and hashes load. | `rules` |
 | Intent navigation profiles (`nav:` triples) | `federated/product-domains/{product-domain}/views/intent-profiles/{profile}/profile.ttl` | Loaded as they are | `profile` |
 | Taxonomy-to-ontology and taxonomy-to-data-asset mappings | `*.sssom.tsv`, and reviewed catalog mappings | Converted to RDF by the build (Section F.5, step 4) | `mapping` |
@@ -2025,7 +2028,7 @@ The graph builder is the program `onto-graph build`. It runs in the toolkit imag
 | 3 | Resolve base IRI | Replace `{{PH-01}}` only where the source file marks a template. Source files that already use a real IRI stay unchanged. | PH-01 is undecided |
 | 4 | Convert mappings to RDF | Convert each SSSOM TSV file to RDF with the SSSOM tools. Make one `sssom:Mapping` resource for each record, with `sssom:subject_id`, `sssom:predicate_id`, `sssom:object_id`, `sssom:mapping_justification`, `sssom:confidence`, author, and the mapping set version. Convert the data model mapping records to the same form. Add `ext_` fields for the object type, the source identifier, and the model version or extraction time. | A record has no justification, no review status, or no relation (REQ-TAX-11) |
 | 5 | Assign graph IRIs | Apply the pattern of Section F.4. | Two files claim one graph IRI |
-| 6 | Derive inferred triples | Run the OWL reasoner on the merged `tbox` graphs only. Write only the new triples to the `inferred` graph. Run the OWL 2 RL projection of V-14 on the same input. | The reasoner finds an inconsistent ontology (V-13) |
+| 6 | Derive inferred triples | Run the OWL reasoner on the reasoner input (Ontology Design Specification REQ-DT-3) of the merged `tbox` graphs only. Write only the new triples to the `inferred` graph. Run the OWL 2 RL projection of V-14 on the same input. | The reasoner finds an inconsistent ontology (V-13) |
 | 7 | Add metadata | Write the `meta` graph from the registry: owner, steward, maturity, version, and PROV-O records (`prov:wasDerivedFrom` the source file, `prov:wasGeneratedBy` the build run). | none |
 | 8 | Write outputs | Write the graph files, the manifest, and the hashes. | none |
 
@@ -2149,7 +2152,7 @@ The design allows OWL reasoning only on `tbox` graphs. The taxonomy, mapping, pr
 
 **Rules for the reasoner input**
 
-1. The reasoner reads `tbox` graphs only. The builder SHALL NOT merge a `taxonomy`, `mapping`, or `profile` graph into the reasoner input.
+1. The reasoner reads `tbox` graphs only, after the datatype transformation of Ontology Design Specification REQ-DT-3. The loaded graphs keep the original datatypes. The builder SHALL NOT merge a `taxonomy`, `mapping`, or `profile` graph into the reasoner input.
 2. Do not materialize `skos:broaderTransitive`. Use the property path `skos:broader+` in queries.
 3. Do not add `rdfs:subClassOf` for any `skos:broader` link.
 4. Do not infer a class from a concept or a concept from a class.

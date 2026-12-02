@@ -14,8 +14,8 @@ This document is a plan only. Do not create or change software, pipeline files, 
 
 - Stage 0 plans D-28 (aggregation in formula inputs) for Stage 3, because CRV 1.2 includes it.
 - Stage 1 creates the `governance/` folder for the configuration and the Ontology Decision Records.
-- Stage 2 uses the fast reasoning profile by the kind of claim (Test Design Specification Section 11). The fast profile stays useful for modules outside OWL 2 EL.
-- Stage 3 checks the standards modules with the standards shape set of V-02, and checks the TLV shape with its own samples. CRV 1.2 adds aggregation; TLV 1.1 adds system-of-record claims.
+- Stage 2 builds the closure builder with the EL closure and the full closure, check V-41 (OWL 2 profile split, D-30), and check V-42 with the datatype transformation for `xsd:date` (D-31). The fast profile is used on the EL closure, by the kind of claim (Test Design Specification Section 11).
+- Stage 3 checks the standards modules with the standards shape set of V-02, and checks the TLV shape with its own samples. RTV 1.2 has a main part in OWL 2 EL and a characteristics part. CRV 1.2 adds aggregation; TLV 1.1 adds system-of-record claims.
 - Stage 5 checks the three worked-example tool descriptors and their system-of-record claim.
 
 **Changes in version 3.1.** This version applies the corrections of the peer review of set 12022026-0900 (Section 6 of that review):
@@ -67,7 +67,7 @@ The initial build does not provide production domain content, a production runti
    - the proposed decisions that Phase 0 builds on: D-21 (tool definition digest), D-23 (test namespace), D-25 (binding IRI space), and D-27 (concept-valued jurisdiction);
    - Q21 (source-control, identity, and CI services) and Q24 (first domain and the sources of its first lens taxonomies);
    - PH-01 (base IRI), PH-04 (partitioning taxonomy source), PH-10 (instance IRI policy), and PH-15 (payload mapping language). Check V-40 needs PH-10 and PH-15 to run the fixture mappings. If they are not decided, remove V-40 from Stages 2 and 5 and record it as deferred.
-5. Plan the records with criticality **High** for the stage that needs them, for example D-19 and Q23 for Stage 1; D-T3, D-T4, Q-O15, Q19, and P-20 for Stage 2; and D-28 for Stage 3. The register gives the stage for each record.
+5. Plan the records with criticality **High** for the stage that needs them, for example D-19 and Q23 for Stage 1; D-T3, D-T4, D-30, D-31, Q-O15, Q19, and P-20 for Stage 2; and D-28 for Stage 3. The register gives the stage for each record.
 6. Leave the records with criticality **Medium** or **Low** open. Phase 0 does not need them. Examples: D-22, D-24, D-26, D-29, Q26, P-17, P-19, and P-21 to P-23.
 7. Record each decision as the register requires: set the status to Decided, write the final decision, add the reference to the section that specifies it, and file the ODR.
 
@@ -113,8 +113,11 @@ Do not start Stage 1 until all exit conditions are met.
 2. Create the shared module pipeline.
 3. Implement the module checks of WP-G3:
    - V-01 to V-09, V-12, V-15, V-16, V-18, and V-30;
-   - V-13 at module level, with the OWL 2 EL profile test. When the import closure is outside OWL 2 EL, V-13 uses the full profile (Test Design Specification Section 11);
-   - V-14;
+   - V-13 at module level on the EL closure, with the OWL 2 EL profile test. When the EL closure is outside OWL 2 EL, V-13 uses the full profile on the full closure (Test Design Specification Section 11);
+   - the closure builder with the EL closure and the full closure (Ontology Design Specification REQ-PROF-5);
+   - V-14 on the full closure;
+   - V-41: the OWL 2 profile split;
+   - V-42: datatypes, and the datatype transformation of the reasoner input (Ontology Design Specification REQ-DT-3);
    - V-26: the TLV shape, the digest compare against the recorded tool definition, and the text scan;
    - V-39: no `test_only` module and no IRI in `{base}test/` in a release candidate.
 4. Implement V-27 (static input resolvability, no input cycle) with the tool index.
@@ -140,7 +143,7 @@ Do not start Stage 1 until all exit conditions are met.
 
 **Actions:**
 
-1. Create candidate shared modules for the core, RTV, CRV, TLV, and `ent` vocabularies. The CRV is version 1.2.0: `crv:jurisdiction` is an object property whose values are jurisdiction concepts (D-27), and `crv:aggregation` names the aggregation of a multi-value input (D-28). The TLV is version 1.1.0: it has `tlv:schemaDigest` and its shape property (D-21), and the system-of-record claim terms and their shape.
+1. Create candidate shared modules for the core, RTV, CRV, TLV, and `ent` vocabularies. The RTV is version 1.2.0, with a main part in OWL 2 EL and a characteristics part (D-30). The CRV is version 1.2.0: `crv:jurisdiction` is an object property whose values are jurisdiction concepts (D-27), and `crv:aggregation` names the aggregation of a multi-value input (D-28). The TLV is version 1.1.0: it has `tlv:schemaDigest` and its shape property (D-21), and the system-of-record claim terms and their shape.
 2. Add a label and a definition to each class and property, from the tables of the Ontology Design Specification. Add the owner and the maturity to each module header (WP-O2 step 6).
 3. Add a manifest to each module, with the requirements record (Ontology Design Specification Section 5.3).
 4. Add the shape sets of V-02 by module type, with the deprecation rule (Governance Tooling Design Specification Section 8.3 and Appendix B).
@@ -149,7 +152,7 @@ Do not start Stage 1 until all exit conditions are met.
 
 **Acceptance conditions:**
 
-- The modules pass V-01, V-02 (standards shape set), V-07, V-13, and V-14.
+- The modules pass V-01, V-02 (standards shape set), V-07, V-13, V-14, V-41, and V-42. The main parts of the core and the RTV are in OWL 2 EL.
 - The TLV shape passes its valid samples and rejects its invalid samples. Stage 5 checks the worked-example descriptors.
 - Every required term has an owner and maturity.
 - No placeholder is replaced with an invented value.
@@ -186,7 +189,7 @@ Do not start WP-O3 until its release and IRI inputs are decided.
 **Actions:**
 
 1. Use the household wealth-planning example from the Ontology Design Specification (Section 18).
-2. Put all fixture modules in the reserved test namespace `{base}test/`, with `t-` module prefixes and `test_only: true` (D-23).
+2. Put all fixture modules in the reserved test namespace `{base}test/`, with `t-` module prefixes and `test_only: true` (D-23). Split the `hh` and `hld` Entity Schemas into main parts and characteristics parts (Ontology Design Specification Section 18.4).
 3. Add the test data for one household, with synthetic values.
 4. Add the recorded sample payloads and the recorded tool definitions of the three tools. Compute the digest of each recorded definition and store it in the tool descriptor.
 5. Add the system-of-record claim for `acct:accountId` (Ontology Design Specification Section 18.5).
@@ -259,7 +262,7 @@ The specifications define later work packages for these capabilities. Add them o
 | A shared resource gets a domain-specific meaning | Require shared-resource owner approval. Keep domain terms in the federated area. |
 | A canonical ontology includes provider details | Keep tool descriptors and mappings in provider bindings scoped to sub-domains. |
 | Generated output differs from its source | Generate output in the pipeline. Do not edit generated files by hand. |
-| A fast reasoner passes a module that it cannot reason about completely | The OWL 2 EL profile test runs before the fast profile. Outside the profile, absence claims and V-13 use the full profile, and failed positive claims run again with the full profile. |
+| A fast reasoner passes a module that it cannot reason about completely | The profile split keeps the EL closure in OWL 2 EL. The profile test runs before the fast profile. Outside the profile, absence claims and V-13 use the full profile, and failed positive claims run again with the full profile. Integration runs every absence claim and V-13 on the full closure. |
 | Two tools compute a different digest for one tool definition | Decide the canonical digest input before Stage 2 (Q-O15). Test the digest code on the recorded definitions of the fixture. |
 | The ontology and the provider data disagree, and the disagreement shows only at run time | V-40 on recorded samples before release. |
 | Decision numbers or statuses drift between documents | The decision register is the authoritative list. Change it first. |

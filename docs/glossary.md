@@ -95,6 +95,10 @@ The glossary follows ASD-STE100 Simplified Technical English. If a definition he
 | Triple store | A database for triples. It supports SPARQL. |
 | TBox | See Section 1. |
 | ABox | See Section 1. |
+| Characteristics part | The second file of a module. It holds only the inverse, symmetric, functional, and similar property axioms that are not in OWL 2 EL (D-30). |
+| OWL 2 datatype map | The datatypes that OWL 2 reasoners support. `xsd:date` is not in it; Ontology Table 13-1 lists the approved exceptions (D-31). |
+| EL closure | The main parts of a module and its imports, without characteristics parts. The fast reasoning profile uses it. |
+| Full closure | The main parts and the characteristics parts of a module and its imports. The full and RL profiles, the graph build, and the runtime use it. |
 | Working ABox | The temporary graph of facts that an agent builds for one question from tool outputs. It is not part of the enterprise ontology. |
 | Effective contract | The classes and properties that a tool gives for one request: the response shapes of the selected output variant, or the tool contract when the tool has no variants. The runtime plans tool calls with it. |
 | Schema digest | The SHA-256 digest of the approved tool definition, stored in `tlv:schemaDigest`. The runtime does not call a tool whose live definition has a different digest. |

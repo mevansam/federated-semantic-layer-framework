@@ -18,7 +18,7 @@
 - [2. Status summary](#2-status-summary)
 - [3. Pending decisions](#3-pending-decisions)
 - [4. Design decisions](#4-design-decisions)
-  - [D-01](#d-01-canonical-and-sub-domain-ontologies) · [D-02](#d-02-sub-domain-extension-and-depth) · [D-03](#d-03-rule-instances-are-the-source-of-truth) · [D-04](#d-04-one-partitioning-taxonomy) · [D-05](#d-05-ownership-of-the-standards-layer) · [D-06](#d-06-standards-team-and-council-are-separate) · [D-07](#d-07-five-business-rule-kinds) · [D-08](#d-08-order-of-deliverables) · [D-09](#d-09-sub-domains-are-the-line-of-sight-to-data-providers) · [D-10](#d-10-tool-vocabulary-in-the-standards-layer) · [D-11](#d-11-business-rules-and-reasoning-hints) · [D-12](#d-12-operand-scopes-for-formula-inputs) · [D-13](#d-13-working-abox-for-each-question) · [D-14](#d-14-product-domain-views-and-binding-storage) · [D-15](#d-15-request-context-taxonomy-family) · [D-16](#d-16-output-variants-of-a-tool) · [D-17](#d-17-entitlement-boundary) · [D-18](#d-18-tool-descriptors-and-hints-are-governed-items) · [D-19](#d-19-one-governance-configuration-that-fails-closed) · [D-20](#d-20-output-variants-and-context-schemes-are-governed-items) · [D-21](#d-21-tool-definition-digest) · [D-22](#d-22-obqc-is-a-secondary-control) · [D-23](#d-23-reserved-test-namespace-for-fixtures) · [D-24](#d-24-context-schemes-have-the-reference-role) · [D-25](#d-25-binding-iri-space) · [D-26](#d-26-variant-selection-before-the-call-plan) · [D-27](#d-27-concept-valued-jurisdiction-on-rules) · [D-28](#d-28-aggregation-in-formula-inputs) · [D-29](#d-29-rule-output-dependency-order)
+  - [D-01](#d-01-canonical-and-sub-domain-ontologies) · [D-02](#d-02-sub-domain-extension-and-depth) · [D-03](#d-03-rule-instances-are-the-source-of-truth) · [D-04](#d-04-one-partitioning-taxonomy) · [D-05](#d-05-ownership-of-the-standards-layer) · [D-06](#d-06-standards-team-and-council-are-separate) · [D-07](#d-07-five-business-rule-kinds) · [D-08](#d-08-order-of-deliverables) · [D-09](#d-09-sub-domains-are-the-line-of-sight-to-data-providers) · [D-10](#d-10-tool-vocabulary-in-the-standards-layer) · [D-11](#d-11-business-rules-and-reasoning-hints) · [D-12](#d-12-operand-scopes-for-formula-inputs) · [D-13](#d-13-working-abox-for-each-question) · [D-14](#d-14-product-domain-views-and-binding-storage) · [D-15](#d-15-request-context-taxonomy-family) · [D-16](#d-16-output-variants-of-a-tool) · [D-17](#d-17-entitlement-boundary) · [D-18](#d-18-tool-descriptors-and-hints-are-governed-items) · [D-19](#d-19-one-governance-configuration-that-fails-closed) · [D-20](#d-20-output-variants-and-context-schemes-are-governed-items) · [D-21](#d-21-tool-definition-digest) · [D-22](#d-22-obqc-is-a-secondary-control) · [D-23](#d-23-reserved-test-namespace-for-fixtures) · [D-24](#d-24-context-schemes-have-the-reference-role) · [D-25](#d-25-binding-iri-space) · [D-26](#d-26-variant-selection-before-the-call-plan) · [D-27](#d-27-concept-valued-jurisdiction-on-rules) · [D-28](#d-28-aggregation-in-formula-inputs) · [D-29](#d-29-rule-output-dependency-order) · [D-30](#d-30-owl-2-profile-split-of-modules) · [D-31](#d-31-datatypes-outside-the-owl-2-datatype-map)
 - [5. Test design decisions](#5-test-design-decisions)
   - [D-T1](#d-t1-owners-write-competency-questions) · [D-T2](#d-t2-sub-domains-re-run-inherited-parent-tests) · [D-T3](#d-t3-reasoning-profile-for-pull-requests) · [D-T4](#d-t4-one-enterprise-test-runner) · [D-T5](#d-t5-coverage-thresholds-are-parameters)
 - [6. Questions](#6-questions)
@@ -109,17 +109,17 @@ The phases are those of Governance Tooling Design Specification Section 23.2. Th
 
 | Type | Decided | Needs review | Open | Total |
 |---|---|---|---|---|
-| Design decisions | 19 | 10 | 0 | 29 |
+| Design decisions | 19 | 12 | 0 | 31 |
 | Test design decisions | 2 | 3 | 0 | 5 |
 | Questions | 27 | 5 | 7 | 39 |
 | Parameters | 0 | 0 | 23 | 23 |
 | Placeholders | 0 | 0 | 19 | 19 |
-| **All** | **48** | **18** | **49** | **115** |
+| **All** | **48** | **20** | **49** | **117** |
 
 | Criticality of pending records | Count |
 |---|---|
 | Critical | 10 |
-| High | 15 |
+| High | 17 |
 | Medium | 40 |
 | Low | 2 |
 
@@ -143,6 +143,8 @@ This table lists every record that is Open or Needs review. It is sorted by crit
 | [PH-15](#ph-15-payload-mapping-language) | Payload mapping language | Open | Critical | Phase 0 Stage 0 (V-40 on the fixture) | Standards governance team, with data providers |
 | [D-19](#d-19-one-governance-configuration-that-fails-closed) | One governance configuration that fails closed | Needs review | High | Phase 0 Stage 1 (WP-G1 creates the configuration) | Standards governance team; platform team |
 | [D-28](#d-28-aggregation-in-formula-inputs) | Aggregation in formula inputs | Needs review | High | Phase 0 Stage 3 (CRV 1.2 includes `crv:aggregation`) | Standards governance team; business rule owners |
+| [D-30](#d-30-owl-2-profile-split-of-modules) | OWL 2 profile split of modules | Needs review | High | Phase 0 Stage 2 (closure builder and V-41); Stage 3 builds RTV 1.2 | Standards governance team; platform team |
+| [D-31](#d-31-datatypes-outside-the-owl-2-datatype-map) | Datatypes outside the OWL 2 datatype map | Needs review | High | Phase 0 Stage 2 (closure builder and V-42); Stage 3 builds CRV 1.2, which uses `xsd:date` | Standards governance team; platform team |
 | [D-T3](#d-t3-reasoning-profile-for-pull-requests) | Reasoning profile for pull requests | Needs review | High | Phase 0 Stage 2 (V-13 and the test runner) | Platform team; standards governance team |
 | [D-T4](#d-t4-one-enterprise-test-runner) | One enterprise test runner | Needs review | High | Phase 0 Stage 2 (WP-G14) | Platform team |
 | [Q19](#q19-reasoner-for-the-fast-profile) | Reasoner for the fast profile | Needs review | High | Phase 0 Stage 2 (WP-G2 selects the tools) | Platform team |
@@ -577,6 +579,38 @@ Decisions about the structure and behavior of the ontology, its governance, and 
 | Source | Peer review of set 12022026-1302, Risk 1 |
 | ODR | Not yet |
 
+### D-30 OWL 2 profile split of modules
+
+| Field | Value |
+|---|---|
+| Type | Design decision |
+| Status | Needs review |
+| Criticality | High |
+| Needed by | Phase 0 Stage 2 (closure builder and V-41); Stage 3 builds RTV 1.2 |
+| Owner | Standards governance team; platform team |
+| Proposed decision | Each module puts the property characteristics that are not in OWL 2 EL (inverse, symmetric, asymmetric, functional object, inverse functional, irreflexive) in a separate characteristics part, `{prefix}-characteristics.ttl`, with the same version. The main part of the core, the RTV, and each Entity Schema stays in OWL 2 EL. The fast profile and module-level V-13 use the EL closure (main parts). The full and RL profiles, V-14, integration V-13, the graph build, and the runtime use the full closure (main and characteristics parts). No module imports a characteristics part. RTV becomes version 1.2. |
+| Rationale | An OWL 2 EL reasoner is complete only for OWL 2 EL. Without the split, the RTV characteristics put every Entity Schema outside OWL 2 EL, so the fast profile could not prove absence claims or consistency in pull requests. The runtime still gets the characteristics through the full closure. The cost: an inconsistency that a characteristic causes is found at integration level, not in the pull request. |
+| If rejected | Keep the characteristics in the main parts. Module-level absence claims and V-13 then use the full profile for almost every module, inside P-20. |
+| Written in | [Ontology 9.3](./ontology-design-spec.md#93-owl-2-profile-split); [Ontology 15.4](./ontology-design-spec.md#154-entity-schema-template); [Ontology 18.4](./ontology-design-spec.md#184-entity-schema-excerpts); [Ontology Appendix B](./ontology-design-spec.md#appendix-b-relationship-type-vocabulary-12-turtle); [Governance 12.1](./governance-tooling-design-spec.md#121-check-catalog); [Governance 12.2](./governance-tooling-design-spec.md#122-competency-questions); [Test 5](./test-design-spec.md#5-open-world-and-closed-world-rules); [Test 11](./test-design-spec.md#11-reasoning-profiles) |
+| Source | Peer review of set 12022026-1302, DEF-01 (optional part, requested by the owner) |
+| ODR | Not yet |
+
+### D-31 Datatypes outside the OWL 2 datatype map
+
+| Field | Value |
+|---|---|
+| Type | Design decision |
+| Status | Needs review |
+| Criticality | High |
+| Needed by | Phase 0 Stage 2 (closure builder and V-42); Stage 3 builds CRV 1.2, which uses `xsd:date` |
+| Owner | Standards governance team; platform team |
+| Proposed decision | Data property ranges use the OWL 2 datatype map, plus an approved list of other datatypes (Ontology Table 13-1). The list has one entry: `xsd:date`. These datatypes are not used in datatype restrictions, data ranges, or class expressions. Before reasoning, the closure builder replaces their ranges with `rdfs:Literal` and their literals with `xsd:string` literals of the same lexical form, and changes the inferred literals back. Source files, loaded graphs, SHACL, SPARQL, and answers keep the original datatype. SHACL and V-40 check the literals. |
+| Rationale | `xsd:date` is not in the OWL 2 datatype map. Some full reasoners reject it, and the OWL 2 profile validators report it, so V-13 and V-14 could fail on correct modules. Business dates are calendar dates; `xsd:dateTime` would add a time of day that the data does not have. The transformation is independent of the reasoner product. |
+| If rejected | Use `xsd:dateTime` for all dates, with a convention for the time of day; or require a reasoner setting that ignores unsupported datatypes, which ties the design to a reasoner product. |
+| Written in | [Ontology 13.2](./ontology-design-spec.md#132-logic-profile); [Governance 12.1](./governance-tooling-design-spec.md#121-check-catalog); [Governance 12.2](./governance-tooling-design-spec.md#122-competency-questions); [Governance F.7](./governance-tooling-design-spec.md#f7-reasoning-boundary); [Test 5](./test-design-spec.md#5-open-world-and-closed-world-rules) |
+| Source | Found while the OWL 2 profile split was written (version 3.2) |
+| ODR | Not yet |
+
 ---
 
 ## 5. Test design decisions
@@ -617,8 +651,8 @@ Decisions about how modules are tested.
 | Needed by | Phase 0 Stage 2 (V-13 and the test runner) |
 | Owner | Platform team; standards governance team |
 | Current decision | Pull request checks use the fast reasoning profile. Full reasoning runs in the integration build (confirmed in version 3.0). |
-| Proposed decision | Pull request checks use the fast reasoning profile by the kind of claim. When the import closure is in OWL 2 EL, the fast profile is used for all tests. When it is outside OWL 2 EL, a positive claim that the fast profile proves passes; a positive claim that fails runs again with the full profile; an absence claim and the V-13 consistency check use the full profile, inside the time budget of P-20. Full reasoning of all modules together runs in the integration build. |
-| Rationale | Pull requests stay fast. A fast reasoner is complete only inside OWL 2 EL, but it never derives a false fact from the axioms that it uses. The standards layer, the TLV, and many domain modules use OWL 2 RL characteristics, so most closures are outside OWL 2 EL (peer review of set 12022026-1302, DEF-01). |
+| Proposed decision | Pull request checks use the fast reasoning profile on the EL closure (D-30), by the kind of claim. A positive claim that the fast profile proves passes; a positive claim that fails runs again with the full profile on the full closure when the full closure has more axioms. An absence claim uses the fast profile when the EL closure is in OWL 2 EL, and the full profile otherwise; at integration level every absence claim runs again on the full closure. Module-level V-13 follows the same rule. Full reasoning of all modules together runs in the integration build. |
+| Rationale | Pull requests stay fast. A fast reasoner is complete only inside OWL 2 EL, but it never derives a false fact from the axioms that it uses. The standards layer, the TLV, and many domain modules use OWL 2 RL characteristics (peer review of set 12022026-1302, DEF-01). The profile split (D-30) keeps most EL closures in OWL 2 EL. |
 | If rejected | Keep the version 3.0 rule. Record that a fast-profile pass outside OWL 2 EL does not prove consistency. |
 | Written in | [Test 10](./test-design-spec.md#10-execution-levels); [Test 11](./test-design-spec.md#11-reasoning-profiles); [Governance 12.2](./governance-tooling-design-spec.md#122-competency-questions) |
 | Source | Original design; amendment from peer review M7; revised after the peer review of set 12022026-1302 (DEF-01, DEF-02) |
@@ -903,7 +937,7 @@ Questions for owners. A decided question has a final answer and a link to the se
 | Owner | Platform team |
 | Question | Which reasoner gives the fast profile: an OWL 2 EL reasoner only, or a reasoner that covers OWL 2 EL and OWL 2 RL together? |
 | Proposed decision | An OWL 2 EL reasoner with the profile test of Section 12.2, used by the kind of claim (D-T3). Evaluate a combined EL and RL reasoner in WP-G2. |
-| Rationale | Most modules are outside OWL 2 EL. Absence claims in those modules use the slower full profile. A combined EL and RL reasoner would cover more of them. |
+| Rationale | The profile split (D-30) keeps most EL closures in OWL 2 EL. A module whose main part stays outside OWL 2 EL uses the slower full profile for absence claims. A combined EL and RL reasoner would cover more of them. |
 | Written in | [Test 11](./test-design-spec.md#11-reasoning-profiles); [Governance 12.2](./governance-tooling-design-spec.md#122-competency-questions) |
 | Source | Peer review M7 |
 | ODR | Not yet |
@@ -917,7 +951,7 @@ Questions for owners. A decided question has a final answer and a link to the se
 | Question | Are the new RTV types accepted (`rt:appliesWithin`, `rt:isContextFor`, `rt:hasRelationshipWith`, `rt:supports`, `rt:hasParty`)? |
 | Decision | Yes. |
 | Rationale | Needed by the worked example |
-| Specified in | [Ontology Appendix B](./ontology-design-spec.md#appendix-b-relationship-type-vocabulary-11-turtle) |
+| Specified in | [Ontology Appendix B](./ontology-design-spec.md#appendix-b-relationship-type-vocabulary-12-turtle) |
 | Source | Owner answer, version 3.0 |
 | ODR | To file at Phase 0 Stage 1 |
 
@@ -1861,3 +1895,5 @@ Values that the templates and examples mark with `{{PH-nn}}`. Do not replace a p
 | 3.1 (set 12022026-1302) | First register. Built from the decision tables of the specifications of set 12022026-0900 and the peer-review corrections. |
 | 3.1 (in-place change of set 12022026-1302) | All decisions, questions, parameters, and placeholders moved from the specifications into this register. Duplicates removed and merged. Added criticality, needed by, owner, and section links for every record. Added Q21 to Q25 for open items that had no number. D-19, D-T3, D-T4, and D-T5 changed to Needs review: no owner answer confirmed them, or version 3.1 proposes a change. |
 | 3.2 | Changes from the peer review of set 12022026-1302. New records D-28, D-29, and Q26. D-T3 and Q19 revised: the fast reasoning profile is used by the kind of claim. PH-10 guidance extended with the identity resolution pattern. |
+| 3.2 (in-place change) | OWL 2 profile split: new record D-30. D-T3 and Q19 revised to use the EL closure. |
+| 3.2 (in-place change) | Datatype policy: new record D-31 (`xsd:date` outside the OWL 2 datatype map). |

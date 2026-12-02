@@ -41,6 +41,7 @@
   - [9. Relationship-Type Vocabulary (RTV)](#9-relationship-type-vocabulary-rtv)
     - [9.1 Purpose](#91-purpose)
     - [9.2 Starter set](#92-starter-set)
+    - [9.3 OWL 2 profile split](#93-owl-2-profile-split)
   - [10. Common Rule Vocabulary (CRV)](#10-common-rule-vocabulary-crv)
     - [10.1 Purpose](#101-purpose)
     - [10.2 Class structure](#102-class-structure)
@@ -131,7 +132,7 @@
   - [25. References](#25-references)
 - [Appendices](#appendices)
   - [Appendix A. Common Rule Vocabulary 1.2 (Turtle)](#appendix-a-common-rule-vocabulary-12-turtle)
-  - [Appendix B. Relationship-Type Vocabulary 1.1 (Turtle)](#appendix-b-relationship-type-vocabulary-11-turtle)
+  - [Appendix B. Relationship-Type Vocabulary 1.2 (Turtle)](#appendix-b-relationship-type-vocabulary-12-turtle)
   - [Appendix C. Tool Vocabulary 1.1 (Turtle and SHACL)](#appendix-c-tool-vocabulary-11-turtle-and-shacl)
   - [Appendix D. Annotation and governance vocabulary (Turtle)](#appendix-d-annotation-and-governance-vocabulary-turtle)
   - [Appendix E. Module manifest templates](#appendix-e-module-manifest-templates)
@@ -252,7 +253,7 @@ This specification sets up the structure and the framework. It does not define t
 
 The [decision register](./decisions.md) holds every design decision, open question, parameter, and placeholder of the specification set. Each record gives the status, the criticality, the owner, the phase that needs it, and the section that specifies it. This document does not keep a copy.
 
-This document specifies decisions D-01 to D-05, D-07, D-09 to D-17, D-21, and D-23 to D-27. Look up the status of a decision in the register before you rely on it.
+This document specifies decisions D-01 to D-05, D-07, D-09 to D-17, D-21, and D-23 to D-31. Look up the status of a decision in the register before you rely on it.
 
 ---
 
@@ -340,6 +341,7 @@ All enterprise IRIs start with the base `{{PH-01}}`. This document uses `https:/
 | Provider binding module | Binding (scoped to one or more sub-domains) | `{base}bind/{provider}/{binding}/` | `{prefix}t:` |
 | Output variant module | Binding | `{base}bind/{provider}/{binding}/variant/{tool}/{variant}/` | `{prefix}tv:` |
 | Product-domain view | Product domain | `{base}product/{product-domain}/view/` | `{prefix}v:` |
+| Characteristics part of a module | Same as its module (Section 9.3) | `{module IRI}characteristics/` | The prefix of its module |
 | Test fixture module | Test only | `{base}test/` followed by the pattern of the module type it copies | `t-{prefix}:` |
 | Rule catalog | Domain or sub-domain | `{base}rules/{domain-or-subdomain}/` | `{prefix}ri:` |
 | Instance IRIs in the working ABox | Runtime | `{{PH-10}}` | none |
@@ -422,6 +424,7 @@ The arrow means "imports or references". `ent` is used by every module and is no
 | DEP-12 | Only provider binding modules and their output variant modules import the TLV. Only rule catalogs and Rule Schemas use CRV terms. |
 | DEP-13 | Intent navigation profiles may reference the taxonomy navigation vocabulary, SKOS concepts, published ontology terms, product-domain views, and approved sub-domain scopes. Canonical and sub-domain Entity Schemas SHALL NOT import or depend on intent profiles. |
 | DEP-14 | Output variant modules import their provider binding module and the TLV. They reference sub-domain terms, SHACL terms, and context concept IRIs. Entity Schemas, Rule Schemas, and rule catalogs SHALL NOT import or depend on output variants or context schemes. |
+| DEP-15 | No module imports a characteristics part. The closure builder adds the characteristics parts to the full closure (REQ-PROF-5). |
 
 ---
 
@@ -627,6 +630,38 @@ flowchart TB
 `rt:appliesWithin`, `rt:isContextFor`, `rt:hasRelationshipWith`, and `rt:supports` are new in this version. They come from the worked example. The standards governance team confirms them (Q-O3).
 
 Appendix B gives the RTV in Turtle.
+
+### 9.3 OWL 2 profile split
+
+The fast reasoning profile uses an OWL 2 EL reasoner (Test Design Specification Section 11). Such a reasoner is complete only for OWL 2 EL. Some property characteristics are not in OWL 2 EL: inverse properties, and symmetric, asymmetric, functional, inverse functional, and irreflexive object properties. The runtime needs them, and they are in OWL 2 RL. To keep most modules in OWL 2 EL, a module puts these characteristics in a separate part (D-30).
+
+```mermaid
+flowchart LR
+  subgraph MOD["One module, one version"]
+    MAIN["Main part<br/>{prefix}.ttl<br/>OWL 2 EL"]
+    CHR["Characteristics part<br/>{prefix}-characteristics.ttl<br/>OWL 2 RL characteristics only"]
+  end
+  MAIN --> ELC["EL closure<br/>main parts only"]
+  MAIN --> FC["Full closure<br/>main and characteristics parts"]
+  CHR --> FC
+  ELC --> FAST["Fast profile:<br/>module-level tests and V-13"]
+  FC --> FULL["Full and RL profiles, V-14,<br/>integration V-13, graph build, runtime"]
+```
+
+**REQ-PROF-1.** The main part of the core, the RTV, and every Entity Schema SHOULD be in OWL 2 EL. The profile test leaves out data property ranges and literal datatypes, because the fast reasoner does not use them. SHACL shapes and V-40 check datatypes. Check V-41 reports a main part outside OWL 2 EL as an advisory finding.
+
+**REQ-PROF-2.** A module SHALL put the property characteristics that are not in OWL 2 EL in its characteristics part: `owl:inverseOf`, and `owl:SymmetricProperty`, `owl:AsymmetricProperty`, `owl:FunctionalProperty` (on object properties), `owl:InverseFunctionalProperty`, and `owl:IrreflexiveProperty`. A functional data property is in OWL 2 EL and stays in the main part.
+
+**REQ-PROF-3.** The characteristics part SHALL be one file, `{prefix}-characteristics.ttl`, with the ontology IRI `{module IRI}characteristics/` and the same version as its module. It SHALL contain only the axioms of REQ-PROF-2 about the properties of its own module, and its ontology header. It SHALL be in OWL 2 RL. It has no `owl:imports`. The manifest of the module names it (`characteristics_part`). Check V-41 rejects any other axiom.
+
+**REQ-PROF-4.** Other axioms outside OWL 2 EL, for example a union in a domain, a universal restriction, or a cardinality restriction, SHOULD NOT be in an Entity Schema. Use a constraint rule (SHACL) for such a check. When the owner needs one, the main part is outside OWL 2 EL, and the fast profile applies by the kind of claim (Test Design Specification Section 11).
+
+**REQ-PROF-5.** The closure builder SHALL build two closures from the import closure of a module:
+
+- the **EL closure**: the main parts only. The fast profile and module-level V-13 use it;
+- the **full closure**: the main parts and the characteristics parts of all modules in the import closure. The full and RL profiles, V-14, the integration-level V-13, the graph build, and the runtime use it.
+
+**Effect.** The fast profile is complete for the EL closure. It does not see the characteristics. A test result that needs a characteristic, for example a triple that an inverse property gives, comes from the full profile (Test Design Specification Section 11, rule 3). An inconsistency that a characteristic causes is found by V-13 at integration level, on the full closure.
 
 ## 10. Common Rule Vocabulary (CRV)
 
@@ -1422,10 +1457,26 @@ Agent guidance annotations describe one term. Reasoning hints (Section 10.4) des
 
 ### 13.2 Logic profile
 
-- Authoring MAY use expressive OWL in the core and canonical Entity Schemas where it adds real meaning.
+- Authoring MAY use expressive OWL in the core and canonical Entity Schemas where it adds real meaning. Keep the main part of a module in OWL 2 EL when possible (Section 9.3).
 - Every module SHALL produce an OWL 2 RL runtime projection.
 - Disjointness axioms are recommended in the core and canonical schemas. They let the reasoner find conflicts between domains when modules merge.
 - Closed-world requirements are constraint rules (SHACL), not OWL axioms.
+
+**Datatypes.** OWL 2 reasoners support the datatypes of the OWL 2 datatype map. `xsd:date` is not in that map. Some reasoners reject it, and the OWL 2 profile validators report it. Business dates still need it: dates of birth, rule effective dates, and goal target dates are calendar dates, not points in time.
+
+**Table 13-1. Approved datatypes outside the OWL 2 datatype map**
+
+| Datatype | Use for | Do not use for |
+|---|---|---|
+| `xsd:date` | Calendar dates without a time of day: dates of birth, effective dates, target dates, acquisition dates | A point in time. Use `xsd:dateTime` (in the OWL 2 datatype map). |
+
+**REQ-DT-1.** The range of a data property SHALL be a datatype of the OWL 2 datatype map or a datatype of Table 13-1. The standards governance team approves a change to Table 13-1 (D-31). Check V-42 enforces it.
+
+**REQ-DT-2.** A datatype of Table 13-1 SHALL NOT be used in a datatype restriction, a data range, or a class expression. A comparison of dates is a business rule (FEEL) or a SHACL constraint.
+
+**REQ-DT-3.** The closure builder SHALL make the reasoner input from the source with one transformation. It replaces each data property range that is a datatype of Table 13-1 with `rdfs:Literal`. It changes each literal of such a datatype in the data to a literal of type `xsd:string` with the same lexical form. The reasoners, the profile tests of V-13, V-14, and V-41, and the OWL 2 RL projection use this input. In the inferred triples, the builder changes such literals back to their original datatype. The source files, the graph build, the SHACL shapes, the SPARQL queries, and the answers keep the original datatypes.
+
+**REQ-DT-4.** The SHACL shapes (`sh:datatype`) and check V-40 check the literals of the datatypes of Table 13-1, because the reasoner does not check them.
 
 ### 13.3 The partition test: entity or rule?
 
@@ -1838,6 +1889,23 @@ Copy this template. Replace every `{{...}}` token. The pipeline rejects a module
   ent:dataClassification ent:{{classification}} ;
   ent:owner <{{domain owner IRI}}> ;
   ent:maturity ent:Provisional .
+```
+
+**Characteristics part template.** Put inverse, symmetric, and functional object property axioms here, not in the main part (Section 9.3).
+
+```text
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix ent:  <https://onto.example/std/ent/> .
+@prefix {{prefix}}: <https://onto.example/dom/{{domain}}/{{prefix}}/> .
+
+<https://onto.example/dom/{{domain}}/{{prefix}}/characteristics/> a owl:Ontology ;
+  owl:versionIRI <https://onto.example/dom/{{domain}}/{{prefix}}/characteristics/{{version}}/> ;
+  ent:owner <{{domain owner IRI}}> ;
+  ent:maturity ent:Provisional .
+
+# Only the axioms of REQ-PROF-2, about properties of this module.
+{{prefix}}:{{relationshipName}} owl:inverseOf {{prefix}}:{{inverseName}} .
+{{prefix}}:{{functionalRelationship}} a owl:FunctionalProperty .
 ```
 
 ### 15.5 Rule Schema template
@@ -2324,11 +2392,10 @@ hh:roleAppliesWithinHousehold a owl:ObjectProperty ;
 
 hh:hasHouseholdRole a owl:ObjectProperty ;
   rdfs:subPropertyOf rt:isContextFor ;
-  owl:inverseOf hh:roleAppliesWithinHousehold ;
   rdfs:domain core:Household ;
   rdfs:range hh:HouseholdRole .
 
-hh:spouseOf a owl:ObjectProperty , owl:SymmetricProperty ;
+hh:spouseOf a owl:ObjectProperty ;
   rdfs:subPropertyOf rt:hasRelationshipWith ;
   rdfs:domain core:Person ;
   rdfs:range core:Person .
@@ -2374,9 +2441,8 @@ hld:Holding a owl:Class ;
   rdfs:subClassOf core:Position ;
   skos:definition "A position inside exactly one investment account."@en .
 
-hld:heldIn a owl:ObjectProperty , owl:FunctionalProperty ;
+hld:heldIn a owl:ObjectProperty ;
   rdfs:subPropertyOf rt:isPartOf ;
-  owl:inverseOf hld:hasHolding ;
   rdfs:domain hld:Holding ;
   rdfs:range acct:InvestmentAccount .
 
@@ -2429,8 +2495,8 @@ fpl:includesAccount a owl:ObjectProperty ;
 
 fpl:fundsGoal a owl:ObjectProperty ;
   rdfs:subPropertyOf rt:supports ;
-  rdfs:domain [ a owl:Class ; owl:unionOf ( acct:InvestmentAccount hld:Holding ) ] ;
-  rdfs:range fpl:FinancialGoal .
+  rdfs:range fpl:FinancialGoal ;
+  skos:scopeNote "The subject is an investment account or a holding. A constraint rule checks the subject (Section 9.3, REQ-PROF-4)."@en .
 
 fpl:targetAmount a owl:DatatypeProperty ;
   rdfs:domain fpl:FinancialGoal ;
@@ -2439,6 +2505,25 @@ fpl:targetAmount a owl:DatatypeProperty ;
 ```
 
 The excerpt leaves out the annotations `ent:owner`, `ent:maturity`, and `ent:classifiedUnder` to save space. Real modules have them on every term (V-02).
+
+The main parts above are in OWL 2 EL. The inverse, symmetric, and functional characteristics are in the characteristics parts of `hh` and `hld` (Section 9.3):
+
+```turtle
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix hh:  <https://onto.example/test/dom/party/hh/> .
+@prefix hld: <https://onto.example/test/dom/holdings/hld/> .
+
+# hh-characteristics.ttl
+<https://onto.example/test/dom/party/hh/characteristics/> a owl:Ontology .
+hh:hasHouseholdRole owl:inverseOf hh:roleAppliesWithinHousehold .
+hh:spouseOf a owl:SymmetricProperty .
+
+# hld-characteristics.ttl
+<https://onto.example/test/dom/holdings/hld/characteristics/> a owl:Ontology .
+hld:heldIn a owl:FunctionalProperty ; owl:inverseOf hld:hasHolding .
+```
+
+The example shows the two files in one block. In the repository they are two files, each next to its main part.
 
 The sub-domain `hwp` imports `fpl`, `hh`, `acct`, `hld`, and `tax`. Its Entity Schema adds no class in this example. It exists to give the planning use case one scope for its tools, slots, and hints.
 
@@ -2934,7 +3019,7 @@ The Governance and Tooling Specification decided the physical repository model (
 ```text
 onto-standards/
   core/          core.ttl  manifest.yaml
-  rtv/           rtv.ttl  manifest.yaml
+  rtv/           rtv.ttl  rtv-characteristics.ttl  manifest.yaml
   crv/           crv.ttl  crv-shapes.ttl  manifest.yaml
   tlv/           tlv.ttl  tlv-shapes.ttl  manifest.yaml
   ent/           ent.ttl  manifest.yaml
@@ -2955,7 +3040,7 @@ onto-domain-{domain}/
     mappings/to-data-assets/  reviewed mapping records
   canonical/
     {prefix}/
-      entity-schema/    {prefix}.ttl  manifest.yaml
+      entity-schema/    {prefix}.ttl  {prefix}-characteristics.ttl  manifest.yaml
       rule-schema/      {prefix}r.ttl  templates.ttl  manifest.yaml
       rule-catalog/     rules/*.ttl  hints/*.ttl  linked/*  generated/ (pipeline output)
       tests/            cq/*.rq  data/*.ttl  rule-tests/*.ttl  hint-tests/*.yaml
@@ -3012,9 +3097,9 @@ Do the work packages in order. A work package starts only when the work packages
 |---|---|
 | Depends on | WP-O1 |
 | Inputs | Appendices A to D; Tables 7-1, 9-1, 10-1 to 10-4, 11-1, 11-2, 12-1 |
-| Steps | 1. Create `rtv.ttl` from Appendix B. 2. Create `crv.ttl` from Appendix A. 3. Create `tlv.ttl` and `tlv-shapes.ttl` from Appendix C. 4. Create `ent.ttl` from Appendix D. 5. Create `core.ttl` with the classes of Table 7-1. Use definitions from PH-08 when they are decided. Otherwise keep the class with maturity Provisional and open a work item. 6. The appendices leave out labels and some definitions to save space. Add a `skos:prefLabel` and a `skos:definition` to each class and property, from Tables 9-1, 10-1 to 10-4, 11-1, and 12-1. Add `ent:owner` and `ent:maturity` to each module header. 7. Write a manifest for each module (Appendix E). |
+| Steps | 1. Create `rtv.ttl` and `rtv-characteristics.ttl` from Appendix B (Section 9.3). 2. Create `crv.ttl` from Appendix A. 3. Create `tlv.ttl` and `tlv-shapes.ttl` from Appendix C. 4. Create `ent.ttl` from Appendix D. 5. Create `core.ttl` with the classes of Table 7-1. Use definitions from PH-08 when they are decided. Otherwise keep the class with maturity Provisional and open a work item. 6. The appendices leave out labels and some definitions to save space. Add a `skos:prefLabel` and a `skos:definition` to each class and property, from Tables 9-1, 10-1 to 10-4, 11-1, and 12-1. Add `ent:owner` and `ent:maturity` to each module header. 7. Write a manifest for each module (Appendix E). |
 | Outputs | Five standards modules: core, RTV, and `ent` as version 1.0.0 candidates; CRV 1.2.0 and TLV 1.1.0 candidates (the versions of Appendices A and C) |
-| Acceptance | V-01, V-02 (standards shape set), V-07, V-13, V-14 pass. The TLV shape passes its valid samples and rejects its invalid samples. WP-O8 checks the three tool descriptors of Section 18.5. Each manifest has the requirements record of Section 5.3. |
+| Acceptance | V-01, V-02 (standards shape set), V-07, V-13, V-14, V-41 pass. The main parts of the core and the RTV are in OWL 2 EL. The TLV shape passes its valid samples and rejects its invalid samples. WP-O8 checks the three tool descriptors of Section 18.5. Each manifest has the requirements record of Section 5.3. |
 
 ### WP-O3 Build the FIBO and Commons modules
 
@@ -3329,7 +3414,9 @@ crv:inferenceSubjectClass a owl:ObjectProperty ; rdfs:domain crv:InferenceHint .
 
 Properties whose values are classes or properties (`crv:governsProperty`, `crv:cueFromProperty`, `crv:boundTo`, `crv:linkedVia`, `crv:expandsProperty`, `crv:summarizesProperty`, `crv:displayNameProperty`, `crv:seedsClass`, `crv:inferredProperty`, `crv:inferenceSubjectClass`) use OWL 2 punning, as in the TLV.
 
-## Appendix B. Relationship-Type Vocabulary 1.1 (Turtle)
+## Appendix B. Relationship-Type Vocabulary 1.2 (Turtle)
+
+**Main part** (`rtv.ttl`). It is in OWL 2 EL. Version 1.2 moves the inverse, symmetric, and functional characteristics to the characteristics part (Section 9.3, D-30).
 
 ```turtle
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -3337,19 +3424,19 @@ Properties whose values are classes or properties (`crv:governsProperty`, `crv:c
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix rt:   <https://onto.example/std/rtv/> .
 
-rt: a owl:Ontology ; owl:versionIRI <https://onto.example/std/rtv/1.1.0/> .
+rt: a owl:Ontology ; owl:versionIRI <https://onto.example/std/rtv/1.2.0/> .
 
 rt:relatesTo a owl:ObjectProperty ;
   skos:definition "Top relationship type. Every enterprise relationship specializes one of its subtypes."@en .
 
-rt:hasPart a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:subPropertyOf rt:relatesTo ; owl:inverseOf rt:isPartOf .
+rt:hasPart a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:subPropertyOf rt:relatesTo .
 rt:isPartOf a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:subPropertyOf rt:relatesTo .
-rt:playsRole a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo ; owl:inverseOf rt:isPlayedBy .
-rt:isPlayedBy a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf rt:relatesTo .
-rt:appliesWithin a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo ; owl:inverseOf rt:isContextFor .
+rt:playsRole a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
+rt:isPlayedBy a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
+rt:appliesWithin a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
 rt:isContextFor a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
-rt:hasRelationshipWith a owl:ObjectProperty , owl:SymmetricProperty ; rdfs:subPropertyOf rt:relatesTo .
-rt:isPartyTo a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo ; owl:inverseOf rt:hasParty .
+rt:hasRelationshipWith a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
+rt:isPartyTo a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
 rt:hasParty a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
 rt:holds a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
 rt:refersTo a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
@@ -3359,11 +3446,29 @@ rt:derivedFrom a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:subPropertyO
 rt:classifiedAs a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo ; rdfs:range skos:Concept .
 rt:identifiedBy a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
 rt:hasState a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
-rt:triggers a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo ; owl:inverseOf rt:triggeredBy .
+rt:triggers a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
 rt:triggeredBy a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
 rt:precedes a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:subPropertyOf rt:relatesTo .
 rt:locatedIn a owl:ObjectProperty , owl:TransitiveProperty ; rdfs:subPropertyOf rt:relatesTo .
 rt:hasMeasure a owl:ObjectProperty ; rdfs:subPropertyOf rt:relatesTo .
+```
+
+**Characteristics part** (`rtv-characteristics.ttl`, Section 9.3). The full closure adds it. The fast profile does not use it.
+
+```turtle
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rt:   <https://onto.example/std/rtv/> .
+
+<https://onto.example/std/rtv/characteristics/> a owl:Ontology ;
+  owl:versionIRI <https://onto.example/std/rtv/characteristics/1.2.0/> .
+
+rt:hasPart owl:inverseOf rt:isPartOf .
+rt:playsRole owl:inverseOf rt:isPlayedBy .
+rt:isPlayedBy a owl:FunctionalProperty .
+rt:appliesWithin owl:inverseOf rt:isContextFor .
+rt:hasRelationshipWith a owl:SymmetricProperty .
+rt:isPartyTo owl:inverseOf rt:hasParty .
+rt:triggers owl:inverseOf rt:triggeredBy .
 ```
 
 ## Appendix C. Tool Vocabulary 1.1 (Turtle and SHACL)
@@ -3573,6 +3678,7 @@ competency_questions:
 imports:
   - "https://onto.example/std/core/{{version}}/"
   - "https://onto.example/std/rtv/{{version}}/"
+characteristics_part: "{{prefix}}-characteristics.ttl"   # omit when the module has no characteristics (Section 9.3)
 runtime_profile: OWL2_RL
 ```
 
