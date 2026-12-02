@@ -1,0 +1,18 @@
+---
+description: Prefer direct attribute access over getattr in ai-reader Python code.
+globs: apps/services/ai-reader/**/*.py
+alwaysApply: false
+---
+
+# Attribute access
+
+**Do not use `getattr(obj, "attr", default)`** when the type of `obj` is known and the attribute is part of that model/API. Use:
+
+- **`obj.attr`** (with `if obj is not None` / guards as needed)
+- **Typed parameters** (`Medication`, `DocData`, `SNOMEDDescription`, etc.) so checkers and readers see real fields
+- **`vars(args).get("flag")`** for argparse `Namespace` when some subcommands omit optional flags
+- **`hasattr(um, "field")` then `um.field`** only where a **third-party object** may omit attributes across SDK versions (e.g. google-genai usage metadata)
+
+Reserve **dynamic `getattr(obj, name, …)` where `name` is only known at runtime** (e.g. plugin dispatch by string) for those cases only.
+
+**Reminder:** avoid introducing new `getattr` in ai-reader unless absolutely necessary (dynamic name or documented SDK variance).

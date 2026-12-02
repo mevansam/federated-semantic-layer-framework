@@ -1,0 +1,65 @@
+---
+description: Readability (nested conditions, top-down functions)—Dart, Python, Go
+alwaysApply: true
+---
+
+# Coding style (readability)
+
+These preferences apply when writing or refactoring **any** code in this repository (Dart, Python, Go, and others).
+
+## Nested conditions over scattered early exits
+
+Prefer **nested positive conditions** that walk toward the success path, with **one clear fallback** (e.g. a single trailing `return` of the error or empty value) when any prerequisite fails.
+
+Avoid long chains of separate guard clauses that each `return` immediately, when nesting would read more clearly as “all of these must hold, then do X.”
+
+```text
+// Prefer (nested, single exit)
+fn build_label():
+  x = maybe_x
+  if x is not None:
+    if x.is_valid:
+      y = x.value
+      if y is not empty:
+        return format(y)
+  return None
+
+// Avoid when readability suffers (many stacked early returns)
+fn build_label():
+  x = maybe_x
+  if x is None: return None
+  if not x.is_valid: return None
+  y = x.value
+  if y is empty: return None
+  return format(y)
+```
+
+Use judgment: early returns are still fine for trivial one-line guards or when they reduce deep nesting.
+
+## Top-down function order
+
+Use a **top-down** layout in a file: the **main or entry function** (public API, primary method, or orchestrator) appears **first**; **dependencies** it calls—private helpers, small sub-functions—are declared **after** the parent.
+
+Readers see the high-level story first, then drill into details below.
+
+```text
+// GOOD: parent first, helpers below
+fn load_and_parse(url):
+  raw = fetch(url)
+  return parse(raw)
+
+fn fetch(url): ...
+fn parse(raw): ...
+```
+
+```text
+// AVOID: helpers above the function that uses them (bottom-up)
+fn fetch(url): ...
+fn parse(raw): ...
+
+fn load_and_parse(url):
+  raw = fetch(url)
+  return parse(raw)
+```
+
+For types/classes, **exported or public methods before private helpers** often matches this; within a section, keep the **caller above the callee** when splitting logic into steps.

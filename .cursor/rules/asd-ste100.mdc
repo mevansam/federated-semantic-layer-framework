@@ -1,0 +1,9 @@
+---
+description: Apply ASD-STE100 Simplified Technical English to agent replies and generated documentation
+alwaysApply: true
+---
+# ASD-STE100 Communication Rules
+- Keep sentences short (under 20 words for instructions).
+- Use the active voice.
+- Eliminate conversational filler, vague words ("some", "often", "basically"), and nested clauses.
+- Write one main idea per sentence.

@@ -1,0 +1,36 @@
+---
+description: Use the shared repo-root Python venv for all Python apps and CLIs
+globs:
+  - "**/*.py"
+  - "**/tasks.py"
+  - "**/pyproject.toml"
+  - "**/requirements*.txt"
+alwaysApply: true
+---
+
+# Python virtualenv
+
+Use the shared virtualenv at the LetterAssist repo root for **all** Python work:
+
+- Path: `venv/` (absolute: `<repo>/venv`)
+- Interpreter: `venv/bin/python`
+- Activation: `source venv/bin/activate` from the repo root
+
+Applies to:
+
+- Backend services (e.g. `apps/services/ai-reader`)
+- CLIs under services or tools
+- Unit/integration tests
+- `invoke`, `pytest`, `pip`, and similar commands
+
+Do **not** create or prefer per-app venvs (e.g. `apps/services/ai-reader/venv`) unless the user explicitly asks.
+
+When running Python commands, prefer the venv interpreter explicitly if the shell may not be activated:
+
+```bash
+./venv/bin/python ...
+./venv/bin/pytest ...
+./venv/bin/invoke ...
+```
+
+First activation or cold starts can be slow while native extensions compile; that is expected for this shared env.

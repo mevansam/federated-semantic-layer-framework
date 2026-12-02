@@ -1,0 +1,148 @@
+---
+description: Python Coding Standards
+globs:
+  - apps/services/**/*
+alwaysApply: false
+---
+
+- Always use 2 spaces for tab indentation in python code unless the file already contains 4 spaces as tab indents
+- All imports should be organized at the top as follows:
+
+  1) `import ...` statements should come first
+  2) `from ...` statements should come next. Use an extra new line to show the separation.
+  3) All imports from the local source should come last. . Use an extra new line to show the separation.
+
+  For example:
+
+```python
+import os
+import io
+import copy
+import uuid
+import asyncio
+import hashlib
+import dimutex
+
+from typing import (
+  List,
+)
+from werkzeug.datastructures import (
+  FileStorage,
+)
+from flask import (
+  Blueprint,
+  jsonify,
+  request,
+  send_file,
+  g,
+)
+from google.cloud import (
+  storage,
+)
+
+from ..utils.logging import (
+  logger,
+)
+from ..clients.aws import (
+  GqlClient,
+)
+from ..clients.org_quota import (
+  OrgQuotaApi,
+)
+from ..processor.image import (
+  convert_image,
+)
+from ..processor.document_ai import (
+  list_operations,
+  process_document,
+  get_extracted_entities,
+  get_document_processing_result,
+)
+from ..processor.vertex_ai import (
+  process_document as vertex_process_document,
+  process_document_async as vertex_process_document_async,
+)
+from ..batch.document_ai import (
+  process_document_batch,
+  monitor_document_batch_operation,
+)
+from ..store.doc_data_store import (
+  get_docs,
+  get_doc_data,
+  check_doc_exists,
+  save_doc_data,
+  save_doc_data_async,
+  save_doc_data_with_history,
+  delete_doc_data,
+  get_processing_ops,
+  get_processing_data,
+  save_processing_data,
+  delete_processing_data,
+  inc_user_docs_processed_count,
+)
+from ..model.doc_data import (
+  DocData,
+  DocStatus,
+  DocStatusType,
+  ProcessedDoc,
+)
+from ..model.operation import (
+  ProcessingStatus,
+  Operation,
+)
+```
+
+- Use double new lines to separate classes within the same file. 
+- Use a single new line to separate methods within a class.
+- Use double new lines to separate functions.
+- Functions and method declarations with many args should be formated into a multiple lines as follows:
+
+```python
+def process_document(
+  project_id: str,
+  location: str,
+  processor_id: str,
+  document_image: bytes,
+  mime_type: str,
+  processor_version_id: Optional[str] = None,
+  field_mask: Optional[str] = None,
+) -> documentai.ProcessResponse:
+  pass
+```
+
+- Function/methods calls that have length > 80 characters should be formatted as follows:
+
+```python
+logger.debug(
+  f"Loading processing output for document {processed_doc.doc_id} "
+  f"from bucket {process.output_gcs_destination}."
+)
+```
+
+- Group lines of related code and add blank new-lines between them to improve readability. For example in the following block blank new-lines are added between the initializing code in the try block as well as the if conditions to clearly separate the multiple steps in the code.
+
+```python
+  """Delete document image files from Cloud Storage."""
+  try:
+    storage_client = storage.Client()
+    bucket = storage_client.bucket(bucket_name)
+    blob = bucket.blob('documents/' + doc_id + '.zip')
+
+    if blob.exists():
+      blob.delete()
+      logger.debug(f"Processed image objects of document {doc_id} deleted successfully from storage.")
+
+    blob = bucket.blob('documents/' + doc_id + '.pdf')
+    if blob.exists():
+      blob.delete()
+      logger.debug(f"Annotated PDF for filed document {doc_id} deleted successfully from storage.")
+
+    blob = bucket.blob('upload/' + doc_id)
+    if blob.exists():
+      blob.delete()
+      logger.debug(f"Uploaded image of document {doc_id} deleted successfully from storage.")
+
+  except Exception as e:
+    logger.error(f"Error deleting storage objects for document {doc_id}: {str(e)}")
+    raise e
+```
