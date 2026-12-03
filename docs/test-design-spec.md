@@ -7,10 +7,12 @@ This document defines how the enterprise ontology is tested. Every module (stand
 This document extends these specifications:
 
 - [Governance and Tooling Design Specification](./governance-tooling-design-spec.md) (checks V-10, V-17, V-31, and Section 12)
-- [Ontology Design Specification](./ontology-design-spec.md) (competency questions, rule test cases, and the worked example)
+- [Ontology Design Specification](./ontology-design-spec.md) (competency questions, rule test cases, and the reference fixture)
 - [Repository Design Specification](./repository-design-spec.md) (the `tests/` folders)
 
 Read the [Glossary](./glossary.md) for the terms and acronyms that this document uses. This document follows ASD-STE100 Simplified Technical English. It is a design only. Do not build the test tools until the owners have reviewed this document.
+
+**Version 4.0.** The framework is domain-neutral (Ontology Design Specification Section 8). The test design does not change. The examples in this document use financial-services terms (joint accounts, households). They show the test mechanisms, which work the same in any industry. The reference fixture of the template is domain-neutral (Ontology Design Specification Section 18).
 
 **Version 3.2.** This version changes the reasoning profile rules of Section 11 (the fast profile is used by the kind of claim, on the EL closure of the OWL 2 profile split), the closure graph of Section 5, REQ-TEST-17, and the manifest example of Appendix A. These changes come from the peer review of set 12022026-1302.
 
@@ -445,7 +447,7 @@ sequenceDiagram
 | Full | `full` | A complete OWL 2 DL reasoner with explanations | Integration level and above. Module level under the rules below. | Consistency, unsatisfiable classes, full entailment, disjointness |
 | RL | `rl` | The OWL 2 RL runtime projection and its rule engine | Integration level and above | Behavior that the runtime sees (V-14) |
 
-The platform team selects the reasoner products. The table fixes the behavior.
+The table fixes the behavior. The template uses ELK for the fast profile, HermiT for the full profile, and `owlrl` for the RL profile (Governance and Tooling Design Specification Table 25-2, D-43). An enterprise can replace a reasoner only through an override with an ODR (Q-T2).
 
 **Rules**
 
@@ -466,7 +468,7 @@ The platform team selects the reasoner products. The table fixes the behavior.
 
 | Data set | Owner | Content |
 |---|---|---|
-| Fixture data | Platform team | The worked example fixture. A household with accounts and holdings. Shared by all modules. Its modules have `test_only: true` and IRIs in the reserved test namespace (D-23). |
+| Fixture data | Platform team | The reference fixture of the template (Ontology Design Specification Section 18): parties and service agreements. A domain pack adds its own fixture, for example the financial-services household with accounts and holdings. Shared by all modules. Its modules have `test_only: true` and IRIs in the reserved test namespace (D-23). |
 | Module data | Module owner | Small data sets that add facts for the tests of one module |
 | Negative data | Module owner | Samples that SHALL fail a shape or give an inconsistency |
 | Recorded responses | Data provider | Sample responses of a provider tool, with synthetic values only (Q-T3). Check V-40 uses them. |
@@ -694,7 +696,7 @@ This work package belongs to the Governance and Tooling Design Specification, Se
 | Inputs | This document; Governance and Tooling Design Specification Sections 11 and 12; Ontology Design Specification Sections 18 and 22 |
 | Steps | 1. Create the manifest schema and the V-32 check. 2. Build discovery, the planner, and the closure builder. 3. Build the executors for `cq`, `cq-empty`, `verify`, `entail`, `not-entail`, `consistency`, and `shape`. 4. Build the comparer and the reporters. 5. Build inherited test collection (V-34). 6. Build the executors for `rule`, `route`, `profile`, `mapping`, `tool`, and `taxonomy`. Build Phase 0 builds the static `tool` executor (call order, variant selection, digest) first, because the fixture needs it. 7. Build the coverage analyzer (V-33) and V-35. 8. Build the scaffolder. 9. Write the tests of Section 18. 10. Add tests to the worked example fixture. |
 | Outputs | `onto-test`, the manifest schema, the reports, and the checks V-32 to V-35 |
-| Acceptance | All tests of Section 18 pass. The worked example fixture has tests for each kind of Table 4-1. The module pipeline runs the tests of a changed module and the inherited tests of a changed sub-domain. |
+| Acceptance | All tests of Section 18 pass. The reference fixture has tests for each kind of Table 4-1. The module pipeline runs the tests of a changed module and the inherited tests of a changed sub-domain. |
 
 **Build order.** WP-G14 starts after WP-G3. WP-G4 (the tool, hint, and formula checks) and WP-G6 (the integration pipeline) use the runner. Steps 1 to 5 SHOULD finish before WP-O2 (canonical ontologies), so that module owners can write tests when they write terms. Steps 6 to 8 follow when their module types exist.
 

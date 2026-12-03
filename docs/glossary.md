@@ -8,7 +8,9 @@ This glossary supports these documents:
 - [Governance and Tooling Design Specification](./governance-tooling-design-spec.md)
 - [Repository Design Specification](./repository-design-spec.md)
 - [Test Design Specification](./test-design-spec.md)
-- [Build Phase 0](./build-phase-0.md)
+- [Bootstrap build plan](./bootstrap-build-plan.md)
+- [Adopter phase guide](./adopter-phase-guide.md)
+- [Financial-services domain pack](./domains/financial-services/fs-domain-spec.md)
 - [Decision register](./decisions.md)
 - [Open items read-out](./open-items-readout.md)
 
@@ -41,6 +43,7 @@ The glossary follows ASD-STE100 Simplified Technical English. If a definition he
 | CRV | Common Rule Vocabulary | The meta-model for knowledge rules. |
 | DCAT | Data Catalog Vocabulary | A W3C vocabulary for datasets and data services. |
 | DEP | Dependency rule | A rule on which module can import which module (for example, DEP-13). |
+| DCO | Developer Certificate of Origin | A sign-off line on each commit. The contributor states the right to submit the change. The distribution requires it (Q32). |
 | DL | Description logic (OWL 2 DL) | The full OWL reasoning level. |
 | DMN | Decision Model and Notation | An OMG standard for decision tables and logic. |
 | EDM Council | Enterprise Data Management Council | The owner of FIBO. |
@@ -142,7 +145,7 @@ The standards layer is the top set of modules that every domain builds on. The s
 | TLV (Tool Vocabulary) | The meta-model that describes data source tools (MCP tools and APIs): which classes and properties they return, which inputs they need, and how to call them. Prefix `tlv:`. |
 | Annotation vocabulary (`ent:`) | Governance annotations: owner, steward, maturity, visibility, data classification, and agent guidance. |
 | Taxonomy navigation vocabulary (`nav:`) | Terms for intent navigation profiles. It gives discovery links, not logical axioms. |
-| External extraction module | A module that holds a controlled extract of an external ontology, for example FIBO. Prefix `ext-{name}:`. |
+| External extraction module | A module that holds a controlled extract of an external ontology, for example of the foundation ontology or an industry reference ontology. Prefix `ext-{name}:`. |
 | Alignment module | A module that holds the approved links between enterprise terms and external terms. Prefix `aln-{name}:`. |
 | Tool descriptor | An individual of `tlv:DataSourceTool`. It describes one MCP tool or API operation. |
 | Payload mapping | A mapping from the fields of a tool response to ontology terms. It stays in the provider binding module. |
@@ -208,6 +211,9 @@ The standards layer is the top set of modules that every domain builds on. The s
 | Product domain | A product or service area. A product domain composes canonical and sub-domain terms. It does not own meaning. |
 | Product-domain view | A product or service view that composes published terms from canonical or sub-domain ontologies. It is a consumer view. It is not an ontology and not an ownership boundary. |
 | Federated | Owned and changed by separate domain, sub-domain, and product teams, and published into one enterprise ontology. |
+| Claim of canonical scope | A system-of-record claim whose scope is a canonical ontology. It states which source has precedence for a property across the sub-domains of that canonical ontology. Only the primary domain owner approves it (REQ-LOS-3, Q26). |
+| Call envelope | The JSON object that holds a tool payload and the call values (tool, tool version, call identifier, retrieval time, as-of time). The payload mapping reads provenance from it (REQ-TLV-13). |
+| Mapping function list | The functions that a released payload mapping may use. The template keeps the list, with tests for each function (REQ-TLV-14). |
 | Shared | Owned by the enterprise (standards, hub, shared taxonomies). Used by all domains. |
 | Provider binding module | A module that holds tool descriptors, payload mappings, provider profiles, and system-of-record claims for one or more sub-domain scopes. The data provider owns it. A product-domain folder may store it. |
 | Provider profile | The constraint rules that a data provider owns. They validate the data that the provider tools return. |
@@ -233,6 +239,7 @@ The standards layer is the top set of modules that every domain builds on. The s
 |---|---|
 | Enterprise Ontology Council | The forum that decides cross-domain conflicts and approves changes to the standards layer, the partitioning taxonomy, and rule overrides. |
 | Standards governance team | The team that owns the standards layer, modeling standards, and the check catalog. |
+| Authoritative source | The one place where a governance field (owner, version, maturity, and others) is written. The registry and other copies take the value from it (REQ-GM-2, Governance Table 19-1). |
 | Ontology platform team | The team that builds and runs the pipelines, the registry, the taxonomy hub, the detectors, the workflow integration, and the release publisher. |
 | Domain owner | The accountable owner of a domain. Approves canonical terms and new rule types. |
 | Domain steward | Authors the canonical modules and reasoning hints of a domain. Triages findings. Writes definitions and agent guidance. |
@@ -274,7 +281,9 @@ The standards layer is the top set of modules that every domain builds on. The s
 
 | Term | Meaning |
 |---|---|
-| Toolkit image | The one versioned container image that runs in every pipeline. |
+| Toolkit image | The one versioned container image that runs in every pipeline. It has the version of the template (D-44). |
+| File ownership class | Template-owned, pack-owned, or enterprise-owned. It states which files `onto-gov upgrade` may change (Governance Table 25-6). |
+| Template lock file | `governance/template.lock`. It records the template and pack versions and a digest of each template-owned and pack-owned file (REQ-UPG-1). |
 | Module pipeline | The pipeline that runs module checks on each pull request. |
 | Integration pipeline | The pipeline that merges all candidates and runs enterprise checks. |
 | Candidate | A merged module version that waits for an enterprise release. |
@@ -295,7 +304,18 @@ The standards layer is the top set of modules that every domain builds on. The s
 | Release graph | The graph that includes only Release-maturity content. Agents use it. |
 | Query pack | A set of SPARQL queries with tests. Agents and checks use it. |
 | End-to-end fixture | A small, complete sample model that tests the whole pipeline. |
-| Worked example | A sample domain that shows the structure and tests the tools. |
+| Worked example | The financial-services sample domain (household wealth planning). It is the fixture of the financial-services Phase 0 build. |
+| Reference fixture | The small domain-neutral fixture of the template (service agreements). It proves every tool. |
+| Domain pack | The industry decisions and content of an enterprise Phase 0, for example the financial-services pack. |
+| Core extension | A module of a domain pack with industry classes that are subclasses of the neutral core (REQ-CORE-4). |
+| Foundation ontology | An upper or mid-level ontology that the neutral core adopts or aligns to (Q27). |
+| Industry reference ontology | An ontology of one industry that a core extension or a canonical ontology adopts or aligns to (Q28). |
+| Bootstrap-build template | The base repository that the distribution ships. An enterprise creates its repository from it with `onto-gov init`. |
+| Track A, Track B | Track A builds the template once. Track B is the work of one enterprise with the template, phase by phase (D-33). |
+| Common tooling layer | The standalone validation tools and CLIs, and the workflows with their adapters, that every enterprise uses (Governance Section 25). |
+| Reference adapter | A file-based implementation of an adapter interface. The template ships one for each interface. |
+| Decision file | `governance/decisions.yaml`: the outcomes of the enterprise decisions, each with an ODR (D-34). |
+| Phase gate | `onto-gov phase check`: it confirms the decisions that a phase needs before it starts. |
 
 ---
 
@@ -315,9 +335,14 @@ The standards layer is the top set of modules that every domain builds on. The s
 | BPMN | The OMG notation for process models. |
 | DMN | The OMG notation for decision logic. |
 | FEEL | The expression language that DMN uses. |
-| FIBO | The EDM Council ontology for financial industry concepts. The enterprise uses only Release-maturity FIBO from a pinned Production release (PH-02). |
-| OMG Commons | The OMG library of domain-independent concepts that FIBO uses. |
+| FIBO | The EDM Council ontology for financial industry concepts. The industry reference ontology of the financial-services pack. |
+| OMG Commons | The OMG library of domain-independent concepts that FIBO uses. The foundation ontology of the financial-services pack. |
 | ROBOT | A command-line tool to build, merge, extract, diff, and reason over ontologies. |
+| ELK, HermiT | The reasoners of the template: ELK for the fast profile (OWL 2 EL), HermiT for the full profile (OWL 2 DL) (D-43). |
+| owlrl | The OWL 2 RL rule engine of the RDFLib project. The template uses it for the RL profile (D-43). |
+| RML, YARRRML | RML is the mapping language from source data to RDF (RML-Core, RML-IO, RML-FNML). YARRRML is a YAML form of RML that authors write (D-42). |
+| Morph-KGC | The RML processor of the template (D-42). |
+| FEEL-Scala, DMN-Scala | The FEEL engine and the DMN engine of the template (D-43). |
 | OBO ODK | The Ontology Development Kit. A reference design for a pipeline toolkit image. |
 | OOPS! | A catalog of ontology modeling pitfalls. |
 | MCP | The Model Context Protocol. A protocol for agents to call tools. |

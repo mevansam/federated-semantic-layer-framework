@@ -1,14 +1,14 @@
 # Enterprise Ontology Governance and Tooling Design Specification
-## Operating model, lifecycle, automated checks, conflict detection, workflows, and platform for a federated enterprise ontology
+## Operating model, lifecycle, automated checks, conflict detection, workflows, and the common tooling layer for a federated enterprise ontology in any industry
 
 | Item | Value |
 |---|---|
 | Document | Enterprise Ontology Governance and Tooling Design Specification |
-| Version | 3.2 |
-| Status | Draft for review. Includes the corrections of the peer reviews of sets 12022026-0900 and 12022026-1302. |
+| Version | 4.0 |
+| Status | Draft for review. Version 4.0 makes the framework domain-neutral and defines the common tooling layer (Section 25). The financial-services content of version 3.2 is in the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md). |
 | Scope | How teams own, change, check, release, and govern the enterprise ontology, and the tools that do this |
-| Companion documents | Decision register (`decisions.md`); Enterprise Ontology Design Specification v3.2 (the "Ontology Design Specification"); Detailed Design Specification v2.2 for the runtime semantic query platform (the "runtime design", or "PD") |
-| Replaces | Parts A, C, D, E, F, and H of the Enterprise Ontology Governance Design Specification v2.2 |
+| Companion documents | Decision register (`decisions.md`); Enterprise Ontology Design Specification v4.0 (the "Ontology Design Specification"); [Bootstrap build plan](./bootstrap-build-plan.md); [Adopter phase guide](./adopter-phase-guide.md); domain packs, for example the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) |
+| Replaces | Enterprise Ontology Governance and Tooling Design Specification v3.2 |
 | Writing standard | ASD-STE100 Simplified Technical English. Technical names keep their standard form. |
 
 ---
@@ -104,9 +104,14 @@
   - [24. Open questions and parameters](#24-open-questions-and-parameters)
     - [24.1 Open questions](#241-open-questions)
     - [24.2 Parameters](#242-parameters)
-  - [25. Changes required in companion documents](#25-changes-required-in-companion-documents)
-    - [25.1 Runtime design (PD v2.2)](#251-runtime-design-pd-v22)
-    - [25.2 MVP backlog](#252-mvp-backlog)
+  - [25. Common tooling layer](#25-common-tooling-layer)
+    - [25.1 Principles](#251-principles)
+    - [25.2 Standalone tools and CLIs](#252-standalone-tools-and-clis)
+    - [25.3 Workflows that need enterprise systems](#253-workflows-that-need-enterprise-systems)
+    - [25.4 Adapter interfaces](#254-adapter-interfaces)
+    - [25.5 What the distribution contains](#255-what-the-distribution-contains)
+    - [25.6 Decision file and phase gate](#256-decision-file-and-phase-gate)
+    - [25.7 Template versions and upgrade](#257-template-versions-and-upgrade)
   - [26. References](#26-references)
 - [Appendices](#appendices)
   - [Appendix A. Ontology Decision Record template](#appendix-a-ontology-decision-record-template)
@@ -127,6 +132,7 @@
     - [F.10 Things to be aware of](#f10-things-to-be-aware-of)
     - [F.11 Interfaces, configuration, and failure handling](#f11-interfaces-configuration-and-failure-handling)
     - [F.12 Acceptance tests](#f12-acceptance-tests)
+  - [Appendix G. Decision file schema](#appendix-g-decision-file-schema)
 
 ---
 
@@ -171,7 +177,7 @@ The [Glossary](./glossary.md) defines the acronyms, terms, and identifier patter
 | Ontology Decision Record (ODR) | The record of a governance decision, kept in `governance/odr/` |
 | Enterprise release | A signed, versioned assembly of approved modules |
 | Product-domain view | A product or service view that composes published terms from canonical or sub-domain ontologies. It is not an ontology or ownership boundary. |
-| Runtime change class | The effect of a change on the runtime: C1 cosmetic, C2 behavioral, C3 semantic (runtime design) |
+| Runtime change class | The effect of a change on the runtime: C1 cosmetic, C2 behavioral, C3 semantic |
 
 ---
 
@@ -179,7 +185,7 @@ The [Glossary](./glossary.md) defines the acronyms, terms, and identifier patter
 
 ## 1. Purpose
 
-This specification defines how a large financial services enterprise governs one enterprise ontology. Domain teams and data providers own and change their parts. They publish their parts to the enterprise ontology. Automation checks each change, finds conflicts and ambiguity, and starts governance workflows to resolve them. A signed enterprise release then feeds the AI agents and the semantic query platform.
+This specification defines how an enterprise in any industry governs one enterprise ontology. Domain teams and data providers own and change their parts. They publish their parts to the enterprise ontology. Automation checks each change, finds conflicts and ambiguity, and starts governance workflows to resolve them. A signed enterprise release then feeds the AI agents and the semantic query platform.
 
 **In scope**
 
@@ -189,13 +195,15 @@ This specification defines how a large financial services enterprise governs one
 - Conflict and ambiguity detection.
 - Governance workflows, decision records, and impact analysis.
 - The platform: repositories, registry, toolkit, services, and integrations.
+- The common tooling layer: the standalone validation tools and CLIs of the bootstrap-build template, the workflows that need enterprise systems, and their adapters (Section 25).
 - Work packages for the implementation.
 - Metrics, roadmap, risks, and the pointers to open questions and parameters.
 
 **Out of scope**
 
 - The structure and content of the ontology. The Ontology Design Specification covers it.
-- Runtime question processing. The runtime design covers it.
+- Runtime question processing. The runtime platform of the enterprise covers it.
+- Industry content. Domain packs cover it.
 
 ## 2. Governance principles
 
@@ -216,7 +224,7 @@ This specification defines how a large financial services enterprise governs one
 
 The [decision register](./decisions.md) holds every design decision, open question, parameter, and placeholder of the specification set, with status, criticality, owner, and the section that specifies it. This document does not keep a copy.
 
-This document specifies decisions D-05, D-06, D-08, D-09, D-18 to D-20, and D-22. In version 3.0, this document used D-14 to D-16 for the decisions that are now D-18 to D-20. The register lists the renumbered identifiers.
+This document specifies decisions D-05, D-06, D-08, D-09, D-18 to D-20, D-22, D-33 to D-38, D-42, and D-43. In version 3.0, this document used D-14 to D-16 for the decisions that are now D-18 to D-20. The register lists the renumbered identifiers.
 
 ---
 
@@ -420,7 +428,7 @@ Each module has its own semantic version.
 | Enterprise release train | P-01 | One tested, signed enterprise release |
 | Rule effective-date lane | Inside the release train | Rule versions with future effective dates |
 | Hotfix lane | As needed | Urgent fixes, with all automated checks and council chair approval |
-| External standards intake | After each FIBO Production and OMG Commons publication | Extraction and alignment updates |
+| External standards intake | After each release of the foundation ontology or of an industry reference ontology | Extraction and alignment updates |
 
 ### 9.2 Enterprise release train
 
@@ -460,13 +468,13 @@ A candidate with a blocking finding at the cut-off is excluded. The previous app
 
 ### 9.4 External standards intake
 
-1. The standards governance team gets the new FIBO Production release and OMG Commons release.
+1. The standards governance team gets the new release of the foundation ontology or of an industry reference ontology (Ontology Design Specification Section 8).
 2. The pipeline computes a diff of the extracted and aligned terms.
 3. Each changed or removed term creates a work item.
 4. The team updates the extraction and alignment modules and tests the enterprise release with them.
 5. Breaking changes go to the council for approval.
 
-The enterprise SHOULD send gaps and defects back to FIBO through the EDM Council process.
+The enterprise SHOULD send gaps and defects back to the maintainers of the external ontology through their process.
 
 ---
 
@@ -531,14 +539,14 @@ The integration build merges the candidates into a triple store. Appendix F defi
 
 One versioned toolkit image runs in every pipeline. The OBO Ontology Development Kit is a reference design for this approach.
 
-| Capability | Example tools (the platform team selects) |
+| Capability | Template component (D-43; Table 25-2 has the full list) |
 |---|---|
-| RDF and OWL parsing, merge, extraction, diff, profile validation, reasoning | ROBOT, an OWL reasoner with explanations, an OWL 2 RL profile validator |
-| SHACL validation | A SHACL engine with SPARQL-based constraints |
+| RDF and OWL parsing, merge, extraction, diff, profile validation, reasoning | RDFLib; ROBOT with ELK (fast profile) and HermiT (full profile, with explanations); ROBOT profile validation |
+| SHACL validation | pySHACL (SHACL Core and SHACL-SPARQL constraints) |
 | SKOS checks | SKOS validation rules |
 | SSSOM | SSSOM tools |
-| Expression and decision validation | FEEL parser, DMN validator |
-| Mapping execution | A processor for the payload mapping language (PH-15 of the Ontology Design Specification) |
+| Expression and decision validation | FEEL-Scala and DMN-Scala |
+| Mapping execution | A processor for the payload mapping language (D-42) |
 | Generators | Enterprise generators for SHACL, DMN, formula contracts, transition tables |
 | Pitfall scanning | OOPS! catalog rules and custom SPARQL |
 | Retrieval test runner | Enterprise runner that applies the retrieval routes of Ontology Design Specification Section 10.6 to test questions |
@@ -608,7 +616,7 @@ For each pull request and release, the pipeline lists the added, removed, and ch
 
 ### 12.4 End-to-end fixture
 
-The worked example of the Ontology Design Specification (Section 18) is a permanent test fixture. Its modules use the reserved test namespace and have `test_only: true` (Ontology Design Specification REQ-NS-5). Every change to the toolkit image, a generator, or a check runs the full suite on the fixture. The fixture's `tool` test checks the tool order for its test question. When the generators (WP-G5) and the retrieval test runner (WP-G4) exist, the end-to-end test also checks the retrieved rules and the formula outputs. Check V-39 proves that no fixture module can enter a release.
+The reference fixture of the Ontology Design Specification (Section 18) is a permanent test fixture of the template. The fixture of each domain pack, for example the financial-services worked example, is a permanent fixture of that pack. Its modules use the reserved test namespace and have `test_only: true` (Ontology Design Specification REQ-NS-5). Every change to the toolkit image, a generator, or a check runs the full suite on the fixture. The fixture's `tool` test checks the tool order for its test question. When the generators (WP-G5) and the retrieval test runner (WP-G4) exist, the end-to-end test also checks the retrieved rules and the formula outputs. Check V-39 proves that no fixture module can enter a release.
 
 ### 12.5 Checks for context schemes and output variants
 
@@ -660,13 +668,16 @@ When the number of combinations is more than P-21, the check stops and asks the 
 
 The graph loader repeats test 2 on the loaded graphs (GL-17).
 
-**V-40. Ontology and data conformance.** For each tool, the check takes the recorded sample payloads of the provider binding (synthetic values only, GL-15) and runs the payload mapping. It then tests the result:
+**V-40. Ontology and data conformance.** For each tool, the check takes the recorded sample payloads of the provider binding (synthetic values only, GL-15), puts each one in a call envelope with synthetic call values (Ontology Design Specification REQ-TLV-13), and runs the released RML form of the payload mapping. It then tests the result:
 
 1. Each predicate and class is declared in the sub-domain closure and is published.
 2. Each literal has the datatype of the property range.
 3. Each functional property has at most one value for each subject.
 4. After RDFS inference, the domain and range of each property hold.
 5. Each triple is inside the tool contract, and inside the variant when the sample names a variant.
+6. Each triple is in the named graph of its call and has the provenance of REQ-TLV-6.
+7. The mapping uses only the functions of the template function list (REQ-TLV-14).
+8. The result has no `core:asOfDate`. The runtime adds the as-of date of the question (REQ-TLV-15).
 
 The check writes a data profile for the tool: the classes and properties that the samples use, and their value counts. Research on ontology-based query checks found that most false alarms come from disagreement between the ontology and the data. V-40 finds this disagreement before release.
 
@@ -691,13 +702,14 @@ The check writes a data profile for the tool: the classes and properties that th
 | C-RUL | Rule conflict | Two rules with overlapping scope and periods give different outcomes; drift of a linked artifact; override without a decision | Rule overlap analysis, hash checks | High; Critical for production rules |
 | C-SOR | System-of-record conflict | Two providers claim authority for one property and scope | Registry rules | High |
 | C-MAP | Mapping conflict | One source field mapped to two meanings | Mapping analysis | High |
+| C-XSC | Cross-scope merge gap | Tools of two sub-domains of one canonical ontology provide the same property for the same canonical class, and no claim of canonical scope decides precedence (Ontology Design Specification REQ-LOS-7) | Tool index, registry | Medium |
 | C-TLV | Tool binding conflict | Two tools in one sub-domain scope provide the same property with no system-of-record precedence; a tool provides a term outside its bound sub-domains | Tool index, registry | High |
 | C-CUE | Retrieval cue conflict | One cue retrieves hints or rules of different domains with different guidance for the same scope | Cue index over the release | Medium; High if a rule is involved |
 | C-HNT | Hint conflict | A hint contradicts a rule or a definition; a context gap names a fact that a tool in scope provides; a hint restates a calculation | Rule and tool index, assisted review | High |
-| C-ALN | External alignment drift | An aligned FIBO term changes | Intake diff | Medium |
+| C-ALN | External alignment drift | An aligned term of an external ontology changes | Intake diff | Medium |
 | C-CON | Consumer break | A change breaks a template, rule, mapping, tool, or agent test | Contract tests | High; Critical for production agents |
 | C-POL | Policy conflict | Missing or inconsistent data classification | Policy rules | High |
-| A-POL | Polysemy | "Position" (holding or job); "plan" (wealth plan or retirement plan) | Cross-domain label index, frequency in user questions | Medium |
+| A-POL | Polysemy | "position" (holding or job); "order" (purchase order or sort order); "plan" (care plan or payment plan) | Cross-domain label index, frequency in user questions | Medium |
 | A-VAG | Vague definition | Short, circular, or uses undefined terms | Definition rules, assisted review | Low |
 
 ### 13.2 Detection flow
@@ -739,7 +751,7 @@ For decision rules, the detector selects the rules that apply to the same class 
 
 ### 13.4 Tool and hint analysis
 
-- **Tool index.** The detector builds an index of (sub-domain, provided term, tool) from all provider binding modules. It raises C-TLV and C-SOR from this index.
+- **Tool index.** The detector builds an index of (sub-domain, provided term, tool) from all provider binding modules. It raises C-TLV, C-SOR, and C-XSC from this index. C-XSC is advisory (REQ-UPG-6). It opens a work item for the primary domain owner, who either approves a claim of canonical scope or accepts that the runtime records an ambiguity when the values differ.
 - **Context gap against tools.** For each context gap, the detector looks for a tool in the same scope that provides the missing fact. A match raises C-HNT. Either the gap is no longer true, or the tool binding is wrong.
 - **Cue index.** The detector builds an index of retrieval cues to knowledge rules. A cue that retrieves rules of different domains for the same scope raises C-CUE.
 
@@ -953,6 +965,8 @@ flowchart LR
   PUB --> BUN
 ```
 
+Section 25 assigns each component to the common tooling layer: a standalone tool of the bootstrap-build template, or a workflow that needs enterprise systems through an adapter.
+
 **Table 17-1. Components**
 
 | Component | Purpose |
@@ -1053,7 +1067,22 @@ Consumers, findings, decisions, parameters, and releases stay in the registry on
 
 **REQ-GM-1.** Meaning SHALL be defined only in ontology modules. The registry SHALL NOT hold a definition of a term that differs from its module.
 
-**REQ-GM-2.** When the registry and a module disagree on an owner, version, or maturity, the pipeline SHALL raise a finding. It SHALL NOT choose one value silently.
+**REQ-GM-2.** Each governance field SHALL have one authoritative source (Table 19-1). The registry and every other copy SHALL take the value from that source only. When a copy differs from its source, the pipeline SHALL raise a finding that the copy is stale. It SHALL NOT choose a value silently, and it SHALL NOT change the source to match a copy.
+
+**Table 19-1. Authoritative source of each governance field**
+
+| Field | Authoritative source | Copies (checked, never edited by hand) |
+|---|---|---|
+| Owner and steward of a module | The module manifest (`owner`, `steward`). Each value SHALL resolve to a person or group of the identity source (`governance/owners.yaml` in the reference adapter). | `ent:owner` in the ontology header; the registry; the code owner file |
+| Owner of a term, tool descriptor, or output variant | `ent:owner` on the resource in its module. When it is absent, the owner of the module. | The registry; the `meta` graph |
+| Version of a module | The module manifest (`version`) | `owl:versionInfo` and `owl:versionIRI` in the Turtle file; the registry |
+| Maturity of a module or partition | The module manifest (`maturity`) | The registry; the `meta` graph |
+| Maturity of a term | `ent:maturity` on the term in its module | The registry; the `meta` graph |
+| Members of a group and the roles of a person | The identity source, through the identity adapter (Table 25-4) | The registry |
+| Decision outcomes, parameters, and placeholders | The decision file (`governance/decisions.yaml`) with its ODRs | The generated configuration; the registry |
+| Consumers of a term or tool | The product-domain views, and the consumer registrations (`registries/consumers.yaml`) | The registry |
+| Findings | The latest pipeline run that produced them | The registry |
+| Releases | The release manifests | The registry; the `meta` graph |
 
 **REQ-GM-3.** The registry SHALL be rebuildable from the repositories, the identity source, and the decision records. A registry record that cannot be rebuilt SHALL name its source.
 
@@ -1187,6 +1216,8 @@ classDiagram
 
 ### 20.1 Enterprise integrations
 
+Each integration goes through an adapter of the common tooling layer (Table 25-4). The bootstrap-build template ships a file-based reference adapter for each one.
+
 | System | Integration |
 |---|---|
 | Enterprise work-tracking tool | The workflow engine creates, updates, and closes work items. |
@@ -1216,13 +1247,13 @@ The documentation portal is generated from the release. Each page shows the defi
 
 ### 20.4 Governance configuration
 
-**REQ-CFG-1.** All parameter values (Section 24.2) and placeholder decisions SHALL be in one versioned configuration file, `governance/config/governance-parameters.yaml` (Appendix E).
+**REQ-CFG-1.** The enterprise decision file `governance/decisions.yaml` SHALL be the source of truth for every enterprise decision outcome: questions, parameters, and placeholders (D-34, Appendix G). The tools read the parameter and placeholder values from `governance/config/governance-parameters.yaml` (Appendix E). `onto-gov config build` generates this file from the decision file. Do not edit the generated file.
 
 **REQ-CFG-2.** Each value SHALL refer to the ODR that decided it.
 
 **REQ-CFG-3.** A tool that needs a value that is not decided SHALL fail closed: it stops, reports the missing parameter, and opens a parameter decision work item. It SHALL NOT use a default value that is not in the configuration.
 
-**REQ-CFG-4.** A tool SHALL read a parameter only when the step that needs it runs. A tool SHALL NOT stop at start because a parameter of another step is undecided. This lets Build Phase 0 run while most parameters are undecided.
+**REQ-CFG-4.** A tool SHALL read a parameter only when the step that needs it runs. A tool SHALL NOT stop at start because a parameter of another step is undecided. This lets Phase 0 run while most parameters are undecided.
 
 ### 20.5 Use-case register and maturity self-assessment
 
@@ -1236,7 +1267,7 @@ Industry guidance for enterprise knowledge graphs starts each increment from a n
 
 ### 20.6 Lineage evidence for risk and regulatory reporting
 
-**REQ-LIN-1.** When an answer feeds risk or regulatory reporting (Q18), the audit record SHALL let a reviewer trace each fact to its source: the tool call, the system of record, the payload mapping version, the as-of time, the rule instance and executable version, and the enterprise release. Industry principles for risk data aggregation (BCBS 239) ask for this traceability. The runtime design defines the record (Section 25.1).
+**REQ-LIN-1.** When an answer feeds risk or regulatory reporting (Q18), the audit record SHALL let a reviewer trace each fact to its source: the tool call, the system of record, the payload mapping version, the as-of time, the rule instance and executable version, and the enterprise release. Industry principles ask for this traceability, for example BCBS 239 in banking (see the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md), Section 7). The runtime platform defines the record.
 
 ---
 
@@ -1271,7 +1302,7 @@ flowchart LR
   G3 --> O2
   O2 --> O3["WP-O3"]
   G10 --> O4["WP-O4"]
-  O2 --> O8["WP-O8<br/>Worked example fixture"]
+  O2 --> O8["WP-O8<br/>Reference fixture"]
   O8 --> G4
   O4 --> O5["WP-O5"]
   O5 --> O6["WP-O6"]
@@ -1282,6 +1313,27 @@ flowchart LR
 
 ## 22. Work packages
 
+**Table 22-1. Tracks of the governance work packages.** "Template" is the standalone part that Track A builds into bootstrap-build. "Adapter" is the part that needs an enterprise system; the template ships a file-based reference adapter, and the enterprise connects its own system in Track B.
+
+| Work package | Template (Track A) | Adapter (Track B) |
+|---|---|---|
+| WP-G1 Repositories, registry, configuration | Repository layout, file-based registry, decision file, configuration, `onto-gov` | Identity (owners), source control |
+| WP-G2 Toolkit image | Container image with pinned tools (D-35) | none |
+| WP-G3 Module pipeline | `onto-check` module checks, `onto-diff`, CI workflow | Source control (pull request comments, approvals) |
+| WP-G4 Tool, hint, and formula checks | `onto-check`, `onto-map` | Tool registry, policy service (endpoint and scope checks) |
+| WP-G5 Generators | `onto-gen` | none |
+| WP-G6 Integration pipeline | `onto-check integration`, CI workflow | none |
+| WP-G7 Detector | `onto-detect` deterministic rules | LLM service (AI-assisted findings) |
+| WP-G8 Impact analyzer | `onto-impact` | none |
+| WP-G9 Workflow integration | File-based work items and notifications | Work tracking, messaging, calendar |
+| WP-G10 Taxonomy hub | `onto-tax` file ingest and validation | Taxonomy sources, data catalog |
+| WP-G11 Release publisher | `onto-release` bundle and agent views | Artifact store, signing service, catalog APIs hosting |
+| WP-G12 Documentation portal | `onto-docs` static site | Portal hosting |
+| WP-G13 Graph build and load | `onto-graph` with an embedded store | Enterprise triple store (P-17) |
+| WP-G14 Test framework | `onto-test` | none |
+| WP-G15 Authoring converters | `onto-convert` | none |
+
+
 Each work package gives the dependencies, inputs, steps, outputs, and acceptance criteria. An implementing agent does them in the order of Section 21.
 
 ### WP-G1 Repositories, registry, and governance configuration
@@ -1290,7 +1342,7 @@ Each work package gives the dependencies, inputs, steps, outputs, and acceptance
 |---|---|
 | Depends on | Enterprise source control, CI templates, and identity groups |
 | Inputs | Sections 18, 19, 20.4; Appendix E |
-| Steps | 1. Create the repositories or logical repository areas of Section 18.1 on the enterprise paved path. 2. Create the registry schema from the metadata model of Section 19, including product-domain views and provider-binding locations and scopes. 3. Load the owners and groups from identity and access. 4. Create the governance configuration file from Appendix E with every parameter marked `undecided`. 5. Add CODEOWNERS rules generated from the registry. |
+| Steps | 1. Create the template repository layout of the Repository Design Specification. 2. Create the registry schema from the metadata model of Section 19, including product-domain views and provider-binding locations and scopes. 3. Load the owners and groups from identity and access. 4. Create the governance configuration file from Appendix E with every parameter marked `undecided`. 5. Add CODEOWNERS rules generated from the registry. |
 | Outputs | Repositories or logical areas, registry, configuration file |
 | Acceptance | The registry answers the key queries of Section 19 on test data, including the product-to-binding-to-sub-domain links. A tool that reads an undecided parameter fails closed (REQ-CFG-3). |
 
@@ -1320,7 +1372,7 @@ Each work package gives the dependencies, inputs, steps, outputs, and acceptance
 |---|---|
 | Depends on | WP-G3; Ontology Design Specification WP-O8 (fixture) |
 | Inputs | Ontology Design Specification Sections 10, 11, 16.6; Table 12-1; Appendix D |
-| Steps | 1. Implement V-25 and V-27 with the tool index (Section 13.4). 2. Implement V-40 with the payload mapping runner (Section 12.6). 3. Implement V-28 for retrieval routes. 4. Implement V-29 with the expression parser and the function library. 5. Build the retrieval test runner and implement V-31. 6. Add payload mapping tests: each mapping runs on sample payloads and produces only provided terms, with provenance. Build Phase 0 does steps 1, 2, and 6 for the fixture only. 7. Implement V-37 and V-38 (Section 12.5) with the tool index. 8. Add the registry list of variant property classifications for V-23. |
+| Steps | 1. Implement V-25 and V-27 with the tool index (Section 13.4). 2. Implement V-40 with the payload mapping runner (Section 12.6). 3. Implement V-28 for retrieval routes. 4. Implement V-29 with the expression parser and the function library. 5. Build the retrieval test runner and implement V-31. 6. Add payload mapping tests: each mapping runs on sample payloads and produces only provided terms, with provenance. 7. Implement V-37 and V-38 (Section 12.5) with the tool index. 8. Add the registry list of variant property classifications for V-23. |
 | Outputs | Checks V-25, V-27 to V-29, V-31, V-37, V-38, and V-40; payload mapping test step |
 | Acceptance | The fixture passes. Prepared defects fail: a tool with an unresolvable input, a dependency cycle, a product-domain binding with no approved sub-domain scope, a tool that provides a canonical term with no sub-domain, a hint with no route, a formula with a literal constant, a tool with two variants that tie for one request context, a variant that gives a property outside the tool contract, a sample payload with a literal of the wrong datatype, a sample payload with two values of a functional property. |
 
@@ -1412,7 +1464,7 @@ Each work package gives the dependencies, inputs, steps, outputs, and acceptance
 | Inputs | Test Design Specification; Sections 11 and 12 |
 | Steps | The ten steps of Test Design Specification Section 19. |
 | Outputs | `onto-test` runner, manifest schema, reports, checks V-32 to V-35 |
-| Acceptance | All tests of Test Design Specification Section 18 pass. The worked example fixture has a test for each test kind. |
+| Acceptance | All tests of Test Design Specification Section 18 pass. The reference fixture has a test for each test kind. |
 
 ### WP-G15 Authoring converters
 
@@ -1464,21 +1516,22 @@ No target in this section is a commitment. Targets marked "enforced" follow from
 
 ### 23.2 Roadmap
 
-The phases are in order of dependency. This document does not define durations. Program leadership sets them (P-14). Each phase ends when its outcomes are in place.
+The work has two tracks (D-33). **Track A** builds the bootstrap-build template once ([bootstrap build plan](./bootstrap-build-plan.md)). **Track B** is the work of each enterprise with the template, phase by phase ([adopter phase guide](./adopter-phase-guide.md)). The distribution ships Track A and the Phase 0 build of each domain pack. Phase 1 and later phases are specific to each enterprise. This document does not define durations. Program leadership sets them (P-14). Each phase ends when its outcomes are in place and its phase gate passes (Section 25.6).
 
 | Phase | Outcomes | Work packages |
 |---|---|---|
-| 0. Foundations | Council chartered. Decision register in force. Parameters needed for Phase 0 decided. Standards layer v1 (core, RTV, CRV 1.2 with business rules and hints, TLV 1.1, `ent`). Module pipeline with the checks of WP-G3. Worked example fixture in the test namespace, with its `tool` test. Taxonomy hub v1 with the partitioning taxonomy. The detailed plan is `build-phase-0.md`. | WP-G1 to WP-G3, WP-G10, WP-G14 (static kinds and `tool`), part of WP-G4 (V-27, V-40 on the fixture), WP-O1 to WP-O4, WP-O8 |
-| 1. First domains | Canonical ontologies for the first domains. Sub-domains and provider binding modules for the first data providers. Rule and hint catalogs with generated executables. Tool, hint, and formula checks. Authoring converters for business owners. First enterprise release. | WP-G4 to WP-G6, WP-G11, WP-G15, WP-O5 to WP-O7 |
-| 2. Federation at scale | Remaining domains. Line-of-business sub-domains. Lens taxonomies. Detector and workflow integration. | WP-G7, WP-G9 |
-| 3. Intelligent governance | AI-assisted detection with measured precision. Full impact analysis. Runtime feedback loop. Documentation portal. | WP-G8, WP-G12 |
-| 4. Optimization | Contributions to FIBO. Promotion of stable sub-domain content to canonical. More automated decisions under council-approved rules. | none |
+| Track A. Bootstrap build | The bootstrap-build template: all standalone tools and CLIs, the toolkit image, the reference adapters, the CI workflows, the standards vocabularies, the draft neutral core, the reference fixture, and the domain packs | WP-G1 to WP-G15 (the template parts, Table 22-1), WP-O2, WP-O8 |
+| 0. Foundations | Repository instantiated from the template. Council chartered. Decision file in force; the Phase 0 gate passes. Domain pack applied, or foundation ontology chosen. Standards layer confirmed. Extraction and alignment modules. Taxonomy hub with the partitioning taxonomy. Fixture of the pack passes. | WP-O1, WP-O3, WP-O4; configuration of the template |
+| 1. First domains | Canonical ontologies for the first domains. Sub-domains and provider binding modules for the first data providers. Rule and hint catalogs with generated executables. Enterprise adapters for the workflows that the enterprise needs. First enterprise release. | WP-O5 to WP-O7; adapters of WP-G9, WP-G11, WP-G13 |
+| 2. Federation at scale | Remaining domains. Line-of-business sub-domains. Lens taxonomies. Workflow integration. | Enterprise plan |
+| 3. Intelligent governance | AI-assisted detection with measured precision. Full impact analysis. Runtime feedback loop. Documentation portal. | Enterprise plan |
+| 4. Optimization | Contributions to the external ontologies. Promotion of stable sub-domain content to canonical. More automated decisions under council-approved rules. | Enterprise plan |
 
 ### 23.3 Risks and anti-patterns
 
 | Anti-pattern | Why it fails | Countermeasure |
 |---|---|---|
-| Import all of FIBO | Slow reasoning, unused complexity, exposure to every change | Extract, adopt, align |
+| Import a complete external ontology | Slow reasoning, unused complexity, exposure to every change | Extract, adopt, align |
 | Canonical ontologies per line of business | Duplicate core concepts | Subject-area canonicals plus sub-domains |
 | Taxonomy as class hierarchy | Wrong inferences | SKOS in the taxonomy hub |
 | Business policy as OWL axioms | Hard to change; open-world surprises | Rule Schemas and rule catalogs |
@@ -1506,60 +1559,204 @@ The [decision register](./decisions.md) holds all questions of the specification
 
 A parameter is a value that the framework needs to operate, for example a cadence or a threshold. This specification does not set or commit parameter values. The [decision register](./decisions.md) lists each parameter (P-01 to P-23) with its owner, the sections that use it, the phase that needs it, and its status. The named owner decides each value, records it in an ODR, and adds it to the governance configuration (Section 20.4).
 
-## 25. Changes required in companion documents
+## 25. Common tooling layer
 
-### 25.1 Runtime design (PD v2.2)
+The common tooling layer is the set of tools, CLIs, and workflows that every enterprise uses to validate and govern its federated ontology. Track A builds it once into the bootstrap-build template (D-33, [bootstrap build plan](./bootstrap-build-plan.md)). The layer has two parts:
 
-These changes will be made in the next iteration, after this specification and the Ontology Design Specification are accepted.
+- **Standalone validation tools.** They need only the repository and the toolkit image. They run the same way on a laptop and in CI. The template ships all of them.
+- **Workflows that need enterprise systems.** They route work, notify people, publish, and load. Each one reaches enterprise systems only through an adapter. The template ships a file-based reference adapter for each adapter, so that every workflow runs end to end before an enterprise system is connected (D-36).
 
-| PD section | Current content | Required change |
-|---|---|---|
-| §2.1, §17.1 Ontology layers | Five-layer list | Refer to the Ontology Design Specification: standards layer, taxonomy hub, canonical and sub-domain ontologies, rule catalogs, provider binding modules. |
-| §17.2 Enterprise taxonomy | One taxonomy | Taxonomy hub with one partitioning taxonomy, lens taxonomies, and reference schemes. |
-| §12.5 Domain resolution | Resolve domain and sub-domain scope | Add product-domain views as consumer selections. Keep provider bindings scoped to approved sub-domain ontologies. |
-| §12.3 Grounding, §12.5 Domain resolution | Labels from the pinned ontology | Add lens labels, retrieval cues, and disambiguation entries. Resolve sub-domain scope. |
-| Query IR | Parameters from the question | Fill question slots by value kind and cue (Ontology Design Specification Section 10.5). |
-| Merge of facts | Not defined | Keep the primary-source value of a system-of-record claim (REQ-TLV-11). Merge across sub-domains as Q26 decides. |
-| Tool call and payload alignment | Align the payload to the schema | Select the output variant of each candidate tool by request context before the call plan. Plan with the effective contract (D-26). Compare the live tool definition digest with `tlv:schemaDigest` before each call and fail closed on a mismatch (D-21). Do not put server-supplied tool text in the model context. Check each triple against the variant. Drop triples outside the variant and record a finding (Ontology Design Specification Sections 11.4, 11.6, 11.8, and 11.9). |
-| §12.3 Grounding, intent | Intent from the question | Text and vector indexes give candidates only. Select an intent deterministically (P-23), otherwise CLARIFY. Audit the candidates and scores (Ontology Design Specification REQ-TAX-20). |
-| OBQC | Ontology-based query check with repair | OBQC is a secondary control (D-22). Measure each check rule on recorded questions before it blocks (P-22). Record a baseline of plain retry without OBQC repair. |
-| Entitlement | Policy evaluation | The runtime does not evaluate a `crv:PolicyRule` to grant access. The policy decision point decides (Ontology Design Specification REQ-CTX-11). |
-| §12.8 Tool selection, §17.6 Tool descriptors | Descriptors bound to ontology terms | Use TLV tool descriptors and the working ABox procedure and decision table (Ontology Design Specification Sections 11.6 and 11.7). Order calls by input dependencies. |
-| §10.2 Governed criterion | Rule-catalog lookup | Query the rule and hint catalog API by class, output, effective date, and jurisdiction (D-27). |
-| §12.12 Rules, §12.13 Calculation, §20.2 Formula contract | DMN and formula contracts as bundle assets | Retrieve knowledge rules by retrieval routes. Execute business rules through their executables, with operand scopes and aggregation (D-28), in the order of their rule output dependencies (D-29). Record rule instance IRI, version, and artifact hash. |
-| Answer composition | Evidence placeholders | Apply answer guidelines, fact summaries, and context gaps. Fill answer templates with evidence references. |
-| OWL 2 RL engine input | Working ABox and projection as they are | Apply the datatype transformation of Ontology Design Specification REQ-DT-3 to the input of the RL engine. Keep the original datatypes in the working ABox and the answer. |
-| §12.9, §12.14 SHACL | Shapes as bundle assets | Shapes are executables of constraint rules and provider profiles. They validate the working ABox. |
-| §18.1 Release bundle | Bundle content list | Build the bundle from an enterprise release, including hint catalogs and tool descriptors. |
-| §18.2 Change classes | C1 to C4 | Add the mapping of Section 8.2. |
-| Audit | Evidence and rule records | Add tool call provenance, the tool definition digest, the selected variant, and the working ABox evidence of each answer. When Q18 is yes, add the lineage fields of REQ-LIN-1. |
-| Feedback | Clarification signals | Add the signals of Section 20.2. |
-| Appendix D Glossary | none | Add CRV, RTV, TLV, knowledge rule, business rule, reasoning hint, working ABox, provider binding module. |
+```mermaid
+flowchart LR
+  subgraph REPO["Enterprise repository from the template"]
+    SRC["semantic-model/<br/>governance/"]
+  end
+  subgraph IMG["Toolkit image (D-35)"]
+    CLI["onto-* CLIs"]
+    JVM["Pinned JVM tools<br/>reasoners, profile validators"]
+  end
+  subgraph WF["Workflows"]
+    W1["Review and approval"]
+    W2["Work items and notifications"]
+    W3["Release and publication"]
+    W4["Graph load and promotion"]
+    W5["Taxonomy and catalog sync"]
+  end
+  subgraph ADP["Adapters"]
+    REF["File-based reference adapters<br/>(shipped)"]
+    ENT["Enterprise adapters<br/>(Track B)"]
+  end
+  SRC --> CLI
+  CLI --> JVM
+  CLI --> WF
+  WF --> ADP
+  ADP --> SYS["Enterprise systems"]
+```
 
-PD v2.2 and the MVP backlog still contain availability and latency figures and a delivery timeline that are not committed. That iteration replaces them with parameters.
+### 25.1 Principles
 
-### 25.2 MVP backlog
+**REQ-CTL-1.** Every validation tool SHALL run with only the repository and the toolkit image. It SHALL NOT need a network service of the enterprise.
 
-| Story | Change |
+**REQ-CTL-2.** Every interaction with an enterprise system SHALL go through an adapter interface of Table 25-4. The template SHALL ship a file-based reference adapter for each interface. The adapter that a workflow uses is set in the governance configuration.
+
+**REQ-CTL-3.** A tool SHALL give the same result locally and in CI. It SHALL return exit code 0 for a pass, 1 for a blocking finding, and 2 for a tool error or an undecided value (fail closed). It SHALL write a machine-readable report (JSON) and, for CI, a JUnit XML report.
+
+**REQ-CTL-4.** The toolkit image SHALL pin the version of every tool that it contains. The version of the image is the version of the template (REQ-TK-1).
+
+**REQ-CTL-5.** A workflow SHALL NOT change governed content directly. It opens a pull request or a work item. A person or an automated check with an approved rule decides.
+
+**REQ-CTL-6.** A workflow SHALL be idempotent. A second run with the same input gives no second work item, comment, or publication.
+
+### 25.2 Standalone tools and CLIs
+
+The CLIs are one Python package with one entry point for each command group (D-35). The JVM tools run inside the toolkit image.
+
+**Table 25-1. Standalone CLIs**
+
+| CLI | Purpose | Main commands | Checks and functions | Work package |
+|---|---|---|---|---|
+| `onto-gov` | Repository and decision management | `init --pack <pack>`, `decisions check`, `phase check <phase> [--stage <n>]`, `config build`, `config validate`, `odr new`, `owners check`, `upgrade --to <version> [--pack-version <version>]` | Instantiation from the template; the phase gate (Section 25.6); generation of the governance configuration; ODR templates; owner and code-owner consistency; template and pack upgrades (Section 25.7) | WP-G1 |
+| `onto-scaffold` | New modules from templates | `module new --type <type>`, `binding new`, `view new`, `fixture new` | The templates of Ontology Design Specification Part E, with the manifest and the requirements record | WP-G1, WP-G3 |
+| `onto-check` | Validation checks | `module <path>`, `integration`, `release <candidate>` | V-01 to V-42 at module level; V-21 to V-24 and V-33 at integration level; V-39 on release candidates | WP-G3, WP-G4, WP-G6 |
+| `onto-diff` | Semantic diff | `diff <base> <head>` | Added, changed, and removed terms; change class (Section 8) | WP-G3 |
+| `onto-map` | Payload mappings and tool definitions | `run <binding>`, `digest <definition>` | Runs the payload mappings on recorded samples (V-40); computes `tlv:schemaDigest` (V-26) | WP-G4 |
+| `onto-test` | Test runner | `run --level <level>`, `coverage` | The test kinds of the Test Design Specification | WP-G14 |
+| `onto-gen` | Generators | `shacl`, `dmn`, `formula`, `transitions` | Executables from rule instances (V-11) | WP-G5 |
+| `onto-convert` | Authoring converters | `from-sheet`, `from-form`, `render-pr` | Spreadsheet and form templates to RDF; readable pull request tables | WP-G15 |
+| `onto-tax` | Taxonomy hub | `ingest <source>`, `validate`, `diff`, `crosswalk` | SKOS normalization; V-19, V-20, V-36 | WP-G10 |
+| `onto-graph` | Graph build and load | `build`, `load`, `promote`, `query` | Named graphs, GL-01 to GL-17, query pack; embedded store by default | WP-G13 |
+| `onto-detect` | Conflict and ambiguity detection | `run` | Deterministic detection rules (Section 13); AI-assisted findings only through the LLM adapter | WP-G7 |
+| `onto-impact` | Impact analysis | `analyze <change>` | Consumer and dependency impact from the registry (Section 16) | WP-G8 |
+| `onto-release` | Release assembly | `assemble`, `verify` | Release contents (Section 9.3), consistency (REQ-REL-1), agent views; signing and publication through adapters | WP-G11 |
+| `onto-docs` | Documentation | `build` | Static documentation site from the release | WP-G12 |
+
+**Table 25-2. Toolkit image content (D-35, D-43).** Stage A1 of the bootstrap build pins the exact version of each component in a lock file (REQ-CTL-4). An enterprise can replace a component only through an override with an ODR, and the replacement must pass the template self-test.
+
+| Function | Component |
 |---|---|
-| MVP-061 MVP ontology slice | Split into canonical Entity Schemas and Rule Schemas for the first domains. |
-| MVP-062 Taxonomy | Taxonomy hub v1 with the partitioning taxonomy and the first reference schemes. |
-| MVP-063 SHACL shapes | Constraint rule instances with generated SHACL. |
-| MVP-064 Systems of record and tool descriptors | Store product- or service-specific TLV bindings under product-domain folders. Link each binding to approved sub-domain terms and record system-of-record claims for that scope. |
-| MVP-069 Formula contracts | Derivation rule instances with operand scopes and generated formula contracts. |
-| MVP-070 Concentration rule | Decision rule instance with generated DMN. |
-| MVP-032 Bundle CI | Module pipeline with the checks of WP-G3, then V-25 to V-31 and V-40. |
-| MVP-114, MVP-115 Rule and formula engines | Read executables from the rule catalog view. Record rule instance metadata in the audit. |
-| New: Standards layer v1 | Core, RTV, CRV 1.2, TLV 1.1, `ent`. |
-| New: Working ABox builder | Ontology Design Specification Section 11.6 in the runtime. |
-| New: Retrieval test runner | V-31 and the runtime retrieval step share one implementation. |
-| New: Generators v1 | SHACL, formula contract, DMN. |
-| New: Rule, hint, and tool catalog APIs v1 | Lookup by class, sub-domain, output, and effective date. |
+| CLI runtime | Python, with RDFLib and pySHACL |
+| OWL reasoning, profile validation, extraction, merge, report | ROBOT, with the ELK reasoner (fast profile) and the HermiT reasoner (full profile) |
+| OWL 2 RL projection and runtime tests | `owlrl`, the OWL-RL package of the RDFLib project, run on Oxigraph |
+| Payload mappings | RML (RML-Core, RML-IO, RML-FNML), written in YARRRML and released as RML Turtle, run by Morph-KGC; the template function list (D-42) |
+| Embedded graph store | Oxigraph |
+| Expressions and decisions | FEEL-Scala (parse, subset check, evaluation of test vectors; the enterprise function library is added as custom functions, Q5) and DMN-Scala (parse and validate DMN files) |
+| Digest | SHA-256 over JSON canonicalized by RFC 8785 (Q-O15) |
+
+### 25.3 Workflows that need enterprise systems
+
+**Table 25-3. Workflows**
+
+| Workflow | Trigger | Steps | Adapters | Reference adapter behavior | Work package |
+|---|---|---|---|---|---|
+| Change review and approval | Pull request | Run `onto-check`, `onto-test`, and `onto-diff`; post the report; resolve the owners; require the owner approvals; register the candidate on merge | Source control, identity | GitHub pull requests and the code owner file; owners from `governance/owners.yaml` | WP-G3 |
+| Work item routing | Finding, failed gate, runtime signal, undecided value | Create, update, or close a work item for the owner (Section 14) | Work tracking | Work items as files in `governance/work-items/` | WP-G9 |
+| Notifications and forum agendas | Work item change, release, forum date | Send reminders, agendas, and release notes | Messaging, calendar | A digest file in `build/notifications/` | WP-G9 |
+| Registry and catalog sync | Release, scheduled run | Publish the business glossary; import data assets | Data catalog | DCAT files in `build/catalog/` and `registries/data-assets/` | WP-G10, WP-G11 |
+| Tool and scope checks | Pull request on a provider binding | Check that each endpoint, MCP server, and authorization scope is registered | Tool registry, policy service | `registries/tools.yaml` and `registries/scopes.yaml` | WP-G4 |
+| Taxonomy source ingest | Source change, refresh cadence (P-15) | Get the source, normalize, validate, diff, open a pull request | Taxonomy source | A drop folder of SKOS and CSV files in `inbox/taxonomies/` | WP-G10 |
+| External standards intake | New external release | Get the release, diff the extracted terms, open work items | Artifact source | Files placed in `vendor/` with a checksum | WP-G10 |
+| Release signing and publication | Council sign-off | Assemble, verify, sign, publish, hand off the runtime bundle | Signing service, artifact store, bundle sink | A local key and the folder `build/releases/` | WP-G11 |
+| Graph load and promotion | Integration build, release | Load the named graphs, run GL checks, promote | Triple store | The embedded store in `build/graph/` | WP-G13 |
+| Documentation publication | Release | Build and publish the site | Portal hosting | The folder `build/docs/` | WP-G12 |
+| AI-assisted detection | Integration build | Propose findings with evidence; owners decide | LLM service | Off. Only deterministic detection runs. | WP-G7 |
+| Runtime feedback intake | Runtime signal (Section 20.2) | Create work items | Runtime feedback | JSON Lines files in `inbox/runtime-feedback/` | WP-G9 |
+
+### 25.4 Adapter interfaces
+
+**Table 25-4. Adapters**
+
+| Adapter | Operations | Reference implementation (template) | Typical enterprise system |
+|---|---|---|---|
+| Identity | Resolve a group to members; check that a person is in a role | `governance/owners.yaml` | Enterprise directory |
+| Source control | Read pull request state; post comments; read approvals | GitHub, with the code owner file | Enterprise source control |
+| Work tracking | Create, update, close, and query work items | Files in `governance/work-items/` | Enterprise work-tracking tool |
+| Messaging and calendar | Send a message; create a calendar entry | Digest files | Enterprise mail, chat, and calendar |
+| Data catalog | Export the glossary; import data assets | DCAT files | Enterprise data catalog |
+| Tool registry | Look up an API operation or an MCP server and its definition | `registries/tools.yaml` | API catalog, MCP server registry |
+| Policy service | Look up an authorization scope | `registries/scopes.yaml` | Identity and policy services |
+| Taxonomy source | List versions; get a version | Drop folder | Enterprise architecture tool, taxonomy manager |
+| Artifact source | Get an external release with its checksum | `vendor/` | Internal mirror |
+| Signing service | Sign and verify a release | Local key file | Enterprise signing service |
+| Artifact store and bundle sink | Store a release; hand off the runtime bundle | `build/releases/` | Enterprise artifact repository |
+| Triple store | Load, swap, query, and drop named graphs | Embedded store | Enterprise triple store (P-17) |
+| Portal hosting | Publish a static site | `build/docs/` | Enterprise portal |
+| LLM service | Ask a model for candidate findings | None (off) | Enterprise model gateway |
+| Runtime feedback | Read runtime signals | `inbox/runtime-feedback/` | Runtime platform |
+
+**REQ-CTL-7.** Each adapter interface SHALL have a contract test suite in the template. A new enterprise adapter SHALL pass the same contract tests as the reference adapter before the configuration selects it.
+
+### 25.5 What the distribution contains
+
+| In the distribution | Not in the distribution |
+|---|---|
+| The framework specifications | Enterprise content: domains, sub-domains, rules, bindings |
+| The bootstrap-build template: CLIs, toolkit image definition, CI workflows, reference adapters, adapter contract tests, standards vocabularies, draft neutral core, reference fixture, decision catalog | Enterprise adapters |
+| Domain packs with their Phase 0 builds, for example the financial-services pack | Phase 1 and later builds, which are specific to each enterprise |
+| The adopter phase guide and the phase plan template | Enterprise parameter values and decisions |
+
+**Licensing (Q32)**
+
+**REQ-LIC-1.** The distribution SHALL be licensed under the Apache License, Version 2.0, with the copyright holder Mevan Samaratunga in `NOTICE`. One license covers the specifications, the template, and the domain packs, so that text copied from a specification into a repository has the same license as the code.
+
+**REQ-LIC-2.** The template SHALL generate a third-party notices file from the lock file of the toolkit image: each component with its version and license. A license check SHALL fail the template build when a component has a license that is not in the allowlist of the template. When a built toolkit image is published, it SHALL include the license texts, and for LGPL components (HermiT) a link to their source.
+
+**REQ-LIC-3.** A domain pack SHALL NOT contain the files of an external ontology. It SHALL contain the pinned release identifiers and their checksums. `onto-gov init` gets the releases into `vendor/` through the artifact source adapter. A module that a pack or an enterprise extracts from an external ontology SHALL keep the copyright and license statements of the source.
+
+**REQ-LIC-4.** Before a pack is released, the release check SHALL confirm the license of each pinned external release and record it in the pack release notes. A pack SHALL NOT state or suggest that the owner of an external ontology or its trademark endorses the pack.
+
+**REQ-LIC-5.** Contributions to the distribution SHALL have a Developer Certificate of Origin sign-off on each commit. CI SHALL check the sign-off. The template does not apply this rule to enterprise repositories.
+
+### 25.6 Decision file and phase gate
+
+The decision register (`decisions.md`) lists the enterprise decisions that each phase needs. The template has the same list in machine-readable form (`governance/catalog/decision-catalog.yaml`). The enterprise records its outcomes in `governance/decisions.yaml` (Appendix G). A domain pack fills the outcomes that it decides.
+
+**REQ-GATE-1.** Before a phase or a stage starts, `onto-gov phase check` SHALL confirm that every catalog record that the phase or stage needs has an outcome, a decision date, and an ODR in the decision file. It SHALL fail closed otherwise and open a work item for each missing record.
+
+**REQ-GATE-2.** `onto-gov decisions check` SHALL validate the decision file against the catalog: known identifiers, allowed values, and an ODR file for each outcome.
+
+**REQ-GATE-3.** A framework default (decision register, Section 3) applies until the decision file overrides it with an ODR. A framework decision cannot be overridden in the decision file. A change to a framework decision is a change of the framework.
+
+### 25.7 Template versions and upgrade
+
+An enterprise repository starts as a copy of the template. A repository made from a GitHub template repository has its own history, so the enterprise cannot merge template changes with Git. `onto-gov upgrade` applies them instead (D-44).
+
+**Table 25-5. Versions**
+
+| Item | Scheme | The major version changes when |
+|---|---|---|
+| Framework (the specifications) | MAJOR.MINOR | A framework decision changes. |
+| Template | Semantic versioning. Each release states the framework version that it implements. | The enterprise repository must change: the layout, the schema of the decision file, a removed CLI or option, or a check that becomes blocking. |
+| Domain pack | Semantic versioning. Each release states the template versions that it supports. | A pack decision changes, or a pinned external release changes in a way that breaks the pack. |
+| Toolkit image | The template version | The image has no version of its own. |
+
+**Table 25-6. File ownership classes**
+
+| Class | Content | Changed by |
+|---|---|---|
+| Template-owned | `source/`, the CI workflows, the decision catalog, the schemas, and the tests of the template | `onto-gov upgrade` only |
+| Pack-owned | The core extension of the pack (`core-{pack}/`), the pack fixture (`fixtures/{pack}/`), and the external releases that the pack pins in `vendor/` | `onto-gov upgrade --pack-version` only |
+| Enterprise-owned | All other content, for example `semantic-model/` content, `governance/decisions.yaml`, the owners, the ODRs, `docs/`, and `registries/` | The enterprise, through pull requests |
+
+**REQ-UPG-1.** The file `governance/template.lock` SHALL record the template version, the pack and its version, and a digest of each template-owned and pack-owned file. `onto-gov init` creates it. `onto-gov upgrade` updates it. Nobody edits it by hand.
+
+**REQ-UPG-2.** `onto-gov upgrade` SHALL replace only template-owned files, and pack-owned files only when `--pack-version` is given. It SHALL NOT change an enterprise-owned file, except by a migration step of REQ-UPG-3.
+
+**REQ-UPG-3.** Each major template release SHALL have a migration step for each change to an enterprise-owned file format, for example the schema of the decision file. `onto-gov upgrade` SHALL apply the migration steps of each major version between the current version and the target version, in order.
+
+**REQ-UPG-4.** When the digest of a template-owned or pack-owned file differs from `template.lock`, `onto-gov upgrade` SHALL stop for that file and report it. The enterprise moves the local change to an extension point, or records it as an override with an ODR (REQ-GATE-3).
+
+**REQ-UPG-5.** `onto-gov upgrade` SHALL put all changes in one pull request. The normal checks and owner approvals of the enterprise apply to it.
+
+**REQ-UPG-6.** A new check SHALL enter as advisory in a minor template release. It SHALL become blocking only in a major template release. An enterprise MAY make it blocking earlier in its governance configuration.
+
+**REQ-UPG-7.** A new catalog record for a phase that already passed its gate SHALL NOT block CI. `onto-gov upgrade` SHALL list it in the pull request and open a work item for it. The next phase gate requires it (REQ-GATE-1).
+
+The enterprise chooses when it upgrades. The release notes state which template versions are supported. This specification does not set a support period.
 
 ## 26. References
 
-1. EDM Council, *FIBO Development Process*. https://spec.edmcouncil.org/fibo/page/development-process
-2. OMG, *Commons Ontology Library*. https://www.omg.org/spec/Commons
+1. Ontology Design Specification Section 25 lists the foundation and industry ontologies.
+2. ROBOT command-line tool. https://robot.obolibrary.org/
 3. OMG, *Decision Model and Notation (DMN)*. https://www.omg.org/dmn/
 4. W3C, *SHACL*. https://www.w3.org/TR/shacl/
 5. W3C, *OWL 2 Profiles*. https://www.w3.org/TR/owl2-profiles/
@@ -1572,8 +1769,18 @@ PD v2.2 and the MVP backlog still contain availability and latency figures and a
 12. *Data Mesh: a Systematic Gray Literature Review* (federated computational governance) (2023). https://arxiv.org/pdf/2304.01062
 13. Model Context Protocol specification. https://modelcontextprotocol.io/specification
 14. ASD-STE100, *Simplified Technical English*. https://www.asd-ste100.org/
-15. Enterprise Ontology Design Specification v3.2 (companion).
-16. Detailed Design Specification v2.2 – runtime platform (companion).
+15. Enterprise Ontology Design Specification v4.0 (companion).
+16. pySHACL. https://github.com/RDFLib/pySHACL
+17. RDFLib. https://github.com/RDFLib/rdflib
+18. Morph-KGC (RML processor). https://github.com/morph-kgc/morph-kgc
+19. RML and YARRRML. https://rml.io/
+20. Oxigraph. https://github.com/oxigraph/oxigraph
+21. ELK reasoner. https://github.com/liveontologies/elk-reasoner
+22. IETF RFC 8785, *JSON Canonicalization Scheme*. https://www.rfc-editor.org/rfc/rfc8785
+23. HermiT OWL reasoner. https://www.cs.ox.ac.uk/isg/tools/HermiT/
+24. OWL-RL (`owlrl`). https://github.com/RDFLib/OWL-RL
+25. FEEL-Scala. https://github.com/camunda/feel-scala
+26. DMN-Scala. https://github.com/camunda/dmn-scala
 
 ---
 
@@ -1691,6 +1898,8 @@ ent:DeprecatedTermShape
 The target class of `ent:KnowledgeRuleRouteShape` is `crv:KnowledgeRule`. A SHACL processor also selects the instances of its subclasses when the `rdfs:subClassOf` triples are in the data graph. Validate a rule catalog together with its Rule Schema and the CRV. No reasoner is needed (Ontology Design Specification Section 10.6).
 
 ## Appendix C. SSSOM crosswalk example
+
+The example uses financial-services terms from the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md).
 
 ```text
 # curie_map:
@@ -1814,9 +2023,8 @@ parameters:
   P-23: { name: intent_selection_threshold, value: { score: undecided, margin: undecided }, odr: null }
 placeholders:
   PH-01: { name: enterprise_base_iri, value: undecided, odr: null }
-  PH-02: { name: pinned_fibo_and_commons_release, value: undecided, odr: null }
+  PH-02: { name: pinned_external_releases, value: undecided, odr: null }
   PH-10: { name: instance_iri_policy, value: undecided, odr: null }
-  PH-15: { name: payload_mapping_language, value: undecided, odr: null }
 ```
 
 The `placeholders` section lists the placeholders that tools read. The [decision register](./decisions.md) lists all placeholders.
@@ -2085,11 +2293,11 @@ build/graph/
 
 **Toolkit mapping**
 
-| Step | Example tool (the platform team selects) |
+| Step | Template component (D-43) |
 |---|---|
 | 2, 7 | An RDF library in `source/libs/rdf` |
 | 4 | SSSOM tools, with the conversion in `source/libs/graph` |
-| 6 | ROBOT with an OWL reasoner |
+| 6 | ROBOT with the reasoners of Table 25-2 |
 | 8 | `source/libs/graph` writer and hasher |
 
 The builder code goes in `source/libs/graph/`. The command-line program `onto-graph` goes in `source/apps/cli/onto-graph/`.
@@ -2340,7 +2548,7 @@ A Critical or High finding blocks promotion (REQ-GL-10). A Medium finding goes t
 
 ### F.12 Acceptance tests
 
-Run these tests on the end-to-end fixture (Section 12.4) and the worked example.
+Run these tests on the end-to-end fixture (Section 12.4), the reference fixture, and the fixture of each domain pack.
 
 | # | Test | Expected result |
 |---|---|---|
@@ -2360,3 +2568,34 @@ Run these tests on the end-to-end fixture (Section 12.4) and the worked example.
 | T-GL-14 | Add a fake client data record to a source file | GL-15 blocks the load. |
 | T-GL-15 | Run Pattern 6 for a fixture tool, with a request context of one segment concept and one channel concept | The result has the default variant, the variant of the broader segment concept, and the variants that match both concepts. It does not have a variant for a different channel. |
 | T-GL-16 | Add an output variant with a `tlv:forContext` value that is not in a context scheme | GL-16 blocks the load. |
+
+## Appendix G. Decision file schema
+
+The enterprise decision file is the source of truth for enterprise decision outcomes (REQ-CFG-1, Section 25.6). `onto-gov init --pack <pack>` creates it with the outcomes of the pack. The enterprise adds its own outcomes.
+
+```yaml
+# governance/decisions.yaml
+framework_version: "4.0"
+template_version: "{{template version}}"   # also in governance/template.lock (REQ-UPG-1)
+pack: financial-services            # or "none"
+pack_version: "{{pack version}}"
+decisions:
+  - id: PH-01                       # an identifier of the decision catalog
+    status: decided                 # open | decided
+    outcome: "https://onto.example/"   # the value; free text for a question
+    decided_on: "{{yyyy-mm-dd}}"
+    decided_by: "{{owner role}}"
+    source: enterprise              # enterprise | pack | framework-default
+    odr: "governance/odr/ODR-0001.md"
+  - id: Q27
+    status: decided
+    outcome: "OMG Commons Ontology Library"
+    source: pack
+    odr: "governance/odr/ODR-0002.md"
+  - id: P-20
+    status: open
+overrides:                          # framework defaults that the enterprise changes (REQ-GATE-3)
+  - id: D-42
+    outcome: "{{other payload mapping language}}"
+    odr: "governance/odr/ODR-0010.md"
+```

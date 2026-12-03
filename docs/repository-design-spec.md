@@ -2,27 +2,63 @@
 
 ## Purpose
 
-This document defines the proposed structure of the `federated-semantic-layer-framework` repository. All documents of the specification set use this repository name and the `docs/` folder.
+This document defines two repository layouts:
 
-**Version 3.2.** The repository is `federated-semantic-layer-framework`, the repository that holds this specification set. This version adds the `governance/` folder for the governance configuration and the Ontology Decision Records, and the `docs/tmp/` folder for timestamped working versions of the documents.
+1. the **distribution repository**, `federated-semantic-layer-framework`. It holds the framework specifications, the domain packs, and the bootstrap-build template (D-33, D-37);
+2. the **enterprise repository**. An enterprise creates it from the bootstrap-build template (`onto-gov init`). It holds the governance and validation tools, the shared and federated semantic resources of the enterprise, its decisions, and its tests.
 
-**Version 3.1.** This version includes the corrections of the peer review of set 12022026-0900: the decided repository model, the product-domain view format, the binding IRI space, the test namespace, and the recorded samples and tool definitions of provider bindings.
+**Version 4.0.** The framework is domain-neutral, and the bootstrap-build template is the distributed base of every enterprise repository. Version 3.2 described one repository that held both the specifications and the enterprise content. This version separates them.
 
 Read the [Glossary](./glossary.md) for the terms and acronyms that this document uses.
 
-The repository holds:
+The enterprise repository holds:
 
-- governance and validation tools;
-- shared semantic resources;
+- governance and validation tools, from the template;
+- shared semantic resources: the standards vocabularies and the neutral core from the template, the core extension of the domain pack, and the enterprise extraction and alignment modules;
 - domain, sub-domain, and product-domain semantic resources;
-- examples and tests; and
-- design and operating documents.
+- decisions, owners, registries, and the governance configuration;
+- fixtures, examples, and tests; and
+- enterprise documents.
 
-This document maps the repository layout to the Governance Tooling Design Specification and the Ontology Design Specification. It does not replace their requirements.
+This document maps the layouts to the Governance Tooling Design Specification and the Ontology Design Specification. It does not replace their requirements.
+
+## Distribution repository layout
+
+```text
+federated-semantic-layer-framework/
+  LICENSE                           Apache License, Version 2.0 (Q32)
+  NOTICE                            copyright notice: Mevan Samaratunga
+  CONTRIBUTING.md                   contribution rules, with the Developer Certificate of Origin
+  docs/
+    README.md, glossary.md, decisions.md, open-items-readout.md
+    ontology-design-spec.md, governance-tooling-design-spec.md,
+    test-design-spec.md, repository-design-spec.md
+    bootstrap-build-plan.md         Track A
+    adopter-phase-guide.md          Track B, with the phase plan template
+    domains/
+      financial-services/
+        fs-domain-spec.md
+        phase-0-build.md
+        decisions.yaml
+    tmp/
+      {MMDDYYYY-HHMM}/              timestamped working versions and their reviews
+
+  bootstrap-build/                  the template; it becomes the enterprise repository
+    (the enterprise repository layout below)
+    packs/
+      financial-services/           pack content: core extension, extraction specifications,
+                                    fixture; decisions from docs/domains/financial-services/
+```
+
+Store each working version of the documents in its own timestamped folder in `docs/tmp/{MMDDYYYY-HHMM}/`, with the reviews of that version. Copy the approved version in place to `docs/` and commit it. Do not change a timestamped folder after a later version exists.
+
+The bootstrap-build template is published as a GitHub template repository (D-37). `onto-gov init --pack <pack>` creates an enterprise repository from it and applies the pack. The `packs/` folder is not copied into the enterprise repository. Only the selected pack is applied.
+
+A pack does not contain the files of an external ontology. It contains the pinned release identifiers and checksums. `onto-gov init` gets the releases into `vendor/` of the enterprise repository (Governance Tooling Design Specification REQ-LIC-3).
 
 ## Design rules
 
-1. Keep tool source in `source/`.
+1. Keep tool source in `source/`. The template owns it. An enterprise changes it only through a new template version or an adapter.
 2. Keep RDF source and semantic resources in `semantic-model/`.
 3. Keep shared resources separate from federated domain resources.
 4. Give each resource one owner.
@@ -36,28 +72,45 @@ This document maps the repository layout to the Governance Tooling Design Specif
 12. Keep intent profiles, taxonomy mappings, canonical meanings, and provider field mappings in their separate owner-controlled areas.
 13. Keep the taxonomy hub open to new sources and schemes. Treat the intent/job (customer journey) and data-concept taxonomy families as the first navigation priority, not the complete taxonomy set.
 
-## Repository layout
+## Enterprise repository layout
 
 ```text
-federated-semantic-layer-framework/
+{enterprise-repository}/
+  .github/
+    workflows/            CI workflows of the template (pull request, integration, release)
+    CODEOWNERS            generated from governance/owners.yaml
+
   docs/
-    README.md
-    governance-tooling-design-spec.md
-    ontology-design-spec.md
-    repository-design-spec.md
-    build-phase-0.md
-    decisions.md
-    open-items-readout.md
-    glossary.md
-    test-design-spec.md
-    tmp/
-      {MMDDYYYY-HHMM}/      timestamped working versions and their reviews
+    {enterprise documents and phase plans}
 
   governance/
+    decisions.yaml        enterprise decision outcomes (source of truth)
+    template.lock         template and pack versions, digests of template-owned and pack-owned files (D-44)
+    catalog/
+      decision-catalog.yaml   from the template; the decisions that each phase needs
+    owners.yaml           owners and groups (identity reference adapter)
     config/
-      governance-parameters.yaml
+      governance-parameters.yaml   generated by onto-gov config build
+      adapters.yaml       the adapter that each workflow uses
     odr/
       ODR-{number}.md
+    work-items/           work tracking reference adapter
+
+  registries/
+    tools.yaml            tool registry reference adapter
+    scopes.yaml           policy service reference adapter
+    consumers.yaml        registered consumers of terms and tools, with their contract tests (REQ-GM-3)
+    data-assets/          data catalog reference adapter
+
+  inbox/
+    taxonomies/           taxonomy source reference adapter
+    runtime-feedback/     runtime feedback reference adapter
+
+  vendor/                 pinned external ontology releases, with checksums
+
+  fixtures/
+    reference/            the domain-neutral reference fixture
+    {pack}/               the fixture of the applied domain pack
 
   source/
     apps/
@@ -74,7 +127,6 @@ federated-semantic-layer-framework/
       generators/
       release/
     examples/
-      worked-example/
     tests/
       unit/
       integration/
@@ -86,6 +138,7 @@ federated-semantic-layer-framework/
     shared/
       ontologies/
         core/
+        core-{pack}/          core extension of the applied domain pack
         rtv/
         crv/
         tlv/
@@ -207,7 +260,7 @@ federated-semantic-layer-framework/
               tests/
           tests/
 
-  build/
+  build/                  generated: graph, releases, documentation, notifications, catalog
 ```
 
 The braces show names that the owner or registry must define. Do not create a directory with braces as its name.
@@ -218,13 +271,15 @@ The tree shows the target logical layout. Empty folders may not appear in versio
 
 ### `docs/`
 
-Store approved design specifications, plans, operating instructions, and the decision register (`decisions.md`) here.
-
-Store each working version of the documents in its own timestamped folder in `docs/tmp/{MMDDYYYY-HHMM}/`, with the reviews of that version. Copy the approved version in place to `docs/` and commit it. Do not change a timestamped folder after a later version exists.
+Store the enterprise documents here: phase plans made from the template of the [adopter phase guide](./adopter-phase-guide.md), operating instructions, and forum records. The framework specifications stay in the distribution repository. The enterprise refers to the framework version that it uses (`framework_version` in the decision file).
 
 ### `governance/`
 
-Store the governance configuration (`config/governance-parameters.yaml`, Governance Tooling Design Specification Section 20.4 and Appendix E) and the Ontology Decision Records (`odr/ODR-{number}.md`, Section 15) here. The council and the standards governance team own this folder. A change to the configuration needs an accepted ODR (REQ-ODR-1).
+Store the decision file (`decisions.yaml`), the decision catalog of the template, the owners, the generated governance configuration (`config/governance-parameters.yaml`, Governance Tooling Design Specification Section 20.4 and Appendix E), the adapter selection (`config/adapters.yaml`), the Ontology Decision Records (`odr/ODR-{number}.md`, Section 15), and the file-based work items here. The council and the standards governance team own this folder. A decision outcome needs an accepted ODR (REQ-ODR-1).
+
+### `registries/`, `inbox/`, `vendor/`, and `fixtures/`
+
+These folders hold the data of the file-based reference adapters (Governance Tooling Design Specification Table 25-4), the pinned external releases, and the fixtures. When an enterprise connects an enterprise adapter, the matching folder is no longer used. The exception is `registries/consumers.yaml`: it is the source of the consumer registrations (Governance Tooling Design Specification Table 19-1) and stays in use.
 
 Keep design specifications distinct from implementation plans. Update related documents when an approved design decision changes the layout.
 
@@ -237,7 +292,7 @@ Store governance and validation software here.
 | `apps/cli/` | Command-line applications for local checks and controlled repository tasks |
 | `apps/services/` | Governance services, when the approved scope needs them |
 | `libs/` | Reusable code for RDF handling, validation, the registry, taxonomy processing, catalog adapters, generators, and releases |
-| `examples/` | Small, non-production examples that explain tool use. The worked example fixture is in `examples/worked-example/`. Its modules use the reserved test namespace `{base}test/`, module prefixes that start with `t-`, and `test_only: true` (Ontology Design Specification REQ-NS-5). |
+| `examples/` | Small, non-production examples that explain tool use. The fixtures are in `fixtures/` at the repository root. Their modules use the reserved test namespace `{base}test/`, module prefixes that start with `t-`, and `test_only: true` (Ontology Design Specification REQ-NS-5). |
 | `tests/` | Tests and test fixtures for the software |
 | `pipelines/` | Reusable pipeline definitions and configuration |
 | `templates/` | Templates for tool and repository outputs |
@@ -367,6 +422,8 @@ Generated artifacts are outputs of approved tools. Keep them separate from autho
 
 Do not edit generated artifacts by hand. Change the source resource or generator, then regenerate the output.
 
+Every file of an enterprise repository is template-owned, pack-owned, or enterprise-owned (Governance Tooling Design Specification Table 25-6). Only `onto-gov upgrade` changes template-owned and pack-owned files. A change that the enterprise needs in such a file goes to an extension point, or becomes an override with an ODR.
+
 ## Module and dependency rules
 
 1. Give each module one owner, one namespace, and one semantic version.
@@ -405,6 +462,7 @@ The specifications contain decisions, parameters, and placeholders that need nam
 
 These records affect the repository:
 
+- Q29: the domain pack that `onto-gov init` applies;
 - PH-01: the enterprise base IRI and namespace prefixes;
 - Q21: the approved source-control, identity, and CI services;
 - Q22: the build and release locations;

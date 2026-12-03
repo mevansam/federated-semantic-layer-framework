@@ -1,0 +1,285 @@
+# Bootstrap Build Plan
+
+## Track A: build the bootstrap-build template and its common tooling layer
+
+| Item | Value |
+|---|---|
+| Document | Bootstrap build plan |
+| Version | 4.0 |
+| Status | Draft for review |
+| Scope | The one-time build of the bootstrap-build template: the standalone tools and CLIs, the toolkit image, the workflows with their reference adapters, the CI workflows, the standards vocabularies, the draft neutral core, the reference fixture, and the packaging of the domain packs |
+| Track | A (D-33). Each enterprise then uses the template in Track B ([adopter phase guide](./adopter-phase-guide.md)). |
+| Replaces | The tooling stages of Build Phase 0 of version 3.2 (Stages 2 and 3, and the tool parts of Stages 1 and 5) |
+| Writing standard | ASD-STE100 Simplified Technical English |
+
+---
+
+## Table of contents
+
+- [1. Purpose](#1-purpose)
+- [2. Outcome](#2-outcome)
+- [3. Approval gate and framework decisions](#3-approval-gate-and-framework-decisions)
+- [4. Stages](#4-stages)
+  - [Stage A0: Setup](#stage-a0-setup)
+  - [Stage A1: Skeleton, toolkit image, `onto-gov`, and CI](#stage-a1-skeleton-toolkit-image-onto-gov-and-ci)
+  - [Stage A2: Module checks, the test runner, and the mapping runner](#stage-a2-module-checks-the-test-runner-and-the-mapping-runner)
+  - [Stage A3: Generators and authoring converters](#stage-a3-generators-and-authoring-converters)
+  - [Stage A4: Standards content](#stage-a4-standards-content)
+  - [Stage A5: Reference fixture](#stage-a5-reference-fixture)
+  - [Stage A6: Integration, graph, taxonomy, detection, and impact](#stage-a6-integration-graph-taxonomy-detection-and-impact)
+  - [Stage A7: Release and documentation](#stage-a7-release-and-documentation)
+  - [Stage A8: Workflows and reference adapters](#stage-a8-workflows-and-reference-adapters)
+  - [Stage A9: Domain packs](#stage-a9-domain-packs)
+  - [Stage A10: Template release](#stage-a10-template-release)
+- [5. Out of scope](#5-out-of-scope)
+- [6. Risks and controls](#6-risks-and-controls)
+- [7. Source specifications](#7-source-specifications)
+
+---
+
+## 1. Purpose
+
+This plan builds the bootstrap-build template once, for all enterprises and all industries. The template is the base repository that the distribution ships (D-37). An enterprise creates its repository from the template with `onto-gov init --pack <pack>` and then follows the [adopter phase guide](./adopter-phase-guide.md).
+
+The plan uses the work packages of the [Governance and Tooling Design Specification](./governance-tooling-design-spec.md) (WP-G), the [Ontology Design Specification](./ontology-design-spec.md) (WP-O2 and WP-O8), and the [Test Design Specification](./test-design-spec.md) (WP-G14). Table 22-1 of the Governance and Tooling Specification gives the template part of each WP-G work package. Section 25 of that specification defines the common tooling layer that this plan builds.
+
+This document is a plan only. Do not create software, pipeline files, RDF modules, or generated artifacts until the owner approves this plan and the framework defaults that it needs (Section 3).
+
+**Content kept from version 3.2.** Version 3.2 had one Build Phase 0 that built the tools and started the enterprise content. Version 4.0 splits it. The tool stages, their checks, and their acceptance conditions are in this plan. The enterprise stages are in the adopter phase guide. The financial-services stages are in the [financial-services Phase 0 build](./domains/financial-services/phase-0-build.md).
+
+## 2. Outcome
+
+The template release contains:
+
+| Content | Specified in |
+|---|---|
+| The enterprise repository layout, with the CI workflows for pull requests, integration builds, and releases | Repository Design Specification |
+| The CLIs of the common tooling layer (`onto-gov`, `onto-scaffold`, `onto-check`, `onto-diff`, `onto-map`, `onto-test`, `onto-gen`, `onto-convert`, `onto-tax`, `onto-graph`, `onto-detect`, `onto-impact`, `onto-release`, `onto-docs`) | Governance Table 25-1 |
+| The toolkit image with pinned Python and JVM tools | Governance Table 25-2, D-35, D-43 |
+| Every check of the check catalog (V-01 to V-42) and every load check (GL-01 to GL-17) | Governance Sections 12 and Appendix F |
+| The test runner with every test kind, and the test framework tests | Test Design Specification |
+| The workflows, the adapter interfaces, a file-based reference adapter for each interface, and the adapter contract tests | Governance Sections 25.3 and 25.4 |
+| The decision catalog in machine-readable form, the decision file template, and the phase gate | Governance Section 25.6, Appendix G; [decision register](./decisions.md) |
+| The standards vocabularies: RTV 1.2 (main part and characteristics part), CRV 1.2, TLV 1.1, `ent`, the `nav:` vocabulary, and the SHACL meta-shapes | Ontology Appendices A to D; Governance Appendix B |
+| The neutral core with draft definitions (Provisional) | Ontology Section 7 |
+| The module templates and manifest templates | Ontology Part E and Appendix E |
+| The reference fixture | Ontology Section 18 |
+| The domain packs, packaged for `onto-gov init --pack` | [Financial-services pack](./domains/financial-services/fs-domain-spec.md) |
+
+The template does not contain enterprise content, enterprise adapters, enterprise decisions, or Phase 1 and later builds.
+
+## 3. Approval gate and framework decisions
+
+The work is blocked until the owner has approved this plan. Track A uses only framework decisions and framework defaults. It needs no enterprise decision.
+
+| Record | Status at version 4.0 | Needed by |
+|---|---|---|
+| D-33 to D-41 (tracks, decision file, toolchain, adapters, distribution, domain packs, neutral core, reference fixture, baseline rules) | Decided | Stage A0 |
+| D-42 Payload mapping language: RML written in YARRRML, run by Morph-KGC | Decided | Stage A2 |
+| D-43 Toolkit components (Governance Table 25-2) | Decided | Stage A1 |
+| Q25 Governance metadata model (REQ-GM-1 to REQ-GM-3) | Decided | Stage A1 |
+| D-44 Template versioning and upgrade | Decided | Stage A10 |
+| Q32 License of the distribution | Decided | Stage A0 |
+
+The [decision register](./decisions.md) gives each record in full.
+
+## 4. Stages
+
+```mermaid
+flowchart LR
+  A0["A0 Setup"] --> A1["A1 Skeleton, image,<br/>onto-gov, CI"]
+  A1 --> A2["A2 Module checks,<br/>onto-test, onto-map"]
+  A2 --> A3["A3 Generators,<br/>converters"]
+  A1 --> A4["A4 Standards content"]
+  A2 --> A5["A5 Reference fixture"]
+  A4 --> A5
+  A3 --> A5
+  A5 --> A6["A6 Integration, graph,<br/>taxonomy, detector, impact"]
+  A6 --> A7["A7 Release, docs"]
+  A1 --> A8["A8 Workflows and<br/>reference adapters"]
+  A7 --> A8
+  A5 --> A9["A9 Domain packs"]
+  A8 --> A10["A10 Template release"]
+  A9 --> A10
+```
+
+### Stage A0: Setup
+
+**Actions:**
+
+1. Create the folder `bootstrap-build/` in the distribution repository (D-37).
+2. Add `LICENSE` (Apache License, Version 2.0), `NOTICE`, and `CONTRIBUTING.md` with the Developer Certificate of Origin to the distribution repository. Add the sign-off check to its CI (Governance REQ-LIC-1, REQ-LIC-5).
+3. Create the decision catalog generator: it reads the enterprise decision records of the [decision register](./decisions.md) and writes `governance/catalog/decision-catalog.yaml`.
+
+**Acceptance:** the catalog generator gives one entry for each enterprise record of the register, with its phase, stage, criticality, and allowed values. A commit without a sign-off fails the CI of the distribution repository.
+
+### Stage A1: Skeleton, toolkit image, `onto-gov`, and CI
+
+**Work packages:** WP-G1 (template part), WP-G2.
+
+**Actions:**
+
+1. Create the enterprise repository layout of the Repository Design Specification in `bootstrap-build/`.
+2. Build the toolkit image with the components of Governance Table 25-2. Pin every version (REQ-CTL-4).
+3. Build `onto-gov`: `init --pack`, `decisions check`, `phase check`, `config build`, `config validate`, `odr new`, and `owners check`.
+4. Build the file-based registry and the owners file. Generate the code owner file from the owners file.
+5. Generate the third-party notices file from the lock file of the toolkit image, and add the license allowlist check (Governance REQ-LIC-2).
+6. Add the GitHub Actions workflows for pull requests, integration builds, and releases. Keep the CI-specific part in a thin wrapper around the CLIs, so that other CI services can call the same commands.
+
+**Acceptance:**
+
+- `onto-gov init --pack none` creates a repository whose CI passes on an empty model.
+- `onto-gov phase check 0` fails closed on an empty decision file and lists the missing Critical records.
+- `onto-gov config build` refuses an outcome without an ODR.
+- A tool that needs an undecided value stops with exit code 2. A tool does not stop because a parameter of another step is undecided (REQ-CFG-4).
+- The third-party notices file lists every component of the toolkit image with its license. A component with a license outside the allowlist fails the build.
+
+### Stage A2: Module checks, the test runner, and the mapping runner
+
+**Work packages:** WP-G3, WP-G4 (module-level checks), WP-G14.
+
+**Actions:**
+
+1. Build `onto-check module` with every module-level check of the check catalog (Governance Table 12-1): V-01 to V-20, V-25 to V-32, V-34, V-35, V-37 to V-42.
+2. Build the closure builder with the EL closure and the full closure (Ontology REQ-PROF-5) and the datatype transformation of the reasoner input (Ontology REQ-DT-3).
+3. Implement V-13 at module level on the EL closure with the OWL 2 EL profile test, and on the full closure when the EL closure is outside OWL 2 EL.
+4. Implement V-26 with the TLV shape, the digest compare against the recorded tool definition (Q-O15), and the text scan.
+5. Build `onto-map`: convert YARRRML mappings to RML Turtle, put recorded samples in the call envelope (Ontology REQ-TLV-13), run the mappings (V-40), and compute digests (V-26), with the mapping language of D-42. Create the function list with a test for each function (Ontology REQ-TLV-14), and the mapping test suite that an RML processor must pass (REQ-TLV-12).
+6. Build `onto-diff` with the change classes of Governance Section 8.
+7. Build `onto-test` with every test kind of the Test Design Specification, the reasoning profile rules of its Section 11, and inherited test collection (V-34).
+8. Build `onto-scaffold` with the templates of Ontology Part E.
+
+**Acceptance:** each check fails on a prepared invalid module and passes on the valid version. The prepared defects include:
+
+- an inconsistent module;
+- a module outside OWL 2 EL that the fast profile would pass;
+- a characteristics part with a subclass axiom;
+- a data property with a datatype outside the OWL 2 datatype map and Table 13-1;
+- a module with `xsd:date` ranges and literals that a full reasoner must accept;
+- a tool descriptor with no schema digest;
+- a recorded tool definition with a different digest;
+- a description with an instruction to the model;
+- a production module that imports a `test_only` module;
+- a sample payload with a literal of the wrong datatype, and one with two values of a functional property;
+- an output variant that gives a property outside the tool contract, and two variants that tie for one request context;
+- a rule output dependency cycle;
+- a mapping that takes provenance from the payload instead of the call envelope, and one that uses a function outside the function list.
+
+The YARRRML form and the RML Turtle form of each fixture mapping give the same triples. Morph-KGC passes the mapping test suite.
+
+The test framework tests T-TF-1 to T-TF-23 give their expected results.
+
+### Stage A3: Generators and authoring converters
+
+**Work packages:** WP-G5, WP-G15.
+
+**Actions:** build `onto-gen` (SHACL, DMN, formula contracts, transition tables) and `onto-convert` (spreadsheet and form templates, readable pull request tables).
+
+**Acceptance:** the acceptance conditions of WP-G5 and WP-G15. V-11 finds a hand-edited generated file.
+
+### Stage A4: Standards content
+
+**Work package:** WP-O2 (Track A part).
+
+**Actions:**
+
+1. Create `rtv.ttl` and `rtv-characteristics.ttl`, `crv.ttl`, `tlv.ttl` with `tlv-shapes.ttl`, and `ent.ttl` from Ontology Appendices A to D.
+2. Create `core.ttl` with the neutral classes of Ontology Table 7-1 and draft definitions, with Provisional maturity. Each enterprise confirms or replaces the definitions (PH-08).
+3. Add a label and a definition to each class and property, from the tables of the Ontology Design Specification. Add the owner and the maturity to each module header.
+4. Create the `nav:` vocabulary and its shapes, and the SHACL meta-shapes of Governance Appendix B.
+5. Add the module templates and manifest templates of Ontology Part E and Appendix E.
+
+**Acceptance:** the modules pass V-01, V-02 (standards shape set), V-07, V-13, V-14, V-41, and V-42. The main parts of the core and the RTV are in OWL 2 EL. The TLV shape passes its valid samples and rejects its invalid samples.
+
+### Stage A5: Reference fixture
+
+**Work package:** WP-O8.
+
+**Actions:** build the reference fixture of Ontology Section 18, with its modules, test data, recorded samples, recorded tool definitions, and the tests of Ontology Table 18-3.
+
+**Acceptance:** the acceptance conditions of WP-O8. The fixture runs in the template CI on every change.
+
+### Stage A6: Integration, graph, taxonomy, detection, and impact
+
+**Work packages:** WP-G6, WP-G10 (template part), WP-G13 (template part), WP-G7 (deterministic part), WP-G8.
+
+**Actions:** build `onto-check integration` (V-21 to V-24, V-33, and the enterprise-level checks), `onto-tax` with file ingest, `onto-graph` with the embedded store and the query pack, `onto-detect` with the deterministic detection rules, and `onto-impact`.
+
+**Acceptance:** the integration build of the reference fixture passes GL-01 to GL-17 on the embedded store. The detector finds a prepared label collision and a prepared rule overlap.
+
+### Stage A7: Release and documentation
+
+**Work packages:** WP-G11 (template part), WP-G12 (template part).
+
+**Actions:** build `onto-release assemble` and `verify`, the agent views, and `onto-docs build`.
+
+**Acceptance:** a release of the reference fixture is assembled and verified. A release candidate with a fixture module fails V-39. The documentation site is generated from the release.
+
+### Stage A8: Workflows and reference adapters
+
+**Work package:** WP-G9 (template part), and the adapter parts of all work packages.
+
+**Actions:**
+
+1. Define each adapter interface of Governance Table 25-4.
+2. Build the file-based reference adapter of each interface, and the GitHub source control adapter.
+3. Build the contract test suite of each interface (REQ-CTL-7).
+4. Build the workflows of Governance Table 25-3 on the adapter interfaces.
+
+**Acceptance:**
+
+- Each reference adapter passes its contract tests.
+- Each workflow runs end to end with the reference adapters, on a laptop and in CI.
+- A second run of a workflow with the same input gives no second output (REQ-CTL-6).
+
+### Stage A9: Domain packs
+
+**Actions:**
+
+1. Package the [financial-services pack](./domains/financial-services/fs-domain-spec.md) in `bootstrap-build/packs/financial-services/`: the pack decisions, the core extension module `corefs`, the extraction and alignment specifications for OMG Commons and FIBO, the baseline rule types and hint types, and the worked-example fixture.
+2. Make `onto-gov init --pack financial-services` apply the pack: copy the pack content, write the pack outcomes into the decision file, and create an ODR draft for each one.
+
+**Acceptance:** a repository created with `--pack financial-services` passes its CI. The worked-example fixture passes the tests of the [financial-services Phase 0 build](./domains/financial-services/phase-0-build.md), Stage 5.
+
+### Stage A10: Template release
+
+**Actions:**
+
+1. Version the template and each pack (D-44, Governance Table 25-5). Write the release notes, with the supported template versions.
+2. Build `onto-gov upgrade` and `governance/template.lock` (Governance Section 25.7).
+3. Run the template self-test: create one repository with each pack and one with no pack, and run their CI.
+4. For each pack, confirm and record the license of each pinned external release, for example FIBO and the OMG Commons Ontology Library (Governance REQ-LIC-4). Confirm that no pack contains external ontology files (REQ-LIC-3).
+5. Publish the template as a GitHub template repository, under the Apache License, Version 2.0 (Q32).
+
+**Acceptance:**
+
+- Every self-test repository passes its CI.
+- The release notes list the framework version, the template version, the tool versions, the packs and their versions, and the supported template versions.
+- Upgrade test: a repository made from the previous template version (for the first release, from a pre-release build), with enterprise content and decisions added, is upgraded to the new version. It keeps all enterprise-owned content and passes CI. A local change to a template-owned file stops the upgrade for that file and is reported (REQ-UPG-4). A new check is advisory (REQ-UPG-6).
+
+## 5. Out of scope
+
+- Enterprise adapters. Each enterprise builds them in Track B.
+- Enterprise content and enterprise decisions.
+- Phase 1 and later builds.
+- The runtime platform. The template gives the runtime contract tests only.
+
+## 6. Risks and controls
+
+| Risk | Control |
+|---|---|
+| The template works only with GitHub | The CI part is a thin wrapper. Every workflow calls the CLIs, which have no CI dependency. |
+| A reference adapter is used in production by mistake | `onto-gov phase check 1` reports each workflow that still uses a reference adapter. The enterprise accepts or replaces it. |
+| JVM and Python tools drift | One toolkit image with pinned versions (REQ-CTL-4). |
+| A pack drifts from the framework | The template self-test runs each pack fixture on every template change. |
+| A fast reasoner passes a module that it cannot reason about completely | Profile split, profile test, and the rules of Test Design Specification Section 11. |
+| Invented values in the template | The template ships decisions and defaults only from the register. All enterprise values stay undecided. |
+
+## 7. Source specifications
+
+- [Decision register](./decisions.md)
+- [Governance and Tooling Design Specification](./governance-tooling-design-spec.md), Sections 11, 12, 20, 22, 25, and Appendices B, D, E, F, G
+- [Ontology Design Specification](./ontology-design-spec.md), Sections 7, 9, 11, 13, 18, and Appendices A to E
+- [Test Design Specification](./test-design-spec.md)
+- [Repository Design Specification](./repository-design-spec.md)
+- [Financial-services pack](./domains/financial-services/fs-domain-spec.md)

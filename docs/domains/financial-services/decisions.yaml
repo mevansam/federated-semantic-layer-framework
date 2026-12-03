@@ -1,0 +1,43 @@
+# Decisions made by the financial-services domain pack.
+# onto-gov init --pack financial-services copies these outcomes into the
+# enterprise decision file (governance/decisions.yaml) with source: pack,
+# and creates an ODR draft for each one. The council accepts the ODRs in
+# Phase 0, Stage 0 (phase-0-build.md).
+pack: financial-services
+pack_version: "4.0.0"
+framework_version: "4.0"
+decisions:
+  - id: Q29
+    title: Domain pack
+    outcome: financial-services
+    specified_in: docs/domains/financial-services/phase-0-build.md
+  - id: Q27
+    title: Foundation ontology
+    outcome: OMG Commons Ontology Library
+    modes: [EXTRACT, ADOPT, ALIGN]
+    specified_in: docs/domains/financial-services/fs-domain-spec.md#3-foundation-and-industry-ontologies-omg-commons-and-fibo
+  - id: Q28
+    title: Industry reference ontologies
+    outcome: FIBO, Release-maturity ontologies only, from one pinned FIBO Production release
+    note: The enterprise pins the release (PH-02) and verifies the IRIs (PH-03).
+    specified_in: docs/domains/financial-services/fs-domain-spec.md#3-foundation-and-industry-ontologies-omg-commons-and-fibo
+  - id: Q30
+    title: Core extension
+    outcome: Module corefs with the classes of pack Table 4-1
+    specified_in: docs/domains/financial-services/fs-domain-spec.md#4-financial-services-core-extension
+  - id: Q9
+    title: Candidate domains
+    outcome: The candidate domains and canonical ontologies of pack Table 5-1
+    specified_in: docs/domains/financial-services/fs-domain-spec.md#5-candidate-domain-register
+  - id: Q-O8
+    title: Monetary attributes
+    outcome: >-
+      A decimal literal with ent:unit; a corefs:MonetaryAmount node only when one
+      subject has amounts in more than one currency
+    specified_in: docs/domains/financial-services/fs-domain-spec.md#4-financial-services-core-extension
+  - id: Q31
+    title: Baseline rule types
+    outcome: >-
+      The rule types and hint types of pack Section 6, with Provisional maturity;
+      rule instances with values are samples (test_only)
+    specified_in: docs/domains/financial-services/fs-domain-spec.md#6-baseline-rule-types-hint-types-and-samples

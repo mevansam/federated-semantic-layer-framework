@@ -1,14 +1,14 @@
 # Enterprise Ontology Design Specification
-## Structure, standards, FIBO relationships, rule and tool vocabularies, and domain templates for a federated enterprise ontology
+## Structure, standards, foundation and industry ontologies, rule and tool vocabularies, and domain templates for a federated enterprise ontology in any industry
 
 | Item | Value |
 |---|---|
 | Document | Enterprise Ontology Design Specification |
-| Version | 3.2 |
-| Status | Draft for review. Includes the corrections of the peer reviews of sets 12022026-0900 and 12022026-1302. |
+| Version | 4.0 |
+| Status | Draft for review. Version 4.0 makes the framework domain-neutral. The financial-services content of version 3.2 is in the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md). |
 | Scope | The structure of the enterprise ontology and the common vocabularies that all teams use |
-| Companion documents | Decision register (`decisions.md`); Enterprise Ontology Governance and Tooling Design Specification v3.2 (the "Governance and Tooling Specification"); Detailed Design Specification v2.2 for the runtime semantic query platform (the "runtime design", or "PD") |
-| Replaces | Parts B and G of the Enterprise Ontology Governance Design Specification v2.2 |
+| Companion documents | Decision register (`decisions.md`); Enterprise Ontology Governance and Tooling Design Specification v4.0 (the "Governance and Tooling Specification"); [Bootstrap build plan](./bootstrap-build-plan.md); [Adopter phase guide](./adopter-phase-guide.md); domain packs, for example the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) |
+| Replaces | Enterprise Ontology Design Specification v3.2 |
 | Writing standard | ASD-STE100 Simplified Technical English. Technical names keep their standard form. |
 
 ---
@@ -32,12 +32,13 @@
   - [7. Enterprise core](#7-enterprise-core)
     - [7.1 Purpose](#71-purpose)
     - [7.2 Core areas](#72-core-areas)
-  - [8. FIBO and OMG Commons relationships](#8-fibo-and-omg-commons-relationships)
-    - [8.1 Three modes of use](#81-three-modes-of-use)
-    - [8.2 Adopted patterns](#82-adopted-patterns)
-    - [8.3 The party-in-role pattern](#83-the-party-in-role-pattern)
-    - [8.4 Known modeling differences with FIBO](#84-known-modeling-differences-with-fibo)
-    - [8.5 External standards intake](#85-external-standards-intake)
+  - [8. Foundation and industry ontologies](#8-foundation-and-industry-ontologies)
+    - [8.1 Three layers of external ontologies](#81-three-layers-of-external-ontologies)
+    - [8.2 Three modes of use](#82-three-modes-of-use)
+    - [8.3 Selection criteria](#83-selection-criteria)
+    - [8.4 The party-in-role pattern](#84-the-party-in-role-pattern)
+    - [8.5 Known modeling differences](#85-known-modeling-differences)
+    - [8.6 External standards intake](#86-external-standards-intake)
   - [9. Relationship-Type Vocabulary (RTV)](#9-relationship-type-vocabulary-rtv)
     - [9.1 Purpose](#91-purpose)
     - [9.2 Starter set](#92-starter-set)
@@ -83,7 +84,7 @@
 - [Part E – Domain templates](#part-e--domain-templates)
   - [15. Canonical domain ontology template](#15-canonical-domain-ontology-template)
     - [15.1 Definition](#151-definition)
-    - [15.2 Candidate domain register](#152-candidate-domain-register)
+    - [15.2 Domain register](#152-domain-register)
     - [15.3 Two partitions](#153-two-partitions)
     - [15.4 Entity Schema template](#154-entity-schema-template)
     - [15.5 Rule Schema template](#155-rule-schema-template)
@@ -101,17 +102,12 @@
     - [17.2 Maturity and effectiveness](#172-maturity-and-effectiveness)
     - [17.3 Executables](#173-executables)
     - [17.4 Rule catalog template](#174-rule-catalog-template)
-- [Part F – Worked example](#part-f--worked-example)
-  - [18. Worked example: household wealth planning](#18-worked-example-household-wealth-planning)
-    - [18.1 Source and purpose](#181-source-and-purpose)
-    - [18.2 Target structure](#182-target-structure)
-    - [18.3 Term mapping](#183-term-mapping)
-    - [18.4 Entity Schema excerpts](#184-entity-schema-excerpts)
-    - [18.5 Provider binding module: tool descriptors](#185-provider-binding-module-tool-descriptors)
-    - [18.6 Business rules](#186-business-rules)
-    - [18.7 Reasoning hints and the question slot](#187-reasoning-hints-and-the-question-slot)
-    - [18.8 Walkthrough: one question](#188-walkthrough-one-question)
-    - [18.9 Changes from the demonstration](#189-changes-from-the-demonstration)
+- [Part F – Reference fixture](#part-f--reference-fixture)
+  - [18. Reference fixture: service agreements](#18-reference-fixture-service-agreements)
+    - [18.1 Purpose](#181-purpose)
+    - [18.2 Structure](#182-structure)
+    - [18.3 Excerpts](#183-excerpts)
+    - [18.4 Expected results](#184-expected-results)
 - [Part G – Consumption by agents](#part-g--consumption-by-agents)
   - [19. What the enterprise release gives agents](#19-what-the-enterprise-release-gives-agents)
 - [Part H – Placeholders and open questions](#part-h--placeholders-and-open-questions)
@@ -122,12 +118,12 @@
   - [23. Work packages](#23-work-packages)
     - [WP-O1 Set up namespaces and repositories](#wp-o1-set-up-namespaces-and-repositories)
     - [WP-O2 Build the standards vocabularies](#wp-o2-build-the-standards-vocabularies)
-    - [WP-O3 Build the FIBO and Commons modules](#wp-o3-build-the-fibo-and-commons-modules)
+    - [WP-O3 Build the foundation and industry extraction modules](#wp-o3-build-the-foundation-and-industry-extraction-modules)
     - [WP-O4 Set up the taxonomy hub structure](#wp-o4-set-up-the-taxonomy-hub-structure)
     - [WP-O5 Create canonical domain skeletons](#wp-o5-create-canonical-domain-skeletons)
     - [WP-O6 Create sub-domains, product views, and provider binding modules](#wp-o6-create-sub-domains-product-views-and-provider-binding-modules)
     - [WP-O7 Create rule catalogs and hint catalogs](#wp-o7-create-rule-catalogs-and-hint-catalogs)
-    - [WP-O8 Load the worked example as a test fixture](#wp-o8-load-the-worked-example-as-a-test-fixture)
+    - [WP-O8 Build the reference fixture](#wp-o8-build-the-reference-fixture)
   - [24. Definition of done](#24-definition-of-done)
   - [25. References](#25-references)
 - [Appendices](#appendices)
@@ -136,6 +132,7 @@
   - [Appendix C. Tool Vocabulary 1.1 (Turtle and SHACL)](#appendix-c-tool-vocabulary-11-turtle-and-shacl)
   - [Appendix D. Annotation and governance vocabulary (Turtle)](#appendix-d-annotation-and-governance-vocabulary-turtle)
   - [Appendix E. Module manifest templates](#appendix-e-module-manifest-templates)
+  - [Appendix F. Portability sample: retail order fulfillment](#appendix-f-portability-sample-retail-order-fulfillment)
 
 ---
 
@@ -157,13 +154,15 @@ The [Glossary](./glossary.md) defines the acronyms, terms, and identifier patter
 | `{{PH-nn}}` | A placeholder. The domain team or the named owner replaces it. The [decision register](./decisions.md) lists every placeholder and gives the instruction. |
 | `P-nn` | A governance parameter. The [decision register](./decisions.md) holds the parameters. This document does not set values for parameters. |
 | `V-nn` | A validation check. The Governance and Tooling Specification holds the check catalog. |
-| Worked example | Content from the household wealth-planning demonstration, expressed in the enterprise structure (Part F). It shows the patterns. It is not approved enterprise content. |
+| Reference fixture | The small domain-neutral fixture of Part F. The bootstrap-build template uses it to prove the tools. It is not enterprise content. |
+| Example (FS) | An example from the worked example of the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md). This document uses it to show a mechanism. It is not framework content. |
+| Domain-neutral | The framework content does not depend on an industry. A domain pack supplies the industry content (Section 8). Examples in Parts C to E that use households, accounts, holdings, tax, or plans come from the financial-services pack. They show a mechanism. They are not framework content. |
 
 **How an implementing agent uses this document**
 
 1. Read Part B to learn the layers, the modules, and the dependency rules.
 2. Read Parts C to E to learn the content of each layer and the templates.
-3. Use Part F as the reference fixture. Your modules must pass the same checks as the worked example.
+3. Use Part F as the reference fixture. Your modules must pass the same checks as the fixture. A domain pack adds its own fixture.
 4. Do the work packages of Part I in their numbered order. Each work package gives inputs, steps, outputs, and acceptance checks.
 5. Do not invent values for placeholders or parameters. When a work package needs a value that is not decided, stop that step and open a work item for the owner named in the [decision register](./decisions.md).
 
@@ -174,7 +173,11 @@ The [Glossary](./glossary.md) defines the acronyms, terms, and identifier patter
 | TBox | The schema part of an ontology: classes, properties, and axioms. |
 | ABox | The instance part: individuals and the facts about them. |
 | Standards layer | The top-level modules that every domain builds on: the enterprise core, the Relationship-Type Vocabulary, the Common Rule Vocabulary, the Tool Vocabulary, and the annotation vocabulary. The standards governance team owns it. |
-| Enterprise core | The shared classes that every domain uses with one meaning, for example person, account, and monetary amount. |
+| Enterprise core | The shared, domain-neutral classes that every domain uses with one meaning, for example party, agreement, and quantity. |
+| Core extension | A module of a domain pack that adds industry classes to the core, for example account and monetary amount for financial services (REQ-CORE-4). |
+| Foundation ontology | An external upper or mid-level ontology that the core adopts or aligns to, for example gist, BFO with the Common Core Ontologies, DOLCE, or the OMG Commons Ontology Library (Section 8). |
+| Industry reference ontology | An external ontology for one industry, for example FIBO for financial services or HL7 FHIR for healthcare (Section 8). |
+| Domain pack | A set of decisions and content for one industry that the distribution ships for an enterprise Phase 0, for example the financial-services pack. |
 | Relationship-Type Vocabulary (RTV) | The small set of top-level relationship types. Every relationship in a domain specializes one of them. |
 | Common Rule Vocabulary (CRV) | The meta-model for knowledge rules: business rules and reasoning hints. Every domain Rule Schema is built on it. |
 | Tool Vocabulary (TLV) | The meta-model that describes data source tools (MCP tools and APIs): which classes and properties they return, which inputs they need, and how to call them. |
@@ -187,7 +190,7 @@ The [Glossary](./glossary.md) defines the acronyms, terms, and identifier patter
 | Data concept | A SKOS concept that classifies an information subject for discovery. The canonical Entity Schema remains the authority for business meaning. |
 | Intent navigation profile | A governed set of links from one intent to capabilities, product views, ontology terms, data concepts, and approved scopes. It guides discovery. It does not provide evidence. |
 | Request context | The set of context concepts that describe one request: at most one concept from each context scheme (segment, channel, jurisdiction). It is runtime data, not a fact about a customer. |
-| Context scheme | A REFERENCE concept scheme for one dimension of request context: segment, channel, or jurisdiction (D-24, in review). |
+| Context scheme | A REFERENCE concept scheme for one dimension of request context: segment, channel, or jurisdiction (D-24). |
 | Process model | A representation of ordered process activities, branches, and transitions. Use it when journey sequence matters. Do not use SKOS hierarchy for sequence. |
 | Data asset | A dataset or data service described in an approved catalog. It is distinct from a business term and a provider field mapping. |
 | Domain | A subject area of the business with one accountable owner. |
@@ -203,8 +206,6 @@ The [Glossary](./glossary.md) defines the acronyms, terms, and identifier patter
 | Response shape | A SHACL node shape that states which classes and properties a tool response contains for one output variant. |
 | Working ABox | The temporary graph of facts that an agent builds for one question from tool outputs. It is not part of the enterprise ontology. |
 | Enterprise release | A signed, versioned assembly of approved modules. Production agents use only enterprise releases. |
-| FIBO | The Financial Industry Business Ontology of the EDM Council. |
-| OMG Commons | The OMG Commons Ontology Library. FIBO uses it for domain-independent concepts such as roles and identifiers. |
 
 ---
 
@@ -212,28 +213,27 @@ The [Glossary](./glossary.md) defines the acronyms, terms, and identifier patter
 
 ## 1. Purpose
 
-This specification defines the structure of one enterprise ontology for a large financial services enterprise. The ontology is the semantic layer for AI agents and for the semantic query platform of the runtime design.
+This specification defines the structure of one enterprise ontology for an enterprise in any industry: for example financial services, retail, healthcare, or manufacturing. The ontology is the semantic layer for AI agents and for a semantic query platform. The platform operates only inside the ontology-based enterprise knowledge graph. Guardrails stop it from answering from knowledge outside that graph.
 
-The semantic query platform understands financial services terms. It uses algorithms and models that are tuned to financial terminology. It supports use cases in wealth management, portfolio management, brokerage, workplace services, and transactions. It operates only inside the ontology-based enterprise knowledge graph. Guardrails stop it from answering from knowledge outside that graph.
-
-This specification sets up the structure and the framework. It does not define the content of each domain. Domain content is a placeholder with instructions, so that domain teams can build their parts together and publish them into one enterprise ontology.
+This specification sets up the structure and the framework. It is domain-neutral. It does not define the content of each domain. Domain content is a placeholder with instructions, so that domain teams can build their parts together and publish them into one enterprise ontology. A domain pack supplies the industry decisions and content for the first phase (Section 8.1). The distribution ships the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md).
 
 **In scope**
 
 - The layers, modules, namespaces, and dependency rules.
 - The standards layer: enterprise core, RTV, CRV, TLV, and annotation vocabulary.
-- The relationships to FIBO and OMG Commons.
+- The three layers of external ontologies (open standards, foundation ontology, industry reference ontologies), the selection criteria, and the modes of use.
 - The structure of the taxonomy hub.
 - The templates for canonical domain ontologies, sub-domain ontologies, rule catalogs, and provider binding modules.
 - Product-domain views that compose published canonical and sub-domain terms for a product or service.
 - How an agent uses tool descriptors to call tools and build the working ABox.
-- A worked example from the household wealth-planning demonstration.
+- A domain-neutral reference fixture, and a short retail sample that shows that the patterns work in another industry (Appendix F).
 - Work packages that an implementing agent can follow.
 
 **Out of scope**
 
 - Roles, decision rights, lifecycle, pipelines, checks, conflict detection, workflows, and the platform. The Governance and Tooling Specification covers these.
-- Runtime question processing. The runtime design covers it.
+- Runtime question processing beyond the runtime contract of Section 11.6. The runtime platform of the enterprise covers it.
+- Industry content. Domain packs cover it.
 
 ## 2. Design principles
 
@@ -241,7 +241,7 @@ This specification sets up the structure and the framework. It does not define t
 |---|---|---|
 | O1 | One meaning, one owner | Each concept has one definition, in one module, with one accountable owner. |
 | O2 | Standards first | Every domain builds on the standards layer. A domain does not create its own top-level relationship types, rule kinds, or tool meta-model. |
-| O3 | Reuse industry standards through insulation | Use FIBO and OMG Commons through extraction and alignment modules. Domain modules do not depend directly on the full external standard. |
+| O3 | Reuse open and industry standards through insulation | Use the foundation ontology and the industry reference ontologies through extraction and alignment modules. Domain modules do not depend directly on the full external standard. |
 | O4 | Extend, do not redefine | A sub-domain specializes canonical meaning. It never changes it. |
 | O5 | Meaning and rules are separate | What a thing *is* goes in the Entity Schema. What the business *requires, derives, decides, or permits*, and how an agent must retrieve or present facts, goes in the Rule Schema and the rule catalog. |
 | O6 | Rules are data | Every knowledge rule is an RDF individual. Engines execute business rules from their executables. The runtime holds no domain rules in code or prompts. |
@@ -253,7 +253,7 @@ This specification sets up the structure and the framework. It does not define t
 
 The [decision register](./decisions.md) holds every design decision, open question, parameter, and placeholder of the specification set. Each record gives the status, the criticality, the owner, the phase that needs it, and the section that specifies it. This document does not keep a copy.
 
-This document specifies decisions D-01 to D-05, D-07, D-09 to D-17, D-21, and D-23 to D-31. Look up the status of a decision in the register before you rely on it.
+This document specifies decisions D-01 to D-05, D-07, D-09 to D-17, D-21, D-23 to D-32, D-39, and D-40. Look up the status of a decision in the register before you rely on it.
 
 ---
 
@@ -263,8 +263,8 @@ This document specifies decisions D-01 to D-05, D-07, D-09 to D-17, D-21, and D-
 
 ```mermaid
 flowchart TB
-  EXT["External standards<br/>FIBO Production release, OMG Commons,<br/>W3C vocabularies, ISO code sets"]
-  STD["Standards layer<br/>enterprise core, RTV, CRV, TLV,<br/>annotation vocabulary, FIBO extraction<br/>and alignment modules"]
+  EXT["External standards<br/>foundation ontology, industry reference<br/>ontologies, W3C vocabularies, ISO code sets"]
+  STD["Standards layer<br/>enterprise core, core extension, RTV, CRV, TLV,<br/>annotation vocabulary, extraction<br/>and alignment modules"]
   HUB["Taxonomy hub<br/>partitioning taxonomy, intent and data lenses,<br/>reference schemes, mappings, navigation profiles"]
   CAN["Canonical domain ontologies<br/>Entity Schema and Rule Schema<br/>provider-neutral"]
   SUB["Sub-domain ontologies, depth 1 and 2<br/>Entity Schema and Rule Schema extensions"]
@@ -300,8 +300,8 @@ flowchart TB
 
 | Layer | Content | Kind | Owner | Section |
 |---|---|---|---|---|
-| External standards | FIBO and OMG Commons releases, W3C vocabularies, ISO code sets | External | External bodies | 8 |
-| Standards layer | Core, RTV, CRV, TLV, annotation vocabulary, extraction and alignment modules | TBox | Standards governance team | 6 to 13 |
+| External standards | Foundation ontology, industry reference ontologies, W3C vocabularies, ISO code sets | External | External bodies | 8 |
+| Standards layer | Core, core extension of the domain pack, RTV, CRV, TLV, annotation vocabulary, extraction and alignment modules | TBox | Standards governance team | 6 to 13 |
 | Taxonomy hub | SKOS concept schemes, crosswalks, data-concept mappings, and intent navigation profiles | Concept schemes and navigation metadata | Taxonomy, domain, and product owners | 14 |
 | Canonical domain ontologies | Entity Schema and Rule Schema per subject area | TBox | Domain owner | 15 |
 | Sub-domain ontologies | Specializations of canonical ontologies | TBox | Sub-domain steward | 16 |
@@ -324,6 +324,7 @@ All enterprise IRIs start with the base `{{PH-01}}`. This document uses `https:/
 | Module type | Layer | IRI pattern | Prefix pattern |
 |---|---|---|---|
 | Enterprise core | Standards | `{base}std/core/` | `core:` |
+| Core extension of a domain pack | Standards | `{base}std/core{pack}/` | `core{pack}:` |
 | Relationship-Type Vocabulary | Standards | `{base}std/rtv/` | `rt:` |
 | Common Rule Vocabulary | Standards | `{base}std/crv/` | `crv:` |
 | Tool Vocabulary | Standards | `{base}std/tlv/` | `tlv:` |
@@ -367,7 +368,7 @@ Each module has a manifest file (`manifest.yaml`) next to its Turtle file. Appen
 ```mermaid
 flowchart BT
   EXTM["External extraction modules"]
-  CORE["core"]
+  CORE["core and core extension"]
   RTV["rtv"]
   CRV["crv"]
   TLV["tlv"]
@@ -413,7 +414,7 @@ The arrow means "imports or references". `ent` is used by every module and is no
 | DEP-1 | Imports point downward: sub-domain to canonical to standards to external. |
 | DEP-2 | The import graph has no cycles. |
 | DEP-3 | A module uses a term of another domain only if that term is `published`. |
-| DEP-4 | The core imports only extracted, versioned subsets of external standards. |
+| DEP-4 | The core and a core extension import only extracted, versioned subsets of external standards. A core extension imports the core. |
 | DEP-5 | Alignment axioms to external standards are only in alignment modules. |
 | DEP-6 | Entity Schema modules do not import Rule Schema modules, the CRV, or the TLV. |
 | DEP-7 | Rule Schema modules import their own Entity Schema and the CRV. |
@@ -434,142 +435,155 @@ The arrow means "imports or references". `ent` is used by every module and is no
 
 ### 7.1 Purpose
 
-The enterprise core holds the concepts that every domain uses with one enterprise definition. It has an Entity Schema partition only. The core adopts a small set of FIBO and OMG Commons patterns (Section 8).
+The enterprise core holds the domain-neutral concepts that every domain uses with one enterprise definition. It has an Entity Schema partition only. The core adopts or aligns to a small set of terms of the foundation ontology (Section 8). A domain pack adds industry classes in a core extension module (REQ-CORE-4).
 
 ### 7.2 Core areas
 
-**Table 7-1. Core areas.** The definitions are placeholder `{{PH-08}}`. The standards governance team writes them.
+**Table 7-1. Core areas.** The bootstrap-build template ships draft definitions. The standards governance team confirms or replaces them (placeholder `{{PH-08}}`).
 
-| Core area | Classes | Adopted external pattern |
+| Core area | Classes | Typical foundation pattern |
 |---|---|---|
-| Party and role | `core:Party`, `core:Person`, `core:Organization`, `core:Household`, `core:PartyInRole` | FIBO people and organizations; OMG Commons roles |
-| Agreement and account | `core:Agreement`, `core:Account`, `core:AccountHolder` | FIBO agreements; FIBO clients and accounts |
-| Product and instrument | `core:Product`, `core:Instrument`, `core:Asset`, `core:Position` | FIBO financial instruments (to be confirmed by `{{PH-03}}`) |
-| Quantity and money | `core:MonetaryAmount`, `core:Quantity`, `core:Rate`, `core:Currency` | FIBO currency amount |
+| Party and role | `core:Party`, `core:Person`, `core:Organization`, `core:PartyInRole` | Person, organization, and role patterns of the foundation ontology |
+| Agreement | `core:Agreement` | Agreement or contract pattern |
+| Product and service | `core:Product` | Offering, product, or service pattern |
+| Quantity | `core:Quantity` | Quantity and unit pattern |
 | Time | `core:Period`, `core:AsOfTime` | W3C OWL-Time (optional) |
-| Identification | `core:Identifier`, `core:IdentificationScheme` | OMG Commons identifiers |
-| Events and states | `core:Event`, `core:State`, `core:Process` | none |
+| Identification | `core:Identifier`, `core:IdentificationScheme` | Identifier pattern |
+| Events and states | `core:Event`, `core:State`, `core:Process` | Event and process pattern |
 | Intent and objective | `core:Objective` | none |
-| Place and document | `core:Location`, `core:Document` | none |
+| Place and document | `core:Location`, `core:Document` | Place and document patterns |
 
-**REQ-CORE-1.** Every class in a domain Entity Schema SHALL be a subclass, directly or indirectly, of a core class.
+The neutral core also has these attributes: `core:hasPersonName`, `core:dateOfBirth`, and `core:asOfDate`.
+
+**REQ-CORE-1.** Every class in a domain Entity Schema SHALL be a subclass, directly or indirectly, of a core class or a core extension class.
 
 **REQ-CORE-2.** The core SHALL NOT contain rule types. Enterprise-wide rule kinds are in the CRV.
 
-**REQ-CORE-3.** A household is a group of parties for planning and servicing. It is not a party in a role, an investor, or an account holder. (This statement comes from the worked example. The standards governance team confirms it as part of `{{PH-08}}`.)
+**REQ-CORE-4.** A domain pack MAY add one core extension module with industry classes that many domains of that industry use (Table 5-1). Each class of the core extension SHALL be a subclass of a core class. The standards governance team owns the core extension. The core SHALL NOT import a core extension.
 
-## 8. FIBO and OMG Commons relationships
+**REQ-CORE-5.** The core SHALL stay domain-neutral. A class that only one industry uses goes in a core extension or in a canonical ontology.
 
-### 8.1 Three modes of use
+## 8. Foundation and industry ontologies
 
-The enterprise uses FIBO as the reference ontology for financial services. It uses OMG Commons for domain-independent concepts, as FIBO does. The enterprise uses these standards in three modes.
+### 8.1 Three layers of external ontologies
+
+The enterprise reuses external ontologies in three layers. The framework fixes the first layer. The enterprise, or a domain pack for its industry, decides the other two (D-32).
+
+**Table 8-1. Layers of external ontologies**
+
+| Layer | Content | Examples | Decided by | When |
+|---|---|---|---|---|
+| Open standards | The languages and generic vocabularies of the framework | OWL 2, RDF, RDFS, SKOS, SHACL, PROV-O, DCAT, OWL-Time, SSSOM, DMN, FEEL | The framework | Fixed |
+| Foundation ontology | An upper or mid-level ontology that the neutral core adopts or aligns to | gist; BFO (ISO/IEC 21838-2) with the Common Core Ontologies; DOLCE (ISO/IEC 21838-3); schema.org; the OMG Commons Ontology Library; or none (the neutral core only) | The enterprise (Q27), or the domain pack | Phase 0 |
+| Industry reference ontologies | Ontologies of one industry that the core extension and the canonical ontologies adopt or align to | FIBO (financial services); HL7 FHIR RDF and SNOMED CT (healthcare); GS1 Web Vocabulary (retail and supply chain); the Industrial Ontologies Foundry ontologies (manufacturing) | The domain pack (Q28) for Phase 0; the domain owner for each canonical domain in Phase 1 | Phase 0 or Phase 1 |
+
+A domain pack decides the foundation and industry layers for one industry. The [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) uses the OMG Commons Ontology Library and FIBO. An enterprise without a pack decides Q27 and Q28 itself with the criteria of Section 8.3.
+
+### 8.2 Three modes of use
+
+The enterprise uses the foundation ontology and the industry reference ontologies in three modes.
 
 ```mermaid
 flowchart LR
-  subgraph EXTERNAL["External standards - pinned versions"]
-    FIBO["FIBO Production release<br/>Release-maturity ontologies only"]
-    CMNS["OMG Commons Ontology Library"]
+  subgraph EXTERNAL["External ontologies - pinned versions"]
+    FND["Foundation ontology"]
+    IND["Industry reference ontologies"]
   end
   subgraph STDL["Standards layer"]
     EXT["Extraction modules<br/>only the terms in use"]
-    CORE["Enterprise core"]
+    CORE["Enterprise core and<br/>core extension"]
     ALN["Alignment modules<br/>SSSOM sets and OWL axioms"]
   end
   subgraph DOML["Domain layer"]
     CAN["Canonical Entity Schemas"]
     SUBD["Sub-domain Entity Schemas"]
   end
-  FIBO -->|"1 EXTRACT"| EXT
-  CMNS -->|"1 EXTRACT"| EXT
-  EXT -->|"2 ADOPT: core class is a<br/>subclass of the FIBO class"| CORE
+  FND -->|"1 EXTRACT"| EXT
+  IND -->|"1 EXTRACT"| EXT
+  EXT -->|"2 ADOPT: core class is a<br/>subclass of the external class"| CORE
   CORE --> CAN
   CAN --> SUBD
-  CAN -.->|"3 ALIGN: domain term<br/>mapped to a FIBO term"| ALN
+  CAN -.->|"3 ALIGN: domain term<br/>mapped to an external term"| ALN
   ALN -.-> EXT
 ```
 
-**Table 8-1. Modes**
+**Table 8-2. Modes**
 
 | Mode | What it does | Where the axioms are | Who owns it |
 |---|---|---|---|
-| EXTRACT | Copies the needed FIBO and Commons terms, with their definitions and the axioms between them, into a versioned extraction module. | Extraction module | Standards governance team |
-| ADOPT | Makes an enterprise core class or property a specialization of a FIBO or Commons term. The core is then committed to the meaning of that term. | Enterprise core | Standards governance team |
-| ALIGN | States the relationship between a domain term and a FIBO term (exact, close, broader, narrower, related) without a logical commitment in the domain module. | Alignment module | Standards governance team, with the domain steward |
+| EXTRACT | Copies the needed external terms, with their definitions and the axioms between them, into a versioned extraction module. | Extraction module | Standards governance team |
+| ADOPT | Makes a core or core extension class or property a specialization of an external term. The core is then committed to the meaning of that term. | Core or core extension | Standards governance team |
+| ALIGN | States the relationship between a domain term and an external term (exact, close, broader, narrower, related) without a logical commitment in the domain module. | Alignment module | Standards governance team, with the domain steward |
 
-**REQ-FIBO-1.** The enterprise SHALL use only FIBO ontologies with Release maturity, from a pinned FIBO Production release `{{PH-02}}`.
+**REQ-EXT-1.** The enterprise SHALL use external ontologies from pinned releases `{{PH-02}}`. When the external standard marks the maturity of its modules, the enterprise SHALL use only released modules.
 
-**REQ-FIBO-2.** The enterprise SHALL NOT import all of FIBO. Extraction modules hold only the terms that the core or an alignment uses.
+**REQ-EXT-2.** The enterprise SHALL NOT import a complete external ontology. Extraction modules hold only the terms that the core, a core extension, or an alignment uses.
 
-**REQ-FIBO-3.** Domain and sub-domain modules SHALL use core and RTV IRIs. FIBO and Commons IRIs appear only in extraction modules, in the core (for ADOPT axioms), and in alignment modules. This insulates domains from changes in FIBO.
+**REQ-EXT-3.** Domain and sub-domain modules SHALL use core, core extension, and RTV IRIs. External IRIs appear only in extraction modules, in the core and core extensions (for ADOPT axioms), and in alignment modules. This insulates domains from changes in the external ontologies, and lets the enterprise change its foundation ontology.
 
-**REQ-FIBO-4.** Every adopted or aligned FIBO or Commons IRI SHALL be verified against the pinned release before use `{{PH-03}}`. The IRIs in this document are illustrative and come from the worked example.
+**REQ-EXT-4.** Every adopted or aligned external IRI SHALL be verified against the pinned release before use `{{PH-03}}`.
 
-**REQ-FIBO-5.** An ADOPT axiom SHALL NOT make a core class unsatisfiable or change the meaning of the FIBO term. The reasoner check runs on the core with its extraction modules.
+**REQ-EXT-5.** An ADOPT axiom SHALL NOT make a core class unsatisfiable or change the meaning of the external term. The reasoner check runs on the core with its extraction modules.
 
-### 8.2 Adopted patterns
+**REQ-EXT-6.** An extraction module SHALL keep the OWL 2 profile split of Section 9.3: property characteristics outside OWL 2 EL go in its characteristics part.
 
-**Table 8-2. Adopted FIBO and Commons patterns.** Verify each IRI with `{{PH-03}}`.
+### 8.3 Selection criteria
 
-| Pattern | Enterprise term | FIBO or Commons term (illustrative) | Mode |
-|---|---|---|---|
-| Person | `core:Person` | `fibo-fnd-aap-ppl:Person` | ADOPT |
-| Person name | `core:hasPersonName` | `fibo-fnd-aap-ppl:hasPersonName` | ADOPT |
-| Organization | `core:Organization` | `fibo-fnd-org-fm:FormalOrganization` | ADOPT |
-| Role | `core:PartyInRole` | `cmns-rlcmp:Role` | ADOPT |
-| Role player | `rt:isPlayedBy` | `cmns-rlcmp:isPlayedBy` | ALIGN (equivalent property) |
-| Agreement | `core:Agreement` | `fibo-fnd-agr-agr:Agreement` | ADOPT |
-| Account | `core:Account` | `fibo-fbc-pas-caa:Account` | ADOPT |
-| Account holder | `core:AccountHolder` | `fibo-fbc-pas-caa:AccountHolder` | ADOPT |
-| Monetary amount | `core:MonetaryAmount` | `fibo-fnd-acc-cur:MonetaryAmount` | ADOPT |
-| Identifier | `core:Identifier` | `cmns-id:Identifier` | ADOPT |
-| Investment account | `acct:InvestmentAccount` | `fibo-fbc-pas-caa:InvestmentAccount` | ALIGN |
-| Customer account holder | `acct:CustomerAccountHolder` | `fibo-fbc-pas-caa:CustomerAccountHolder` | ALIGN |
-| Primary and secondary holder | `acct:hasPrimaryAccountHolder`, `acct:hasSecondaryAccountHolder` | `fibo-fbc-pas-caa:hasPrimaryAccountHolder`, `fibo-fbc-pas-caa:hasSecondaryAccountHolder` | ALIGN |
+The enterprise, or the author of a domain pack, uses these criteria to choose the foundation ontology (Q27) and the industry reference ontologies (Q28). The decision records the score for each candidate and the reason for the choice.
 
-### 8.3 The party-in-role pattern
+**Table 8-3. Selection criteria**
 
-The party-in-role pattern is the most important adopted pattern. A person or organization is a party. A client, account holder, household member, plan participant, beneficiary, or advisor is a role that a party plays in a context. Do not make a subclass of `core:Person` for a role.
+| # | Criterion | Question |
+|---|---|---|
+| 1 | Coverage | Does it cover the core areas of Table 7-1, or the industry concepts that the canonical domains need? |
+| 2 | License | Does the license permit use, extraction, and redistribution in the enterprise? Some terminologies need a separate license. |
+| 3 | OWL 2 profile | Do the extracted terms stay in OWL 2 EL in the main part, with the characteristics in OWL 2 RL (Section 9.3)? |
+| 4 | Modularity | Can the needed terms be extracted without most of the ontology? |
+| 5 | Stability | Does it have stable IRIs, versioned releases, and a deprecation practice? |
+| 6 | Maintenance | Is it maintained, with a known release cadence and an open issue process? |
+| 7 | Adoption | Do other enterprises, standards, and tools in the industry use it? |
+| 8 | Alignments | Do alignments exist between the foundation ontology and the industry reference ontologies? |
+| 9 | Relationship fit | Do its relations map to the RTV types (Section 9) without conflict? |
+| 10 | Labels and definitions | Does it have definitions, and labels in the languages that the enterprise supports (PH-13)? |
+
+Verify the license, the release, and the profile of each candidate at selection time. This document does not state them, because they change.
+
+### 8.4 The party-in-role pattern
+
+The party-in-role pattern is the most important core pattern. Most foundation ontologies have it. A person or organization is a party. A customer, employee, patient, supplier contact, account holder, or advisor is a role that a party plays in a context. Do not make a subclass of `core:Person` for a role.
 
 ```mermaid
 classDiagram
-  class cmns_rlcmp_Role["cmns-rlcmp:Role"]
-  class fibo_Person["fibo-fnd-aap-ppl:Person"]
+  class fnd_Role["foundation role class"]
+  class fnd_Person["foundation person class"]
   class core_PartyInRole["core:PartyInRole"]
   class core_Person["core:Person"]
-  class core_Household["core:Household"]
-  class core_Account["core:Account"]
-  class core_AccountHolder["core:AccountHolder"]
-  class hh_HouseholdRole["hh:HouseholdRole"]
-  class acct_CustomerAccountHolder["acct:CustomerAccountHolder"]
+  class core_Agreement["core:Agreement"]
+  class dom_CustomerRole["dom:CustomerRole"]
 
-  cmns_rlcmp_Role <|-- core_PartyInRole : ADOPT
-  fibo_Person <|-- core_Person : ADOPT
-  core_PartyInRole <|-- core_AccountHolder
-  core_PartyInRole <|-- hh_HouseholdRole
-  core_AccountHolder <|-- acct_CustomerAccountHolder
+  fnd_Role <|-- core_PartyInRole : ADOPT
+  fnd_Person <|-- core_Person : ADOPT
+  core_PartyInRole <|-- dom_CustomerRole
   core_PartyInRole --> core_Person : rt isPlayedBy
-  hh_HouseholdRole --> core_Household : hh roleAppliesWithinHousehold
-  acct_CustomerAccountHolder --> core_Account : acct appliesToAccount
+  dom_CustomerRole --> core_Agreement : dom appliesToAgreement
 ```
 
 Rules of the pattern:
 
 1. A role individual is played by exactly one party (`rt:isPlayedBy`).
-2. A role individual has a context: the household, account, plan, or agreement in which it applies.
-3. Authority does not follow from a role unless a rule states it. For example, a wealth-planning lead does not have trading authority because of that role.
-4. To find the person who plays a role, an agent follows `rt:isPlayedBy`. The worked example has an expansion hint for this (Section 18.7).
+2. A role individual has a context: the agreement, organization, event, or place in which it applies.
+3. Authority does not follow from a role unless a rule states it.
+4. To find the party that plays a role, an agent follows `rt:isPlayedBy`. An expansion hint can tell the agent to do this (Section 10.4).
 
-### 8.4 Known modeling differences with FIBO
+The [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) shows the pattern with FIBO and Commons terms (Section 3.3 of the pack).
 
-Record each difference between an enterprise term and FIBO in the alignment module, with a scope note. The worked example has one:
+### 8.5 Known modeling differences
 
-| Topic | FIBO | Enterprise choice | Reason |
-|---|---|---|---|
-| Date of birth | `fibo-fnd-aap-ppl:hasDateOfBirth` refers to a date-of-birth individual | `core:dateOfBirth` is a literal of type `xsd:date` | Formulas need a literal operand. The alignment module records the difference. |
+Record each difference between an enterprise term and an external term in the alignment module, with a scope note. A domain pack lists the differences that it makes, for example the date-of-birth literal of the financial-services pack.
 
-### 8.5 External standards intake
+### 8.6 External standards intake
 
-The standards governance team runs an intake for each new FIBO Production release and Commons release. The Governance and Tooling Specification defines the intake workflow. The intake updates the extraction modules and alignment modules. It does not change domain modules directly (REQ-FIBO-3).
+The standards governance team runs an intake for each new release of the foundation ontology and of each industry reference ontology. The Governance and Tooling Specification defines the intake workflow. The intake updates the extraction modules and alignment modules. It does not change domain modules directly (REQ-EXT-3).
 
 ## 9. Relationship-Type Vocabulary (RTV)
 
@@ -607,27 +621,27 @@ flowchart TB
 
 **Table 9-1. RTV starter set**
 
-| RTV type | Meaning | Characteristics | Example from the worked example |
-|---|---|---|---|
-| `rt:hasPart` / `rt:isPartOf` | Composition | Transitive; inverse pair | `hld:hasHolding` / `hld:heldIn` (a holding is part of an account) |
-| `rt:playsRole` / `rt:isPlayedBy` | A party plays a role | Inverse pair; `rt:isPlayedBy` is functional | role player of a household role |
-| `rt:appliesWithin` / `rt:isContextFor` | A role or rule applies within a context | Inverse pair | `hh:roleAppliesWithinHousehold`, `acct:appliesToAccount`; inverse `hh:hasHouseholdRole` |
-| `rt:hasRelationshipWith` | A party has a personal or business relationship with another party | Symmetric | `hh:spouseOf` |
-| `rt:isPartyTo` / `rt:hasParty` | A party in a role participates in an agreement or event | Inverse pair | `acct:hasPrimaryAccountHolder` (specializes `rt:hasParty`) |
-| `rt:holds` | Ownership or custody of an asset | none | `{{domain}}`: an account holds an instrument |
-| `rt:refersTo` | Reference without ownership | none | `fpl:includesAccount` |
-| `rt:governedBy` | Subject to an agreement, policy, plan, or rule | none | `fpl:hasWealthPlan` |
-| `rt:derivedFrom` | Calculated or inferred from | Transitive | rule outputs |
-| `rt:classifiedAs` | Classified under a SKOS concept | Range is `skos:Concept` | `acct:hasTaxTreatment` |
-| `rt:identifiedBy` | Has an identifier | none | account identifiers |
-| `rt:hasState` | Current or historical state | none | account status |
-| `rt:triggers` / `rt:triggeredBy` | Event causes event or state change | Inverse pair | settlement |
-| `rt:precedes` | Order in time or sequence | Transitive | vesting before distribution |
-| `rt:locatedIn` | Location | Transitive | residence |
-| `rt:hasMeasure` | Has a quantity or monetary amount | Range is a core quantity | market value |
-| `rt:supports` | One thing serves the purpose of another | none | `fpl:fundsGoal` |
+| RTV type | Meaning | Characteristics | Example (FS) | Example (retail sample, Appendix F) |
+|---|---|---|---|---|
+| `rt:hasPart` / `rt:isPartOf` | Composition | Transitive; inverse pair | `hld:hasHolding` / `hld:heldIn` (a holding is part of an account) | `ret:hasOrderLine` (an order has order lines) |
+| `rt:playsRole` / `rt:isPlayedBy` | A party plays a role | Inverse pair; `rt:isPlayedBy` is functional | role player of a household role | a person plays a customer role |
+| `rt:appliesWithin` / `rt:isContextFor` | A role or rule applies within a context | Inverse pair | `hh:roleAppliesWithinHousehold`, `acct:appliesToAccount`; inverse `hh:hasHouseholdRole` | a store-associate role applies within a store |
+| `rt:hasRelationshipWith` | A party has a personal or business relationship with another party | Symmetric | `hh:spouseOf` | a customer refers another customer |
+| `rt:isPartyTo` / `rt:hasParty` | A party in a role participates in an agreement or event | Inverse pair | `acct:hasPrimaryAccountHolder` (specializes `rt:hasParty`) | a customer is party to an order |
+| `rt:holds` | Ownership or custody of an asset | none | `{{domain}}`: an account holds an instrument | a store holds inventory |
+| `rt:refersTo` | Reference without ownership | none | `fpl:includesAccount` | an order line refers to a product |
+| `rt:governedBy` | Subject to an agreement, policy, plan, or rule | none | `fpl:hasWealthPlan` | an order is governed by a return policy |
+| `rt:derivedFrom` | Calculated or inferred from | Transitive | rule outputs | an order total is derived from its lines |
+| `rt:classifiedAs` | Classified under a SKOS concept | Range is `skos:Concept` | `acct:hasTaxTreatment` | a product is classified under a category |
+| `rt:identifiedBy` | Has an identifier | none | account identifiers | a product is identified by a GTIN |
+| `rt:hasState` | Current or historical state | none | account status | order status |
+| `rt:triggers` / `rt:triggeredBy` | Event causes event or state change | Inverse pair | settlement | a payment triggers a shipment |
+| `rt:precedes` | Order in time or sequence | Transitive | vesting before distribution | picking precedes packing |
+| `rt:locatedIn` | Location | Transitive | residence | a store is located in a region |
+| `rt:hasMeasure` | Has a quantity or monetary amount | Range is a core quantity | market value | an order total amount |
+| `rt:supports` | One thing serves the purpose of another | none | `fpl:fundsGoal` | a promotion supports a campaign |
 
-`rt:appliesWithin`, `rt:isContextFor`, `rt:hasRelationshipWith`, and `rt:supports` are new in this version. They come from the worked example. The standards governance team confirms them (Q-O3).
+`rt:appliesWithin`, `rt:isContextFor`, `rt:hasRelationshipWith`, and `rt:supports` came from the financial-services worked example (Q-O3). They are domain-neutral.
 
 Appendix B gives the RTV in Turtle.
 
@@ -746,7 +760,7 @@ classDiagram
 
 **Policy rules and the entitlement boundary.** A `crv:PolicyRule` instance describes a policy and links to the policy decision point that enforces it. The agent runtime does not evaluate a policy rule to grant or deny access (REQ-CTX-11, Section 11.9).
 
-**Name collision.** In the CRV, `crv:PolicyRule` means an access or usage policy. The worked example used "policy rule" for a business or tax policy statement. In the enterprise structure, a business or tax policy statement is a business rule of the kind that matches its logic: derivation, decision, or constraint. Its plain-language statement is `crv:ruleText`. Its source (for example a tax regulation) is `crv:authority`. Section 18.6 shows the mapping.
+**Name collision.** In the CRV, `crv:PolicyRule` means an access or usage policy. The financial-services worked example used "policy rule" for a business or tax policy statement. In the enterprise structure, a business or tax policy statement is a business rule of the kind that matches its logic: derivation, decision, or constraint. Its plain-language statement is `crv:ruleText`. Its source (for example a tax regulation) is `crv:authority`. Section 9.6 of the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) shows the mapping.
 
 ### 10.4 Reasoning hint kinds
 
@@ -842,7 +856,7 @@ classDiagram
 |---|---|---|
 | `crv:SubjectScope` | A literal on the formula subject. The subjects are the retrieved nodes that carry every required subject operand. | `crv:boundTo` |
 | `crv:LinkedScope` | A literal on a retrieved node that links to the subject. The value node is the subject of the `crv:linkedVia` property, and the formula subject is its object. | `crv:boundTo`, `crv:linkedVia` |
-| `crv:NeighborhoodScope` | The literal of the property anywhere in the retrieved neighborhood, for example a household rate or the as-of date. Exactly one value SHALL exist. | `crv:boundTo` |
+| `crv:NeighborhoodScope` | The literal of the property anywhere in the retrieved neighborhood, for example a rate that applies to the whole question, or the as-of date. Exactly one value SHALL exist. | `crv:boundTo` |
 | `crv:QuestionSlotScope` | A number in the question that fills a question slot | `crv:fromSlot` |
 | `crv:ParameterScope` | A governed parameter value of the rule, for example a holding-period threshold | `crv:fromParameter` |
 | `crv:RuleOutputScope` | The output of another rule instance for the same subject, for example the days held, read by a holding-term decision | `crv:boundTo` (the rule instance), `crv:inputName` equal to the output name |
@@ -941,7 +955,7 @@ The Tool Vocabulary is the common definition of data source tools (D-10). A data
 
 With this information, an agent goes from a grounded class to the tool that returns its instances. It calls the tool and adds the facts to its working ABox. The agent does not need tool knowledge in code or in prompts.
 
-The TLV generalizes the `DataSourceTool` pattern of the worked example (`toolName`, `endpointPath`, `selectionOrder`, `providesInstancesOf`, and its inverse `providedByTool`).
+The TLV generalizes the `DataSourceTool` pattern of the financial-services worked example (`toolName`, `endpointPath`, `selectionOrder`, `providesInstancesOf`, and its inverse `providedByTool`).
 
 ### 11.2 Class structure
 
@@ -1023,7 +1037,7 @@ classDiagram
 | `tlv:providedByTool` | `rdfs:Class` | `tlv:DataSourceTool` | inverse | From a grounded class, the tool that returns its instances. |
 | `tlv:providesProperty` | `tlv:DataSourceTool` | `rdf:Property` | 1..* | A schema property whose values the tool returns. |
 | `tlv:hasPayloadMapping` | `tlv:DataSourceTool` | `tlv:PayloadMapping` | 1 | How the payload becomes triples. |
-| `tlv:mappingLanguage` | `tlv:PayloadMapping` | `xsd:string` | 1 | `{{PH-15}}`, for example RML. |
+| `tlv:mappingLanguage` | `tlv:PayloadMapping` | `xsd:string` | 1 | The payload mapping language. The value is `"RML"`: the RML modules of REQ-TLV-12 (D-42). |
 | `tlv:mappingLocation` | `tlv:PayloadMapping` | `xsd:anyURI` | 1 | Location of the mapping file in the provider binding module. |
 | `tlv:responseSchema` | `tlv:PayloadMapping` | `xsd:anyURI` | 0..1 | JSON Schema of the payload. |
 | `tlv:selectionOrder` | `tlv:DataSourceTool` | `xsd:integer` | 0..1 | Tie-breaker for call order when input dependencies do not decide the order. |
@@ -1032,7 +1046,7 @@ classDiagram
 | `tlv:boundToSubdomain` | `tlv:DataSourceTool` | `owl:Ontology` | 1..* | The sub-domain ontology that the tool binds to (D-09). |
 | `tlv:schemaDigest` | `tlv:DataSourceTool` | `xsd:string` | 1 | Digest of the approved tool definition (D-21): `sha256:` followed by 64 lowercase hexadecimal digits. For an MCP tool, the digest covers the tool name, description, and input schema, in canonical JSON. For an API operation, it covers the OpenAPI operation object, in canonical JSON. |
 | `tlv:claimsProperty` | `tlv:SystemOfRecordClaim` | `rdf:Property` | 1 | The property that the system-of-record claim is about. |
-| `tlv:claimScope` | `tlv:SystemOfRecordClaim` | `owl:Ontology` | 1 | The sub-domain scope of the claim (REQ-LOS-3). |
+| `tlv:claimScope` | `tlv:SystemOfRecordClaim` | `owl:Ontology` | 1 | The scope of the claim: a sub-domain ontology, or a canonical ontology for precedence across its sub-domains (REQ-LOS-3). |
 | `tlv:primarySource` | `tlv:SystemOfRecordClaim` | `tlv:DataSourceTool` | 1 | The tool whose value has precedence in the scope. |
 | `tlv:secondarySource` | `tlv:SystemOfRecordClaim` | `tlv:DataSourceTool` | 0..* | Another tool that provides the property in the scope. |
 
@@ -1044,12 +1058,12 @@ Each tool descriptor also has `ent:owner` (the data provider), `ent:maturity`, `
 
 | Input source | The agent gets the value from |
 |---|---|
-| `tlv:SessionContext` | The authenticated session, for example the client or household identifier of the on-behalf-of identity |
+| `tlv:SessionContext` | The authenticated session, for example the customer or party identifier of the on-behalf-of identity |
 | `tlv:PriorToolOutput` | The working ABox, from a value of `tlv:inputBoundTo` that another tool returned |
 | `tlv:QuestionSlotSource` | A question slot (`tlv:fromSlot`) |
 | `tlv:AsOfTime` | The as-of time of the question |
 
-**Operational limits.** Timeouts, retries, rate limits, and caching are runtime configuration. They are not in the ontology. The runtime tool registry holds them (runtime design).
+**Operational limits.** Timeouts, retries, rate limits, and caching are runtime configuration. They are not in the ontology. The runtime tool registry of the runtime platform holds them.
 
 ### 11.4 Requirements
 
@@ -1065,6 +1079,23 @@ Each tool descriptor also has `ent:owner` (the data provider), `ent:maturity`, `
 
 **REQ-TLV-6.** The payload mapping SHALL attach provenance to every triple: the tool, the tool version, the call identifier, the retrieval time, and the as-of time (PROV-O).
 
+**REQ-TLV-12.** Payload mappings SHALL use RML: RML-Core, RML-IO for the JSON source, and RML-FNML for functions, as the W3C Knowledge Graph Construction Community Group final reports define them (D-42). RML is a community specification. It is not a W3C Recommendation. The author writes and reviews a mapping in YARRRML. `onto-map` converts it to RML in Turtle, and the release contains the Turtle form. The template runs mappings with Morph-KGC. The runtime MAY use another RML processor, but only one that passes the mapping test suite of the template.
+
+**REQ-TLV-13.** The runtime and check V-40 SHALL give each payload to the mapping in a call envelope:
+
+```json
+{
+  "call":    { "tool": "...", "toolVersion": "...", "callId": "...", "retrievedAt": "...", "asOf": "..." },
+  "payload": { }
+}
+```
+
+`payload` holds the response of the tool without change. The mapping SHALL take the provenance of REQ-TLV-6 from `call` only. It SHALL write the triples of each call in one named graph, whose IRI it mints from `callId`.
+
+**REQ-TLV-14.** A released payload mapping SHALL use only the functions of the function list of the template. Each function in the list has tests. A mapping that uses another function, for example a processor-specific user-defined function, is a finding of check V-40. The standards governance team owns the function list. A new function is a change to the template (D-44).
+
+**REQ-TLV-15.** The runtime SHALL add exactly one `core:asOfDate` to the working ABox: the as-of time of the question (`tlv:AsOfTime`). A payload mapping SHALL NOT produce `core:asOfDate`. The as-of time that a tool reports is provenance, in the call envelope (REQ-TLV-13). Check V-40 reports a mapping that produces `core:asOfDate`.
+
 **REQ-TLV-7.** When two tools in one sub-domain scope provide the same property, a system-of-record claim (`tlv:SystemOfRecordClaim`) SHALL state which source has precedence for that scope.
 
 **REQ-TLV-11.** When the primary source and a secondary source give different values for a claimed property, the working ABox SHALL keep the value of the primary source. The runtime records the other value as a finding. A value that only a secondary source gives is kept, with its provenance.
@@ -1076,6 +1107,8 @@ Each tool descriptor also has `ent:owner` (the data provider), `ent:maturity`, `
 **REQ-TLV-10.** Before each call, the runtime SHALL compute the digest of the live tool definition (from the MCP `tools/list` result or from the OpenAPI document) and compare it with `tlv:schemaDigest`. When the digests differ, the runtime SHALL NOT call the tool. It SHALL record a finding for the data provider and state a context gap. A data provider changes the digest only through a new version of the provider binding module.
 
 ### 11.5 Tool binding model
+
+The diagram uses the financial-services worked example (FS).
 
 ```mermaid
 flowchart LR
@@ -1157,7 +1190,7 @@ sequenceDiagram
 **Procedure**
 
 1. **Ground.** Link the words of the question to classes, properties, and individuals through the lexicon.
-2. **Resolve scope.** Decide the sub-domain scope of the question, for example managed or self-directed. A question at canonical scope covers every sub-domain that specializes the grounded terms. How the facts of several sub-domains merge for one shared entity is open (Q26).
+2. **Resolve scope.** Decide the sub-domain scope of the question, for example managed or self-directed. A question at canonical scope covers every sub-domain that specializes the grounded terms. The facts of several sub-domains about one shared entity merge by REQ-LOS-7. Add one `core:asOfDate`, the as-of time of the question, to the working ABox (REQ-TLV-15).
 3. **Compute the needed classes.** Take the union of:
    1. the grounded classes;
    2. the classes named by `crv:seedsClass` in context seed hints;
@@ -1172,13 +1205,13 @@ sequenceDiagram
 5. **Order the calls.** Build a graph of input dependencies (an input with `tlv:PriorToolOutput` depends on the tools that provide its `tlv:inputBoundTo` property). Call tools in topological order. Use `tlv:selectionOrder` only to order tools that have no dependency between them.
 6. **Bind inputs.** Take each input value from its input source. When a required input has no value, do not call the tool. Record the missing input.
 7. **Call.** Compare the digest of the live tool definition with `tlv:schemaDigest` (REQ-TLV-10). When they differ, do not call the tool. Otherwise call the tool through its invocation (MCP or HTTP) with the on-behalf-of token. Pass the as-of time when `tlv:supportsAsOf` is true.
-8. **Align.** Run the payload mapping. Check each triple against the selected output variant (Section 11.8). Add only the conforming triples to the working ABox, in a named graph for the call, with provenance (REQ-TLV-6). Drop each triple that is outside the variant and record a finding. This check is a second defense. Step 4 already planned only the facts that the variant gives.
+8. **Align.** Put the payload in the call envelope (REQ-TLV-13) and run the payload mapping. Check each triple against the selected output variant (Section 11.8). Add only the conforming triples to the working ABox, in a named graph for the call, with provenance (REQ-TLV-6). Drop each triple that is outside the variant and record a finding. Merge the facts of different sub-domain scopes by REQ-LOS-7. This check is a second defense. Step 4 already planned only the facts that the variant gives.
 9. **Validate.** Run the constraint rule executables (SHACL) and the provider profile on the working ABox. Mark facts that fail. Do not include response shapes in this run (REQ-CTX-14).
 10. **Retrieve rules and hints.** Retrieve knowledge rules by their retrieval routes (Section 10.6) over the working ABox and the question.
 11. **Expand.** For each retrieved expansion hint, follow `crv:expandsProperty` from the frontier. Also find each rule retrieved in step 10 that needs an input of a class that is not yet in the working ABox. For these classes, repeat steps 4 to 10. The maximum number of expansion rounds is parameter P-16.
 12. **Execute.** Order the derivation and decision rules by their rule output dependencies (REQ-FRM-8). Run each rule whose required inputs are all present (REQ-FRM-1), in that order. Record the rule instance IRI, its version, and the artifact hash.
 13. **Answer.** Compose the answer only from the working ABox and the rule outputs. Every value has an evidence reference. State each retrieved context gap.
-14. **Discard.** Discard the working ABox after the audit record is written. The audit record keeps the evidence that the answer used (runtime design).
+14. **Discard.** Discard the working ABox after the audit record is written. The audit record keeps the evidence that the answer used (runtime platform).
 
 **REQ-ABX-1.** The working ABox SHALL contain only triples from tool payloads (with provenance), triples inferred by the OWL 2 RL reasoner from them, and rule outputs (with the rule instance IRI).
 
@@ -1188,7 +1221,7 @@ sequenceDiagram
 
 ### 11.7 Tool selection decision table
 
-The tool selection in step 4 is deterministic. The runtime design implements it as a decision table with hit policy COLLECT:
+The tool selection in step 4 is deterministic. The runtime platform implements it as a decision table with hit policy COLLECT:
 
 | # | Tool provides needed class or subclass | Bound to sub-domain in scope | Maturity is Release | Token has authorization scope | Effective contract covers needed class | Result |
 |---|---|---|---|---|---|---|
@@ -1297,7 +1330,7 @@ flowchart LR
   CHK -->|required property missing| GAP["Record a context gap"]
 ```
 
-**Example.** The account tool of Section 18.5 has a default variant and a variant for self-directed investors. The IRIs are in the test namespace of the worked example (D-23). The segment IRIs are illustrations.
+**Example (FS).** The account tool of the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) (Section 9.5 of the pack) has a default variant and a variant for self-directed investors. The IRIs are in the test namespace of the worked example (D-23). The segment IRIs are illustrations. The reference fixture has a domain-neutral variant example (Section 18.2).
 
 ```turtle
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -1429,13 +1462,13 @@ The `ent:` vocabulary holds the annotations that every term, rule type, hint typ
 | `ent:visibility` | Terms, rule types | `ent:Published` or `ent:Internal`. |
 | `ent:dataClassification` | Properties that can carry client or confidential data | Required. Values come from the enterprise data classification scheme. |
 | `ent:unit` | Monetary and quantity attributes | Required. A currency code (ISO 4217) or a unit. Rates are fractions (0.10 is 10 percent). |
-| `dcterms:source` | Terms and rules with an external source | Required when the definition or rule comes from FIBO, a regulation, or a standard. |
+| `dcterms:source` | Terms and rules with an external source | Required when the definition or rule comes from an external ontology, a regulation, or a standard. |
 
 ### 12.3 Agent guidance annotations
 
 | Annotation | Purpose | Example |
 |---|---|---|
-| `ent:agentGuidance` | How to use the term | "A household is a planning unit. It is not an account holder." |
+| `ent:agentGuidance` | How to use the term | "A customer role is a role that a party plays. It is not a person." |
 | `ent:doNotConfuseWith` | A term that agents confuse with this term | `fpl:WealthPlan` and `{{plan domain}}:RetirementPlan` |
 | `ent:exampleQuestion` | Typical wording of a user question | "Which account should we use to raise cash?" |
 
@@ -1447,10 +1480,10 @@ Agent guidance annotations describe one term. Reasoning hints (Section 10.4) des
 
 | Pattern | Use for | Rule |
 |---|---|---|
-| Party-in-role | Client, account holder, household member, plan participant, beneficiary, advisor | Section 8.3 |
+| Party-in-role | Customer, employee, patient, supplier contact, account holder, advisor | Section 8.4 |
 | Agreement | Accounts, plans, mandates, fee schedules | An account is a kind of agreement with parties in roles. |
 | Quantity and money | Amounts, prices, rates, ratios | A monetary or quantity attribute has a declared currency or unit (`ent:unit`) and an as-of time from its subject or the neighborhood. Use a `core:MonetaryAmount` node when one subject has amounts in more than one currency. Formulas read the literal value. |
-| Temporal validity | Facts that change over time | As-of pattern of the runtime design. |
+| Temporal validity | Facts that change over time | As-of pattern of the runtime contract (Section 11.6). |
 | Event and state | Process steps, lifecycle states | States are SKOS concepts, not subclasses of the entity. Allowed transitions are state-transition rules. |
 | Identifier | Account numbers, security identifiers | An identifier is a separate thing with a scheme. |
 | Classification | Tax treatment, engagement model, sector, risk band | Link to a SKOS concept through a subproperty of `rt:classifiedAs`. Do not make a subclass unless the classification changes logical meaning. |
@@ -1485,6 +1518,8 @@ Apply this test to each statement:
 1. Is it true by the meaning of the terms, whatever any policy says? Put it in the Entity Schema.
 2. Can a business owner, a regulator, a contract, or a product change it, date it, or own it? Make it a business rule (a Rule Schema type and a rule instance).
 3. Does it tell an agent how to retrieve, expand, or present facts, or which facts are not recorded? Make it a reasoning hint.
+
+The examples are from the financial-services pack (FS). The retail sample of Appendix F applies the same test, for example: "an order line belongs to one order" is definitional; "free shipping above a threshold" is a decision rule.
 
 | Statement | Partition | Reason |
 |---|---|---|
@@ -1572,7 +1607,7 @@ Crosswalks connect lens taxonomies to the partitioning taxonomy, and to each oth
 
 Use an SSSOM mapping record to map a taxonomy concept to a canonical class or property. Because the target is not a SKOS concept, use an approved non-SKOS mapping predicate (parameter P-18). Do not use a SKOS mapping predicate for this mapping. Choose P-18 from the predicates that the SSSOM specification recommends when the meaning fits, for example `rdfs:seeAlso` for a navigation link. Otherwise define an enterprise annotation property with a definition. Do not use `oboInOwl:hasDbXref`, because its meaning is not clear. Record the source, target, relation, justification, confidence, author, and review status. Do not treat a mapping as identity or equivalence unless the owners approve that meaning and the ontology contains the required axiom.
 
-Use PROV-O [9] when the hub needs portable RDF provenance for a source import, mapping activity, or review. Keep provenance separate from the mapping relation. Provenance records who or what produced a mapping; it does not make the mapping correct.
+Use PROV-O [14] when the hub needs portable RDF provenance for a source import, mapping activity, or review. Keep provenance separate from the mapping relation. Provenance records who or what produced a mapping; it does not make the mapping correct.
 
 | From | To | Purpose |
 |---|---|---|
@@ -1588,11 +1623,11 @@ Use PROV-O [9] when the hub needs portable RDF provenance for a source import, m
 
 An intent scheme describes the jobs and outcomes that a customer wants to achieve. A user may express an intent with a verb, a noun, or a full question. The concept means the job or outcome. A label records wording that an agent can use to find that concept.
 
-Represent customer intents and jobs as `skos:Concept` resources in an intent LENS scheme. Give each concept a stable IRI, a language-tagged `skos:prefLabel`, and a clear `skos:definition`. Add language-tagged `skos:altLabel` values for known synonyms and customer wording. Use `skos:scopeNote` to state limits or to distinguish similar intents. Do not use a verb label by itself when the intended outcome is unclear. Follow the SKOS integrity conditions for concept labels [7].
+Represent customer intents and jobs as `skos:Concept` resources in an intent LENS scheme. Give each concept a stable IRI, a language-tagged `skos:prefLabel`, and a clear `skos:definition`. Add language-tagged `skos:altLabel` values for known synonyms and customer wording. Use `skos:scopeNote` to state limits or to distinguish similar intents. Do not use a verb label by itself when the intended outcome is unclear. Follow the SKOS integrity conditions for concept labels [12].
 
 Use `skos:broader` and `skos:narrower` only when one job is genuinely broader or narrower than another job. These properties do not state journey order, prerequisites, causality, or business capability.
 
-A journey taxonomy may classify journey types, stages, or tasks. It does not define the order of steps. When a journey needs sequence, branching, conditions, or process ownership, model it as a process. BPMN 2.0.2 [17] is the recommended standard when teams need a portable process model. Link each relevant BPMN task to the intent concept that it implements. Do not use SKOS hierarchy to represent process flow.
+A journey taxonomy may classify journey types, stages, or tasks. It does not define the order of steps. When a journey needs sequence, branching, conditions, or process ownership, model it as a process. BPMN 2.0.2 [22] is the recommended standard when teams need a portable process model. Link each relevant BPMN task to the intent concept that it implements. Do not use SKOS hierarchy to represent process flow.
 
 The intent scheme does not assert that a person has an intent. The runtime may classify a question against an intent concept for one session. That classification is runtime data. It is not a fact in the enterprise ontology or the working ABox.
 
@@ -1608,7 +1643,7 @@ Use the canonical Entity Schema for the meaning of a business entity, relationsh
 
 Use a reviewed SSSOM mapping set to link data concepts to canonical classes or properties. The mapping record SHALL identify the source concept, target term, relation, justification, confidence, author, and review status. Use an approved non-SKOS relation because the target is an OWL class or property, not a SKOS concept. A mapping is navigation metadata. It does not make the source and target equivalent and it does not add an OWL axiom.
 
-Represent physical datasets and data services in the approved data catalog. DCAT 3 [16] provides a standard catalog model for these assets. A dataset MAY use `dcat:theme` to point to a data concept. DCAT does not by itself define the full structure of a data model. The model may expose logical elements, such as semantic models, dimensions, measures, and metrics, and physical elements, such as databases, schemas, tables, views, and columns. Use the approved catalog vocabulary or a governed extension to represent the elements that the enterprise data model metadata source exposes. Keep their stable source identifiers and object types. Do not copy the full data model catalog into the taxonomy hub.
+Represent physical datasets and data services in the approved data catalog. DCAT 3 [21] provides a standard catalog model for these assets. A dataset MAY use `dcat:theme` to point to a data concept. DCAT does not by itself define the full structure of a data model. The model may expose logical elements, such as semantic models, dimensions, measures, and metrics, and physical elements, such as databases, schemas, tables, views, and columns. Use the approved catalog vocabulary or a governed extension to represent the elements that the enterprise data model metadata source exposes. Keep their stable source identifiers and object types. Do not copy the full data model catalog into the taxonomy hub.
 
 Map data concepts to registered data model elements when a mapping is available. The mapping SHALL identify the source element, its object type, the target data concept or canonical term, the relation, the source model version or extraction time, the owner, and review status. Use SSSOM when its mapping model and predicate are suitable. Otherwise use the approved catalog mapping format. Do not treat a data platform object name as the authoritative business definition unless its owner has approved that role.
 
@@ -1775,29 +1810,15 @@ This version of the specification does not link a context concept to an intent c
 
 A canonical domain ontology holds the enterprise-wide meaning for part of one domain. Every line of business and every sub-domain uses the same canonical meaning. A domain has one or more canonical ontologies. It has more than one when parts of its subject area change independently or have different experts.
 
-### 15.2 Candidate domain register
+### 15.2 Domain register
 
-The domains and canonical ontologies below are **candidates**. Q9 accepted this candidate structure. The council confirms each row and names its owner (`{{PH-05}}`, `{{PH-06}}`). Teams SHALL NOT create a canonical ontology before its row is confirmed.
+The partitioning taxonomy decides the domains (D-04). The domain register lists each domain (partitioning level 1), its candidate canonical ontologies with their prefixes, and its owner. The enterprise, or its domain pack, gives the candidates (Q9). The council confirms each row and names its owner (`{{PH-05}}`, `{{PH-06}}`). Teams SHALL NOT create a canonical ontology before its row is confirmed.
 
 | Domain (partitioning level 1) | Candidate canonical ontologies (prefix) | Owner |
 |---|---|---|
-| Party and Relationship | `pty` Party and Role, `hh` Household and Relationship | `{{PH-05}}` |
-| Advisor and Distribution | `dist` Advisor and Coverage | `{{PH-05}}` |
-| Account and Agreement | `acct` Account, `agr` Agreement and Terms | `{{PH-05}}` |
-| Product and Instrument | `prd` Product Offering, `ins` Instrument | `{{PH-05}}` |
-| Market and Reference Data | `mkt` Prices and Benchmarks, `cax` Corporate Actions | `{{PH-05}}` |
-| Holdings and Portfolio | `hld` Holdings, `perf` Performance | `{{PH-05}}` |
-| Advice and Planning | `adv` Mandate and Model, `fpl` Financial Planning | `{{PH-05}}` |
-| Suitability and Investor Profile | `suit` Investor Profile and Suitability | `{{PH-05}}` |
-| Orders and Trading | `ord` Orders and Executions | `{{PH-05}}` |
-| Transactions and Money Movement | `txn` Transactions and Transfers | `{{PH-05}}` |
-| Plan and Benefit | `pln` Plan | `{{PH-05}}` |
-| Fees and Billing | `fee` Fees | `{{PH-05}}` |
-| Tax | `tax` Tax Treatment | `{{PH-05}}` |
-| Interaction and Servicing | `int` Interaction | `{{PH-05}}` |
-| Compliance and Surveillance | `cmp` Surveillance and Controls | `{{PH-05}}` |
+| `{{domain name}}` | `{{prefix}}` `{{canonical ontology name}}` | `{{PH-05}}` |
 
-`fpl` Financial Planning is new in this version. It comes from the worked example.
+Table 5-1 of the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) is an example register with fifteen financial-services domains.
 
 ### 15.3 Two partitions
 
@@ -1972,9 +1993,9 @@ A sub-domain ontology specializes canonical meaning for a narrower scope. Each s
 
 | Kind | Examples |
 |---|---|
-| LINE_OF_BUSINESS | Managed Accounts, Self-Directed Brokerage, Workplace Services |
-| PRODUCT_FAMILY | Separately Managed Accounts, Annuities, Health Savings Accounts |
-| FINER_SUBJECT_AREA | Tax Lots, Household Wealth Planning |
+| LINE_OF_BUSINESS | Financial services: Managed Accounts, Self-Directed Brokerage. Retail: Online, Stores. Healthcare: Inpatient, Outpatient. |
+| PRODUCT_FAMILY | Financial services: Annuities. Retail: Click and Collect. Healthcare: Telehealth. |
+| FINER_SUBJECT_AREA | Financial services: Tax Lots, Household Wealth Planning. Retail: Returns. Healthcare: Medication Administration. |
 | REGIONAL_OR_REGULATORY_VARIANT | Terms and rules for one jurisdiction or regime |
 | PROVIDER_ALIGNED | A thin sub-domain that exists to bind a source that serves the whole canonical scope, for example a security master (Q13) |
 
@@ -1997,6 +2018,8 @@ A sub-domain has an Entity Schema partition, a Rule Schema partition, a rule cat
 | Bind tools through its provider binding module | Bind tools to terms outside its scope |
 
 ### 16.3 Parents and depth
+
+The diagram uses financial-services examples (FS).
 
 ```mermaid
 flowchart TB
@@ -2075,11 +2098,18 @@ flowchart LR
 
 **REQ-LOS-2.** Every payload mapping and provider profile SHALL target sub-domain terms.
 
-**REQ-LOS-3.** Every system-of-record claim SHALL state the sub-domain scope it applies to.
+**REQ-LOS-3.** Every system-of-record claim SHALL state the scope it applies to: a sub-domain ontology, or a canonical ontology. A claim of canonical scope states which source has precedence for a property across the sub-domains of that canonical ontology. Only the primary domain owner approves a claim of canonical scope.
 
 **REQ-LOS-4.** Canonical Entity Schemas and Rule Schemas SHALL NOT reference tools, APIs, source systems, or source field names.
 
 **REQ-LOS-5.** A canonical term reaches Release maturity only if at least one sub-domain that uses it has a tool that provides it, and the recorded samples of that tool pass the ontology and data conformance check V-40. Otherwise the owner records why no tool is needed.
+
+**REQ-LOS-7.** When tools of different sub-domain scopes give facts about one entity (the same IRI, REQ-TLV-5), the runtime SHALL merge the facts as follows (Q26):
+
+1. Equal values are one fact. The runtime keeps one value with the provenance of each source.
+2. A value that only one scope gives is kept, with its provenance.
+3. When the values differ and a claim of canonical scope (REQ-LOS-3) names the primary source, the runtime keeps the value of the primary source and records the other values as a finding, as in REQ-TLV-11.
+4. When the values differ and no claim decides, the runtime records an ambiguity. The conflicting values stay in the named graphs of their calls, with provenance. The runtime SHALL NOT put any of them in the graph that the reasoner and the formulas use. A formula that needs the value does not run, and the answer states the conflict (REQ-FRM-1, REQ-FRM-6). The other facts of the question are not affected.
 
 **REQ-LOS-6.** Each tool SHALL have recorded sample payloads with synthetic values. Check V-40 runs them through the payload mapping. It confirms that every predicate and class is declared and published, that each literal has the datatype of its range, that each functional property has one value, and that domain and range hold under RDFS inference. Research on ontology checks found that most false alarms come from disagreement between the ontology and the data.
 
@@ -2121,7 +2151,7 @@ For decision D-14, the registry records the product-domain location of each prov
   tlv:hasInvocation [ a tlv:{{McpInvocation|HttpInvocation}} ;
                       {{invocation properties, Table 11-1}} ] ;
   tlv:hasPayloadMapping [ a tlv:PayloadMapping ;
-                          tlv:mappingLanguage "{{PH-15}}" ;
+                          tlv:mappingLanguage "RML" ;
                           tlv:mappingLocation "{{path in this module}}"^^xsd:anyURI ] ;
   tlv:supportsAsOf {{true|false}} ;
   tlv:authorizationScope "{{PH-11 scope}}" ;
@@ -2250,113 +2280,43 @@ The rule catalog of a domain or sub-domain holds:
 
 ---
 
-# Part F – Worked example
+# Part F – Reference fixture
 
-## 18. Worked example: household wealth planning
+## 18. Reference fixture: service agreements
 
-### 18.1 Source and purpose
+### 18.1 Purpose
 
-The household wealth-planning demonstration has three files:
+The bootstrap-build template ships this small, domain-neutral fixture (D-40). It proves every tool of the common tooling layer: the module checks, the test runner, the tool order, the digest check, the system-of-record claim, output variants, aggregation, the OWL 2 profile split, the `xsd:date` transformation, and the exclusion of test content from releases. It uses only the neutral core. Any enterprise, in any industry, can run it.
 
-| Demonstration file | Content |
-|---|---|
-| Domain schema | Household, roles, accounts, holdings, plan, goals, tax facts, and three data source tools (`CustomerProfile`, `WealthPlanning`, `AccountData`) |
-| Rules schema | The rule vocabulary: knowledge rule kinds, formula operands, operand scopes, question slots, value kinds, retrieval routes |
-| Rules instances | Policy rules, pipeline rules, answer guidelines, context gaps, an expansion rule, fact summaries, a question slot, and seven formulas |
+A domain pack adds its own fixture. The worked example of the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) (Section 9 of the pack) is the fixture of the financial-services Phase 0 build. It shows the same patterns with more content.
 
-This section expresses the demonstration in the enterprise structure. It shows each pattern of Parts B to E with real content. The content is not approved enterprise content. The domain teams own the real content. Tax values come from the demonstration. They are examples, not enterprise rules.
+**Test namespace.** All fixture IRIs are in the reserved test namespace `https://onto.example/test/` (D-23, REQ-NS-5). The module prefixes start with `t-`, and the manifests have `test_only: true` (Appendix E). The checks V-39 and GL-17 stop fixture content from entering a release.
 
-**Test namespace.** The worked example is the test fixture of work package WP-O8. Its IRIs are in the reserved test namespace `https://onto.example/test/` (D-23, REQ-NS-5). Its module manifests have module prefixes that start with `t-` and have `test_only: true` (Appendix E). The prefix labels inside the Turtle examples (`hh`, `acct`, and others) are local to each file and are not registered prefixes. The checks V-39 and GL-17 stop fixture content from entering a release.
+### 18.2 Structure
 
-### 18.2 Target structure
+**Table 18-1. Fixture modules**
 
-```mermaid
-flowchart TB
-  subgraph STD["Standards layer"]
-    CORE["core: Household, Person, PartyInRole,<br/>Account, AccountHolder, Position, Objective"]
-    RTV["rtv"]
-    CRV["crv"]
-    TLV["tlv"]
-  end
-  subgraph CANON["Canonical ontologies"]
-    HH["hh Household and Relationship<br/>HouseholdRole, HouseholdMember"]
-    ACCT["acct Account<br/>InvestmentAccount, CustomerAccountHolder"]
-    HLD["hld Holdings<br/>Holding"]
-    TAX["tax / taxr Tax<br/>tax facts, tax rule types"]
-    FPL["fpl / fplr Financial Planning<br/>WealthPlan, FinancialGoal, planning roles,<br/>planning rule types"]
-  end
-  subgraph HUB["Taxonomy hub - reference schemes"]
-    TT["Tax treatment"]
-    EM["Engagement model"]
-    HT["Holding term"]
-  end
-  subgraph SUBD["Sub-domain hwp - Household Wealth Planning<br/>FINER_SUBJECT_AREA, primary: Advice and Planning"]
-    HWP["hwp Entity Schema: imports parents"]
-    HWPR["hwpr Rule Schema: hint types, question slot"]
-    HWPT["hwpt Provider binding: 3 tool descriptors"]
-  end
-  subgraph CATS["Rule catalogs"]
-    TAXRI["taxri: tax rule instances"]
-    FPLRI["fplri: planning rule instances"]
-    HWPRI["hwpri: reasoning hints"]
-  end
-  CORE --> HH
-  CORE --> ACCT
-  CORE --> HLD
-  CORE --> FPL
-  ACCT --> TAX
-  FPL --> HWP
-  HH --> HWP
-  ACCT --> HWP
-  HLD --> HWP
-  TAX --> HWP
-  HWP --> HWPR
-  HWP --> HWPT
-  TLV --> HWPT
-  CRV --> TAX
-  CRV --> FPL
-  TAX -->|types| TAXRI
-  FPL -->|types| FPLRI
-  HWPR -->|types| HWPRI
-  ACCT -.->|rt:classifiedAs| TT
-  ACCT -.->|rt:classifiedAs| EM
-  TAXRI -.->|outcomes| HT
-```
+| Module | Kind | Content |
+|---|---|---|
+| `t-pty` | Canonical Entity Schema, Party | `pty:CustomerRole` (a `core:PartyInRole`), `pty:partyId` |
+| `t-agr` | Canonical Entity Schema, Agreement, with a characteristics part | `agr:ServiceAgreement` (a `core:Agreement`), `agr:hasCustomer`, `agr:agreementId`, `agr:startDate`, `agr:endDate` (`xsd:date`), `agr:monthlyFee`, `agr:coversService`, `agr:hasStatus`; characteristics part: `agr:hasCustomer owl:inverseOf agr:isCustomerIn` |
+| `t-agrr` | Canonical Rule Schema, Agreement | Rule types: agreement term days (derivation), total monthly fees (derivation with aggregation), end after start (constraint), renewal due (decision); hint types: answer guideline, context gap, role-player expansion |
+| `t-svc` | Sub-domain, service subscriptions (FINER_SUBJECT_AREA) | Imports `t-pty` and `t-agr` |
+| `t-svct` | Provider binding module | Three tools, one system-of-record claim, two output variants of the agreement detail tool |
+| `t-agrri` | Rule catalog | Sample rule instances, hint instances, and one parameter |
+| `t-ctx-channel` | Context scheme | Two concepts: self-service and assisted |
 
-### 18.3 Term mapping
+**Table 18-2. Fixture tools**
 
-**Table 18-1. Where each demonstration term goes**
-
-| Demonstration term | Enterprise term | Module | Change and reason |
+| Tool | Input | Provides | Order |
 |---|---|---|---|
-| `Household` | `core:Household` | core | Core concept, used by many domains |
-| `HouseholdRole`, `HouseholdMember` | `hh:HouseholdRole`, `hh:HouseholdMember` | hh | Party-in-role pattern |
-| `WealthPlanningParticipant`, `WealthPlanningLead` | `fpl:WealthPlanningParticipant`, `fpl:WealthPlanningLead` | fpl | Planning roles belong to the planning domain. They specialize the published `hh:HouseholdRole`. |
-| `hasHouseholdRole`, `roleAppliesWithinHousehold` | same names in `hh` | hh | Subproperties of `rt:isContextFor` and `rt:appliesWithin` |
-| `hasPlanningParticipant`, `hasPlanningLead` | same names in `fpl` | fpl | Subproperties of `hh:hasHouseholdRole` |
-| `spouseOf` | `hh:spouseOf` | hh | Subproperty of `rt:hasRelationshipWith` |
-| `cmns-rlcmp:isPlayedBy` | `rt:isPlayedBy` | rtv | REQ-FIBO-3. The alignment module states the equivalence. |
-| `fibo-fnd-aap-ppl:Person`, `hasPersonName` | `core:Person`, `core:hasPersonName` | core | ADOPT |
-| `fibo-fbc-pas-caa:InvestmentAccount` | `acct:InvestmentAccount` | acct | ALIGN |
-| `fibo-fbc-pas-caa:CustomerAccountHolder` | `acct:CustomerAccountHolder` | acct | ALIGN |
-| `appliesToAccount` | `acct:appliesToAccount` | acct | Subproperty of `rt:appliesWithin` |
-| `InvestmentEngagementModel` and its three subclasses | concepts in the engagement model reference scheme; property `acct:hasEngagementModel` | hub, acct | The demonstration says it is a classification, not a type. Pattern: classification (Section 13.1). |
-| `TaxBucket` and its three individuals | concepts in the tax treatment reference scheme; property `acct:hasTaxTreatment` | hub, acct | Classification pattern |
-| `accountCategory` (account registration) | `acct:hasRegistrationType` to a reference scheme | acct, hub | Classification pattern |
-| `institutionName`, `balance` | `acct:institutionName`, `acct:balance` | acct | `ent:unit "USD"` on `acct:balance` |
-| `rothContributionBasis`, `iraNondeductibleBasis` | `tax:rothContributionBasis`, `tax:iraNondeductibleBasis` | tax | Tax facts of an account |
-| `filingStatus`, `taxYear`, rates | `tax:filingStatus` (to a reference scheme), `tax:taxYear`, `tax:marginalOrdinaryRate`, `tax:longTermCapitalGainsRate`, `tax:netInvestmentIncomeTaxRate` | tax | Tax facts of a household. Rates are fractions. |
-| `Holding`, `hasHolding`, `heldIn`, `holdingName`, `marketValue`, `costBasis`, `acquiredOn` | same names in `hld` | hld | `hld:Holding` is a subclass of `core:Position` |
-| `WealthPlan`, `FinancialGoal`, `hasWealthPlan`, `includesAccount`, `fundsGoal`, plan and goal attributes | same names in `fpl` | fpl | `fundsGoal` is a subproperty of `rt:supports` |
-| `goalHealth` (string) | `fpl:hasGoalHealth` to a reference scheme `{{PH-12}}` | fpl, hub | Classification pattern |
-| `totalNetWorth` | `fplri:HouseholdNetWorth-v1` derivation rule | fpl rule catalog | A calculated value is a derivation rule, not a stored fact |
-| `asOfDate` | `core:asOfDate` | core | Used by many formulas in neighborhood scope |
-| `dateOfBirth` | `core:dateOfBirth` | core | Literal date; difference with FIBO recorded (Section 8.4) |
-| `DataSourceTool` and its properties | `tlv:DataSourceTool` and TLV properties | tlv | Generalized (Section 11) |
-| The three tool individuals | `hwpt:CustomerProfile`, `hwpt:WealthPlanning`, `hwpt:AccountData` | hwpt | Bound to the sub-domain `hwp` |
-| `KnowledgeRule` vocabulary | `crv:KnowledgeRule` and its branches | crv | Section 10 |
+| `PartyProfile` | `pty:partyId` from the session | `core:Person`, `core:hasPersonName`, `pty:CustomerRole`, `rt:isPlayedBy`, `pty:partyId` | 1 |
+| `AgreementList` | `pty:partyId` from `PartyProfile` | `agr:ServiceAgreement`, `agr:hasCustomer`, `agr:agreementId` | 2 |
+| `AgreementDetail` | `agr:agreementId` from `AgreementList` | `agr:agreementId`, `agr:startDate`, `agr:endDate`, `agr:monthlyFee`, `agr:coversService`, `agr:hasStatus` | 3 |
 
-### 18.4 Entity Schema excerpts
+Two tools provide `agr:agreementId`. The system-of-record claim makes `AgreementDetail` the primary source. `AgreementDetail` has a default variant without `agr:monthlyFee` and a variant for the assisted channel with it.
+
+### 18.3 Excerpts
 
 ```turtle
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -2366,577 +2326,133 @@ flowchart TB
 @prefix core: <https://onto.example/std/core/> .
 @prefix rt:   <https://onto.example/std/rtv/> .
 @prefix ent:  <https://onto.example/std/ent/> .
-@prefix hh:   <https://onto.example/test/dom/party/hh/> .
-@prefix acct: <https://onto.example/test/dom/account/acct/> .
-@prefix hld:  <https://onto.example/test/dom/holdings/hld/> .
-@prefix tax:  <https://onto.example/test/dom/tax/tax/> .
-@prefix fpl:  <https://onto.example/test/dom/planning/fpl/> .
+@prefix agr:  <https://onto.example/test/dom/agreement/agr/> .
 
-# hh - Household and Relationship (canonical)
-hh:HouseholdRole a owl:Class ;
-  rdfs:subClassOf core:PartyInRole ,
-    [ a owl:Restriction ; owl:onProperty rt:isPlayedBy ; owl:someValuesFrom core:Person ] ,
-    [ a owl:Restriction ; owl:onProperty hh:roleAppliesWithinHousehold ; owl:someValuesFrom core:Household ] ;
-  skos:prefLabel "household role"@en ;
-  skos:definition "A party in role that a person plays within one specific household."@en ;
-  ent:visibility ent:Published .
-
-hh:HouseholdMember a owl:Class ;
-  rdfs:subClassOf hh:HouseholdRole ;
-  skos:prefLabel "household member"@en .
-
-hh:roleAppliesWithinHousehold a owl:ObjectProperty ;
-  rdfs:subPropertyOf rt:appliesWithin ;
-  rdfs:domain hh:HouseholdRole ;
-  rdfs:range core:Household .
-
-hh:hasHouseholdRole a owl:ObjectProperty ;
-  rdfs:subPropertyOf rt:isContextFor ;
-  rdfs:domain core:Household ;
-  rdfs:range hh:HouseholdRole .
-
-hh:spouseOf a owl:ObjectProperty ;
-  rdfs:subPropertyOf rt:hasRelationshipWith ;
-  rdfs:domain core:Person ;
-  rdfs:range core:Person .
-
-hh:householdId a owl:DatatypeProperty ;
-  rdfs:domain core:Household ;
-  rdfs:range xsd:string ;
-  skos:scopeNote "Simplified identifier value for the worked example. The canonical schema applies the identifier pattern."@en .
-
-# acct - Account (canonical)
-acct:InvestmentAccount a owl:Class ;
-  rdfs:subClassOf core:Account ;
-  skos:prefLabel "investment account"@en ;
-  ent:visibility ent:Published .
-
-acct:CustomerAccountHolder a owl:Class ;
-  rdfs:subClassOf core:AccountHolder ;
-  skos:prefLabel "customer account holder"@en .
-
-acct:appliesToAccount a owl:ObjectProperty ;
-  rdfs:subPropertyOf rt:appliesWithin ;
-  rdfs:domain acct:CustomerAccountHolder ;
-  rdfs:range acct:InvestmentAccount .
-
-acct:hasTaxTreatment a owl:ObjectProperty ;
-  rdfs:subPropertyOf rt:classifiedAs ;
-  rdfs:domain acct:InvestmentAccount ;
-  skos:scopeNote "The tax wrapper of the account. Values come from the tax treatment reference scheme. Not the account registration."@en .
-
-acct:hasEngagementModel a owl:ObjectProperty ;
-  rdfs:subPropertyOf rt:classifiedAs ;
-  rdfs:domain acct:InvestmentAccount ;
-  skos:scopeNote "A classification of the investment-service arrangement of an account, not a type of person."@en .
-
-acct:balance a owl:DatatypeProperty ;
-  rdfs:domain acct:InvestmentAccount ;
-  rdfs:range xsd:decimal ;
-  ent:unit "USD" ;
-  ent:dataClassification ent:ClientConfidential .
-
-# hld - Holdings (canonical)
-hld:Holding a owl:Class ;
-  rdfs:subClassOf core:Position ;
-  skos:definition "A position inside exactly one investment account."@en .
-
-hld:heldIn a owl:ObjectProperty ;
-  rdfs:subPropertyOf rt:isPartOf ;
-  rdfs:domain hld:Holding ;
-  rdfs:range acct:InvestmentAccount .
-
-hld:costBasis a owl:DatatypeProperty ;
-  rdfs:domain hld:Holding ;
-  rdfs:range xsd:decimal ;
-  ent:unit "USD" ;
-  skos:scopeNote "Lot cost basis for a taxable holding. Not the tax basis of a Roth or traditional IRA."@en .
-
-# tax - Tax (canonical)
-tax:rothContributionBasis a owl:DatatypeProperty ;
-  rdfs:domain acct:InvestmentAccount ;
-  rdfs:range xsd:decimal ;
-  ent:unit "USD" .
-
-tax:longTermCapitalGainsRate a owl:DatatypeProperty ;
-  rdfs:domain core:Household ;
-  rdfs:range xsd:decimal ;
-  ent:unit "fraction" .
-
-# fpl - Financial Planning (canonical)
-fpl:WealthPlan a owl:Class ;
+# t-agr main part (OWL 2 EL)
+agr:ServiceAgreement a owl:Class ;
   rdfs:subClassOf core:Agreement ;
-  skos:definition "An agreed policy for the accounts of one household. The plan does not hold or manage the accounts."@en ;
-  skos:scopeNote "The core parent class is to be confirmed by the domain owner. Do not confuse with a retirement plan of the Plan and Benefit domain."@en ;
-  ent:maturity ent:Provisional .
+  skos:prefLabel "service agreement"@en ;
+  skos:definition "An agreement under which a provider delivers a service to a customer for a period."@en .
 
-fpl:FinancialGoal a owl:Class ;
-  rdfs:subClassOf core:Objective .
+agr:hasCustomer a owl:ObjectProperty ;
+  rdfs:subPropertyOf rt:hasParty ;
+  rdfs:domain agr:ServiceAgreement ;
+  skos:prefLabel "has customer"@en ;
+  skos:definition "Relates a service agreement to the customer role of the party that receives the service."@en .
 
-fpl:WealthPlanningParticipant a owl:Class ;
-  rdfs:subClassOf hh:HouseholdRole .
+agr:startDate a owl:DatatypeProperty ;
+  rdfs:domain agr:ServiceAgreement ;
+  rdfs:range xsd:date ;
+  skos:prefLabel "start date"@en ;
+  skos:definition "The first calendar day of the agreement."@en .
 
-fpl:WealthPlanningLead a owl:Class ;
-  rdfs:subClassOf fpl:WealthPlanningParticipant ;
-  skos:scopeNote "This role does not give account ownership, trading authority, fiduciary authority, or investment discretion."@en .
-
-fpl:hasPlanningParticipant a owl:ObjectProperty ;
-  rdfs:subPropertyOf hh:hasHouseholdRole ;
-  rdfs:range fpl:WealthPlanningParticipant .
-
-fpl:hasPlanningLead a owl:ObjectProperty ;
-  rdfs:subPropertyOf fpl:hasPlanningParticipant ;
-  rdfs:range fpl:WealthPlanningLead .
-
-fpl:includesAccount a owl:ObjectProperty ;
-  rdfs:subPropertyOf rt:refersTo ;
-  rdfs:domain fpl:WealthPlan ;
-  rdfs:range acct:InvestmentAccount .
-
-fpl:fundsGoal a owl:ObjectProperty ;
-  rdfs:subPropertyOf rt:supports ;
-  rdfs:range fpl:FinancialGoal ;
-  skos:scopeNote "The subject is an investment account or a holding. A constraint rule checks the subject (Section 9.3, REQ-PROF-4)."@en .
-
-fpl:targetAmount a owl:DatatypeProperty ;
-  rdfs:domain fpl:FinancialGoal ;
+agr:monthlyFee a owl:DatatypeProperty ;
+  rdfs:domain agr:ServiceAgreement ;
   rdfs:range xsd:decimal ;
-  ent:unit "USD" .
+  skos:prefLabel "monthly fee"@en ;
+  skos:definition "The fee for one month of service."@en ;
+  ent:unit "{{currency code}}" .
 ```
-
-The excerpt leaves out the annotations `ent:owner`, `ent:maturity`, and `ent:classifiedUnder` to save space. Real modules have them on every term (V-02).
-
-The main parts above are in OWL 2 EL. The inverse, symmetric, and functional characteristics are in the characteristics parts of `hh` and `hld` (Section 9.3):
 
 ```turtle
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix hh:  <https://onto.example/test/dom/party/hh/> .
-@prefix hld: <https://onto.example/test/dom/holdings/hld/> .
+@prefix agr: <https://onto.example/test/dom/agreement/agr/> .
 
-# hh-characteristics.ttl
-<https://onto.example/test/dom/party/hh/characteristics/> a owl:Ontology .
-hh:hasHouseholdRole owl:inverseOf hh:roleAppliesWithinHousehold .
-hh:spouseOf a owl:SymmetricProperty .
-
-# hld-characteristics.ttl
-<https://onto.example/test/dom/holdings/hld/characteristics/> a owl:Ontology .
-hld:heldIn a owl:FunctionalProperty ; owl:inverseOf hld:hasHolding .
+# t-agr characteristics part (Section 9.3)
+<https://onto.example/test/dom/agreement/agr/characteristics/> a owl:Ontology .
+agr:hasCustomer owl:inverseOf agr:isCustomerIn .
 ```
-
-The example shows the two files in one block. In the repository they are two files, each next to its main part.
-
-The sub-domain `hwp` imports `fpl`, `hh`, `acct`, `hld`, and `tax`. Its Entity Schema adds no class in this example. It exists to give the planning use case one scope for its tools, slots, and hints.
-
-### 18.5 Provider binding module: tool descriptors
-
-The demonstration ordered its tools with `selectionOrder` 1, 2, 3. The enterprise version states the input of each tool. The order then follows from the dependencies: the planning tool needs the household identifier, and the account tool needs the account identifiers that the plan lists. `tlv:selectionOrder` stays as a tie-breaker.
 
 ```turtle
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix core: <https://onto.example/std/core/> .
-@prefix rt:   <https://onto.example/std/rtv/> .
 @prefix tlv:  <https://onto.example/std/tlv/> .
 @prefix ent:  <https://onto.example/std/ent/> .
-@prefix hh:   <https://onto.example/test/dom/party/hh/> .
-@prefix acct: <https://onto.example/test/dom/account/acct/> .
-@prefix hld:  <https://onto.example/test/dom/holdings/hld/> .
-@prefix tax:  <https://onto.example/test/dom/tax/tax/> .
-@prefix fpl:  <https://onto.example/test/dom/planning/fpl/> .
-@prefix hwpt: <https://onto.example/test/bind/example-provider/household-planning/> .
+@prefix pty:  <https://onto.example/test/dom/party/pty/> .
+@prefix agr:  <https://onto.example/test/dom/agreement/agr/> .
+@prefix svct: <https://onto.example/test/bind/reference-provider/service-subscriptions/> .
 
-hwpt:CustomerProfile a tlv:DataSourceTool ;
-  skos:prefLabel "customer profile tool"@en ;
-  skos:definition "A tool that returns the household, its persons, their household roles, and the household tax facts."@en ;
-  tlv:toolName "CustomerProfile" ;
+svct:AgreementList a tlv:DataSourceTool ;
+  skos:prefLabel "agreement list tool"@en ;
+  skos:definition "A tool that returns the service agreements of a customer."@en ;
+  tlv:toolName "AgreementList" ;
   tlv:toolVersion "1.0" ;
-  tlv:boundToSubdomain <https://onto.example/test/sub/household-wealth-planning/hwp/> ;
-  tlv:providesInstancesOf core:Household , core:Person , hh:HouseholdRole ;
-  tlv:providesProperty hh:householdId , core:hasPersonName , core:dateOfBirth , core:asOfDate ,
-    hh:hasHouseholdRole , hh:roleAppliesWithinHousehold , rt:isPlayedBy , hh:spouseOf ,
-    fpl:hasPlanningParticipant , fpl:hasPlanningLead ,
-    tax:filingStatus , tax:marginalOrdinaryRate , tax:longTermCapitalGainsRate , tax:netInvestmentIncomeTaxRate ;
+  tlv:boundToSubdomain <https://onto.example/test/sub/service-subscriptions/svc/> ;
+  tlv:providesInstancesOf agr:ServiceAgreement ;
+  tlv:providesProperty agr:hasCustomer , agr:agreementId ;
   tlv:hasInput [ a tlv:ToolInput ;
-                 tlv:inputName "householdId" ;
-                 tlv:inputBoundTo hh:householdId ;
-                 tlv:inputSource tlv:SessionContext ;
-                 tlv:isRequired true ] ,
-               [ a tlv:ToolInput ;
-                 tlv:inputName "asOf" ;
-                 tlv:inputSource tlv:AsOfTime ;
-                 tlv:isRequired false ] ;
-  tlv:hasInvocation [ a tlv:HttpInvocation ;
-                      tlv:httpMethod "GET" ;
-                      tlv:endpointPath "https://api.example/tools/customer-profile"^^xsd:anyURI ] ;
-  tlv:hasPayloadMapping [ a tlv:PayloadMapping ;
-                          tlv:mappingLanguage "RML" ;
-                          tlv:mappingLocation "mappings/customer-profile.rml.ttl"^^xsd:anyURI ] ;
-  tlv:selectionOrder 1 ;
-  tlv:supportsAsOf true ;
-  tlv:authorizationScope "example.household.read" ;
-  tlv:schemaDigest "sha256:0000000000000000000000000000000000000000000000000000000000000000" ;  # example only
-  ent:maturity ent:Provisional .
-
-hwpt:WealthPlanning a tlv:DataSourceTool ;
-  skos:prefLabel "wealth planning tool"@en ;
-  skos:definition "A tool that returns the wealth plan of a household, its goals, and which accounts fund which goals."@en ;
-  tlv:toolName "WealthPlanning" ;
-  tlv:toolVersion "1.0" ;
-  tlv:boundToSubdomain <https://onto.example/test/sub/household-wealth-planning/hwp/> ;
-  tlv:providesInstancesOf fpl:WealthPlan , fpl:FinancialGoal ;
-  tlv:providesProperty fpl:hasWealthPlan , fpl:includesAccount , acct:accountId , fpl:fundsGoal , fpl:planName ,
-    fpl:rebalancingFrequency , fpl:goalName , fpl:targetAmount , fpl:targetDate , fpl:spendingEndDate ;
-  tlv:hasInput [ a tlv:ToolInput ;
-                 tlv:inputName "householdId" ;
-                 tlv:inputBoundTo hh:householdId ;
+                 tlv:inputName "partyId" ;
+                 tlv:inputBoundTo pty:partyId ;
                  tlv:inputSource tlv:PriorToolOutput ;
                  tlv:isRequired true ] ;
   tlv:hasInvocation [ a tlv:HttpInvocation ;
                       tlv:httpMethod "GET" ;
-                      tlv:endpointPath "https://api.example/tools/wealth-planning"^^xsd:anyURI ] ;
+                      tlv:endpointPath "https://api.example/tools/agreement-list"^^xsd:anyURI ] ;
   tlv:hasPayloadMapping [ a tlv:PayloadMapping ;
                           tlv:mappingLanguage "RML" ;
-                          tlv:mappingLocation "mappings/wealth-planning.rml.ttl"^^xsd:anyURI ] ;
+                          tlv:mappingLocation "mappings/agreement-list.rml.ttl"^^xsd:anyURI ] ;
   tlv:selectionOrder 2 ;
-  tlv:supportsAsOf true ;
-  tlv:authorizationScope "example.plan.read" ;
-  tlv:schemaDigest "sha256:0000000000000000000000000000000000000000000000000000000000000000" ;  # example only
+  tlv:supportsAsOf false ;
+  tlv:authorizationScope "fixture.agreement.read" ;
+  tlv:schemaDigest "sha256:0000000000000000000000000000000000000000000000000000000000000000" ;  # computed by the fixture
   ent:maturity ent:Provisional .
 
-hwpt:AccountData a tlv:DataSourceTool ;
-  skos:prefLabel "account data tool"@en ;
-  skos:definition "A tool that returns investment accounts, their holders, holdings, tax treatment, and tax facts."@en ;
-  tlv:toolName "AccountData" ;
-  tlv:toolVersion "1.0" ;
-  tlv:boundToSubdomain <https://onto.example/test/sub/household-wealth-planning/hwp/> ;
-  tlv:providesInstancesOf acct:InvestmentAccount , acct:CustomerAccountHolder , hld:Holding ;
-  tlv:providesProperty acct:accountId , acct:institutionName , acct:balance , acct:hasTaxTreatment ,
-    acct:hasEngagementModel , acct:hasRegistrationType , acct:appliesToAccount ,
-    acct:hasPrimaryAccountHolder , acct:hasSecondaryAccountHolder ,
-    tax:rothContributionBasis , tax:iraNondeductibleBasis ,
-    hld:hasHolding , hld:heldIn , hld:holdingName , hld:marketValue , hld:costBasis , hld:acquiredOn ;
-  tlv:hasInput [ a tlv:ToolInput ;
-                 tlv:inputName "accountIds" ;
-                 tlv:inputBoundTo acct:accountId ;
-                 tlv:inputSource tlv:PriorToolOutput ;
-                 tlv:isRequired true ] ;
-  tlv:hasInvocation [ a tlv:McpInvocation ;
-                      tlv:mcpServer "https://mcp.example/accounts"^^xsd:anyURI ;
-                      tlv:mcpToolName "get_account_data" ] ;
-  tlv:hasPayloadMapping [ a tlv:PayloadMapping ;
-                          tlv:mappingLanguage "RML" ;
-                          tlv:mappingLocation "mappings/account-data.rml.ttl"^^xsd:anyURI ] ;
-  tlv:selectionOrder 3 ;
-  tlv:supportsAsOf true ;
-  tlv:authorizationScope "example.account.read" ;
-  tlv:schemaDigest "sha256:0000000000000000000000000000000000000000000000000000000000000000" ;  # example only
+svct:AgreementIdClaim a tlv:SystemOfRecordClaim ;
+  tlv:claimsProperty agr:agreementId ;
+  tlv:claimScope <https://onto.example/test/sub/service-subscriptions/svc/> ;
+  tlv:primarySource svct:AgreementDetail ;
+  tlv:secondarySource svct:AgreementList ;
   ent:maturity ent:Provisional .
 ```
-
-The endpoint, server, scope, and digest values are examples. The data provider supplies the real values. The fixture computes the digest of each recorded tool definition and stores it in the descriptor. The account identifiers come from the plan. The planning tool provides `acct:accountId` for each account that the plan includes. Its payload mapping mints the account IRIs by the instance IRI policy (REQ-TLV-5). The account tool takes these values as its input. Two tools in the same scope now provide `acct:accountId`, so the binding has a system-of-record claim (REQ-TLV-7). The account tool has precedence:
-
-```turtle
-@prefix tlv:  <https://onto.example/std/tlv/> .
-@prefix ent:  <https://onto.example/std/ent/> .
-@prefix acct: <https://onto.example/test/dom/account/acct/> .
-@prefix hwpt: <https://onto.example/test/bind/example-provider/household-planning/> .
-
-hwpt:AccountIdClaim a tlv:SystemOfRecordClaim ;
-  tlv:claimsProperty acct:accountId ;
-  tlv:claimScope <https://onto.example/test/sub/household-wealth-planning/hwp/> ;
-  tlv:primarySource hwpt:AccountData ;
-  tlv:secondarySource hwpt:WealthPlanning ;
-  ent:owner <https://onto.example/test/party/account-domain-owner> ;
-  ent:maturity ent:Provisional .
-```
-
-**Tool dependency graph**
-
-```mermaid
-flowchart LR
-  S["Session context:<br/>household identifier"] --> CP["CustomerProfile"]
-  CP -->|hh:householdId| WP["WealthPlanning"]
-  WP -->|acct:accountId through fpl:includesAccount| AD["AccountData"]
-  ASOF["As-of time"] --> CP
-  ASOF --> WP
-  ASOF --> AD
-```
-
-### 18.6 Business rules
-
-The demonstration has five "policy rules" and seven formulas. In the enterprise structure, each policy rule and its formulas become business rules of the matching CRV kind (Section 10.3).
-
-**Table 18-2. Business rule mapping**
-
-| Demonstration individual | Enterprise rule type | CRV kind | Rule instance | Notes |
-|---|---|---|---|---|
-| `rule_taxable_sale` with formula `taxable-lot` | `taxr:TaxableSaleTaxRule` | Derivation | `taxri:TaxableLotSale-v1` | Policy text becomes `crv:ruleText`. |
-| `rule_holding_period` with formula `holding-period` | `taxr:HoldingDaysRule` and `taxr:HoldingTermRule` | Derivation and Decision | `taxri:HoldingDays-v1`, `taxri:HoldingTerm-v1` | The threshold of 365 days becomes a parameter. The term (long or short) becomes a decision with outcomes from a reference scheme. |
-| `rule_roth_basis` with formulas `roth-earnings` and `roth-basis-withdrawal` | `taxr:RothEarningsRule`, `taxr:RothBasisWithdrawalRule` | Derivation | `taxri:RothEarnings-v1`, `taxri:RothBasisWithdrawal-v1` | One policy, two derivations with the same authority |
-| `rule_traditional_ira` with formula `traditional-pretax` | `taxr:TraditionalPretaxDistributionRule` | Derivation | `taxri:TraditionalPretax-v1` | Applicability condition: nondeductible basis is zero |
-| `rule_early_distribution` with formula `age` | `taxr:EarlyDistributionAgeRule` and `taxr:EarlyDistributionApplicabilityRule` | Derivation and Decision | `taxri:EarlyDistributionAge-v1`, `taxri:EarlyDistributionApplies-v1` | The age-59.5 offset (714 months) becomes a parameter. The amount stays a context gap. |
-| formula `shortfall` | `fplr:GoalShortfallRule` | Derivation | `fplri:GoalShortfall-v1` | Linked scope through `fpl:fundsGoal` |
-| attribute `totalNetWorth` | `fplr:HouseholdNetWorthRule` | Derivation | `fplri:HouseholdNetWorth-v1` | Was a stored attribute. It is calculated. |
-| comment on `fundsGoal` ("do not assert both for the same dollars") | `fplr:FundsGoalExclusivityConstraint` | Constraint | `fplri:FundsGoalExclusivity-v1` | Generated SHACL: an account and a holding in that account do not both fund a goal. |
-
-**Rule instances: taxable lot sale, Roth basis withdrawal, holding period, goal shortfall**
 
 ```turtle
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
 @prefix crv:   <https://onto.example/std/crv/> .
 @prefix ent:   <https://onto.example/std/ent/> .
-@prefix core:  <https://onto.example/std/core/> .
-@prefix acct:  <https://onto.example/test/dom/account/acct/> .
-@prefix hld:   <https://onto.example/test/dom/holdings/hld/> .
-@prefix tax:   <https://onto.example/test/dom/tax/tax/> .
-@prefix taxr:  <https://onto.example/test/dom/tax/taxr/> .
-@prefix taxri: <https://onto.example/test/rules/tax/> .
-@prefix fpl:   <https://onto.example/test/dom/planning/fpl/> .
-@prefix fplr:  <https://onto.example/test/dom/planning/fplr/> .
-@prefix fplri: <https://onto.example/test/rules/planning/> .
-@prefix hwpr:  <https://onto.example/test/sub/household-wealth-planning/hwpr/> .
-@prefix htrm:  <https://onto.example/test/tax/holding-term/> .
+@prefix agr:   <https://onto.example/test/dom/agreement/agr/> .
+@prefix pty:   <https://onto.example/test/dom/party/pty/> .
+@prefix agrr:  <https://onto.example/test/dom/agreement/agrr/> .
+@prefix agrri: <https://onto.example/test/rules/agreement/> .
 
-taxri:IncomeTaxAuthority a crv:Authority ;
-  crv:authorityKind "regulation" ;
-  crv:citation "Example only. The tax rule owner supplies the citation." .
-
-taxri:TaxableLotSale-v1 a taxr:TaxableSaleTaxRule ;
-  skos:prefLabel "tax on a sale from a taxable holding"@en ;
-  crv:ruleText "Tax on a sale from a taxable holding is the gain part of the proceeds times the sum of the long-term capital-gains rate and the net-investment-income rate."@en ;
-  crv:authority taxri:IncomeTaxAuthority ;
+agrri:TotalMonthlyFees-v1 a agrr:TotalMonthlyFeesRule ;
+  skos:prefLabel "total monthly fees"@en ;
+  crv:ruleText "The total monthly fee of a customer is the sum of the monthly fees of the agreements of that customer."@en ;
+  crv:authority agrri:FixturePolicy ;
   crv:effectiveFrom "2026-01-01"^^xsd:date ;
-  crv:governsProperty hld:costBasis ;
   crv:hasInputBinding
-    [ crv:inputName "marketValue" ; crv:boundTo hld:marketValue ; crv:bindingScope crv:SubjectScope ] ,
-    [ crv:inputName "costBasis" ; crv:boundTo hld:costBasis ; crv:bindingScope crv:SubjectScope ] ,
-    [ crv:inputName "amount" ; crv:bindingScope crv:QuestionSlotScope ; crv:fromSlot hwpr:cashAmountSlot ] ,
-    [ crv:inputName "ltcgRate" ; crv:boundTo tax:longTermCapitalGainsRate ; crv:bindingScope crv:NeighborhoodScope ] ,
-    [ crv:inputName "niitRate" ; crv:boundTo tax:netInvestmentIncomeTaxRate ; crv:bindingScope crv:NeighborhoodScope ] ;
+    [ crv:inputName "fee" ; crv:boundTo agr:monthlyFee ; crv:bindingScope crv:LinkedScope ;
+      crv:linkedVia agr:hasCustomer ; crv:aggregation crv:Sum ] ;
   crv:hasFormula [ a crv:Formula ;
     crv:expressionLanguage crv:EnterpriseFeel ;
-    crv:hasOutputs (
-      [ crv:outputName "gainRatio" ; crv:expression "(marketValue - costBasis) / marketValue" ]
-      [ crv:outputName "gain" ; crv:expression "amount * gainRatio" ]
-      [ crv:outputName "tax" ; crv:expression "gain * (ltcgRate + niitRate)" ]
-      [ crv:outputName "net" ; crv:expression "amount - tax" ]
-      [ crv:outputName "proceedsToNetAmount" ; crv:expression "amount / (1 - gainRatio * (ltcgRate + niitRate))" ]
-    ) ] ;
-  crv:answerTemplate "On {amount} of proceeds the gain ratio is {gainRatio}. The gain is {gain}. Tax is {tax}. Net cash is {net}."@en ;
-  crv:presentationOrder 10 ;
-  crv:implementedBy taxri:TaxableLotSale-v1-contract ;
-  crv:hasTestCase taxri:TaxableLotSale-v1-tc1 ;
+    crv:hasOutputs ( [ crv:outputName "totalFee" ; crv:expression "fee" ] ) ] ;
+  crv:answerTemplate "Your total monthly fee is {totalFee}."@en ;
   ent:maturity ent:Provisional .
 
-taxri:RothBasisWithdrawal-v1 a taxr:RothBasisWithdrawalRule ;
-  skos:prefLabel "Roth withdrawal inside the contribution basis"@en ;
-  crv:ruleText "A Roth withdrawal that fits inside the contribution basis takes no earnings. It owes no income tax and no early-distribution additional tax at any age."@en ;
-  crv:authority taxri:IncomeTaxAuthority ;
-  crv:effectiveFrom "2026-01-01"^^xsd:date ;
-  crv:governsProperty tax:rothContributionBasis ;
-  crv:hasInputBinding
-    [ crv:inputName "basis" ; crv:boundTo tax:rothContributionBasis ; crv:bindingScope crv:SubjectScope ] ,
-    [ crv:inputName "amount" ; crv:bindingScope crv:QuestionSlotScope ; crv:fromSlot hwpr:cashAmountSlot ] ;
-  crv:hasFormula [ a crv:Formula ;
-    crv:expressionLanguage crv:EnterpriseFeel ;
-    crv:applicabilityCondition "amount <= basis" ;
-    crv:hasOutputs (
-      [ crv:outputName "tax" ; crv:expression "0" ]
-      [ crv:outputName "earningsWithdrawn" ; crv:expression "0" ]
-      [ crv:outputName "earlyDistributionTax" ; crv:expression "0" ]
-      [ crv:outputName "net" ; crv:expression "amount - tax - earlyDistributionTax" ]
-      [ crv:outputName "remainingBasis" ; crv:expression "basis - amount" ]
-    ) ] ;
-  crv:presentationOrder 15 ;
-  crv:implementedBy taxri:RothBasisWithdrawal-v1-contract ;
-  crv:hasTestCase taxri:RothBasisWithdrawal-v1-tc1 ;
-  ent:maturity ent:Provisional .
-
-taxri:LongTermThresholdDays a crv:Parameter ;
-  crv:parameterName "longTermThresholdDays" ;
-  crv:value "365"^^xsd:integer ;
-  crv:unit "day" ;
-  crv:authority taxri:IncomeTaxAuthority .
-
-taxri:HoldingDays-v1 a taxr:HoldingDaysRule ;
-  skos:prefLabel "days a lot is held"@en ;
-  crv:ruleText "The holding period of a lot is the number of days from the acquisition date to the as-of date."@en ;
-  crv:authority taxri:IncomeTaxAuthority ;
-  crv:effectiveFrom "2026-01-01"^^xsd:date ;
-  crv:governsProperty hld:acquiredOn ;
-  crv:hasInputBinding
-    [ crv:inputName "acquiredOn" ; crv:boundTo hld:acquiredOn ; crv:bindingScope crv:SubjectScope ] ,
-    [ crv:inputName "asOfDate" ; crv:boundTo core:asOfDate ; crv:bindingScope crv:NeighborhoodScope ] ;
-  crv:hasFormula [ a crv:Formula ;
-    crv:expressionLanguage crv:EnterpriseFeel ;
-    crv:hasOutputs ( [ crv:outputName "daysHeld" ; crv:expression "days_between(acquiredOn, asOfDate)" ] ) ] ;
-  crv:implementedBy taxri:HoldingDays-v1-contract ;
-  crv:hasTestCase taxri:HoldingDays-v1-tc1 ;
-  ent:maturity ent:Provisional .
-
-taxri:HoldingTerm-v1 a taxr:HoldingTermRule ;
-  skos:prefLabel "long-term or short-term lot"@en ;
-  crv:ruleText "A lot held more than the long-term threshold is long-term. Long-term gains use the long-term capital-gains rate."@en ;
-  crv:authority taxri:IncomeTaxAuthority ;
-  crv:effectiveFrom "2026-01-01"^^xsd:date ;
-  crv:governsProperty hld:acquiredOn ;
-  crv:hasInputBinding
-    [ crv:inputName "daysHeld" ; crv:boundTo taxri:HoldingDays-v1 ; crv:bindingScope crv:RuleOutputScope ] ,
-    [ crv:inputName "threshold" ; crv:bindingScope crv:ParameterScope ; crv:fromParameter taxri:LongTermThresholdDays ] ;
-  crv:hasDecisionTable [ a crv:DecisionTable ;
-    crv:hitPolicy crv:Unique ;
-    crv:hasRow [ crv:rowNumber 1 ; crv:condition "daysHeld > threshold" ; crv:outcome htrm:LongTerm ] ,
-               [ crv:rowNumber 2 ; crv:condition "daysHeld <= threshold" ; crv:outcome htrm:ShortTerm ] ] ;
-  crv:implementedBy taxri:HoldingTerm-v1-dmn ;
-  crv:hasTestCase taxri:HoldingTerm-v1-tc1 ;
-  ent:maturity ent:Provisional .
-
-fplri:GoalShortfall-v1 a fplr:GoalShortfallRule ;
-  skos:prefLabel "goal shortfall"@en ;
-  crv:ruleText "The shortfall of a goal is its target amount minus the total balance of the accounts that fund it."@en ;
-  crv:authority fplri:PlanningPolicy ;
-  crv:effectiveFrom "2026-01-01"^^xsd:date ;
-  crv:governsProperty fpl:targetAmount ;
-  crv:hasInputBinding
-    [ crv:inputName "targetAmount" ; crv:boundTo fpl:targetAmount ; crv:bindingScope crv:SubjectScope ] ,
-    [ crv:inputName "goalName" ; crv:boundTo fpl:goalName ; crv:bindingScope crv:SubjectScope ;
-      crv:isOptional true ; crv:defaultValue "The linked goal" ] ,
-    [ crv:inputName "balance" ; crv:boundTo acct:balance ; crv:bindingScope crv:LinkedScope ;
-      crv:linkedVia fpl:fundsGoal ; crv:aggregation crv:Sum ] ;
-  crv:hasFormula [ a crv:Formula ;
-    crv:expressionLanguage crv:EnterpriseFeel ;
-    crv:hasOutputs ( [ crv:outputName "shortfall" ; crv:expression "targetAmount - balance" ] ) ] ;
-  crv:answerTemplate "{goalName} is short by {shortfall}."@en ;
-  crv:presentationOrder 20 ;
-  crv:implementedBy fplri:GoalShortfall-v1-contract ;
-  crv:hasTestCase fplri:GoalShortfall-v1-tc1 ;
-  ent:maturity ent:Provisional .
-
-fplri:PlanningPolicy a crv:Authority ;
-  crv:authorityKind "internal policy" ;
-  crv:citation "Example only. The planning rule owner supplies the citation." .
+agrri:FixturePolicy a crv:Authority ;
+  crv:authorityKind "fixture" ;
+  crv:citation "Fixture only. Not an enterprise rule." .
 ```
 
-The holding-term decision reads the output of the holding-days derivation. This needs one more operand scope, `crv:RuleOutputScope`, which this version adds to the CRV (Appendix A). The effective dates are examples. The test case and contract individuals are not shown.
+The full fixture is part of the bootstrap-build template (`fixtures/reference/`). It has the complete modules, the recorded tool definitions and sample payloads, the test data, and the tests.
 
-### 18.7 Reasoning hints and the question slot
+### 18.4 Expected results
 
-**Table 18-3. Reasoning hint mapping**
+**Table 18-3. Fixture tests**
 
-| Demonstration individual | Enterprise hint type | CRV kind | Retrieval route |
-|---|---|---|---|
-| `guideline_scope` | `hwpr:PlanningAnswerGuideline` | AnswerGuideline | `crv:appliesAlways true` |
-| `guideline_source_comparison` | `hwpr:PlanningAnswerGuideline` | AnswerGuideline | `crv:governsProperty acct:hasTaxTreatment` |
-| `gap_penalty_amount` | `hwpr:PlanningContextGap` | ContextGap | cues "penalty", "10 percent" |
-| `gap_target_weights` | `hwpr:PlanningContextGap` | ContextGap | cues "target weights", "target allocation", and others |
-| `expansion_role_player` | `hwpr:RolePlayerExpansionHint` | ExpansionHint | governs the role properties; cues; `crv:cueFromProperty core:hasPersonName` |
-| `summary_custodians`, `summary_people` | `hwpr:PlanningFactSummary` | FactSummary | `crv:governsProperty`, cues |
-| `context_household` | `hwpr:HouseholdSeedHint` | ContextSeedHint | `crv:appliesAlways true` |
-| `inference_planning_participants` | `hwpr:PlanningInference` | InferenceHint | `crv:appliesAlways true` |
-| `slot_cash_amount` | `hwpr:cashAmountSlot` | QuestionSlot | not a rule |
-
-The source-comparison guideline of the demonstration stated parts of the calculations in its text. In the enterprise version, the guideline refers to the derivation rules with `crv:relatedRule` and does not restate them (REQ-CRV-5).
-
-```turtle
-@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
-@prefix crv:   <https://onto.example/std/crv/> .
-@prefix ent:   <https://onto.example/std/ent/> .
-@prefix core:  <https://onto.example/std/core/> .
-@prefix rt:    <https://onto.example/std/rtv/> .
-@prefix hh:    <https://onto.example/test/dom/party/hh/> .
-@prefix acct:  <https://onto.example/test/dom/account/acct/> .
-@prefix fpl:   <https://onto.example/test/dom/planning/fpl/> .
-@prefix taxri: <https://onto.example/test/rules/tax/> .
-@prefix fplri: <https://onto.example/test/rules/planning/> .
-@prefix hwpr:  <https://onto.example/test/sub/household-wealth-planning/hwpr/> .
-@prefix hwpri: <https://onto.example/test/rules/household-wealth-planning/> .
-
-hwpr:cashAmountSlot a crv:QuestionSlot ;
-  skos:prefLabel "amount of cash to raise, withdraw, or sell"@en ;
-  crv:slotValueKind crv:MoneyValue ;
-  crv:slotCue "need"@en , "raise"@en , "withdraw"@en , "sell"@en , "cash"@en , "proceeds"@en ,
-    "distribution"@en , "expense"@en , "cover"@en , "spend"@en .
-
-hwpri:SourceComparisonGuideline a hwpr:PlanningAnswerGuideline ;
-  skos:prefLabel "comparing sources of cash"@en ;
-  crv:ruleText "When the question compares sources of money, compare each source on its tax treatment, its tax cost and net cash from the related rules, and the goal that it funds. Recommend the source with the lowest calculated tax cost. Then state that each withdrawal widens the shortfall of the goal that the account funds. Do not prefer an account because its balance is larger."@en ;
-  crv:governsProperty acct:hasTaxTreatment ;
-  crv:relatedRule taxri:TaxableLotSale-v1 , taxri:RothBasisWithdrawal-v1 , taxri:TraditionalPretax-v1 ,
-    taxri:EarlyDistributionAge-v1 , fplri:GoalShortfall-v1 ;
-  ent:maturity ent:Provisional .
-
-hwpri:PenaltyAmountGap a hwpr:PlanningContextGap ;
-  skos:prefLabel "early-distribution additional tax amount"@en ;
-  crv:ruleText "The knowledge graph records no early-distribution additional tax amount. Do not state an amount."@en ;
-  crv:retrievalCue "penalty"@en , "10 percent"@en ;
-  crv:answerTemplate "The early-distribution additional tax is not a calculated amount."@en ;
-  crv:presentationOrder 90 ;
-  ent:maturity ent:Provisional .
-
-hwpri:RolePlayerExpansion a hwpr:RolePlayerExpansionHint ;
-  skos:prefLabel "identify the person who plays a role"@en ;
-  crv:ruleText "Account holders and household roles are roles. To identify the person, follow the role-player relationship from the role."@en ;
-  crv:expandsProperty rt:isPlayedBy ;
-  crv:governsProperty hh:hasHouseholdRole , fpl:hasPlanningParticipant , fpl:hasPlanningLead ,
-    acct:hasPrimaryAccountHolder , acct:hasSecondaryAccountHolder ;
-  crv:retrievalCue "owner"@en , "whose"@en , "member"@en , "lead"@en , "participant"@en ;
-  crv:cueFromProperty core:hasPersonName ;
-  ent:maturity ent:Provisional .
-
-hwpri:HouseholdSeed a hwpr:HouseholdSeedHint ;
-  skos:prefLabel "household in context"@en ;
-  crv:ruleText "Every question in this scope is about one household. The household is a seed on every run."@en ;
-  crv:seedsClass core:Household ;
-  crv:appliesAlways true ;
-  ent:maturity ent:Provisional .
-
-hwpri:PlanningParticipantInference a hwpr:PlanningInference ;
-  skos:prefLabel "planning leads are participants"@en ;
-  crv:ruleText "A planning lead is also a planning participant, because the lead property is a subproperty of the participant property."@en ;
-  crv:inferredProperty fpl:hasPlanningParticipant ;
-  crv:inferenceSubjectClass core:Household ;
-  crv:appliesAlways true ;
-  ent:maturity ent:Provisional .
-```
-
-### 18.8 Walkthrough: one question
-
-Question: "We need 40,000 dollars for the bridge expense. Should we sell from the taxable account or take it from the Roth?"
-
-| Step (Section 11.6) | Result in the worked example |
-|---|---|
-| 1 Ground | "taxable" and "Roth" link to concepts of the tax treatment reference scheme. "account" links to `acct:InvestmentAccount`. |
-| 2 Resolve scope | Sub-domain `hwp`, from the planning words and the session. |
-| 3 Needed classes | `core:Household` (context seed) and `acct:InvestmentAccount` (grounded). The question grounds to values of `acct:hasTaxTreatment`, so the source-comparison guideline is retrieved before any tool call. Its related rules add `hld:Holding` (inputs of the taxable sale rule) and `fpl:FinancialGoal` (inputs of the shortfall rule). |
-| Slot | The parser reads "40,000 dollars" as money in a clause with the cue "need". `hwpr:cashAmountSlot` = 40000. |
-| 4 Select tools | `CustomerProfile` (household), `WealthPlanning` (goal), `AccountData` (account, holding) |
-| 5 Order | CustomerProfile, then WealthPlanning, then AccountData, from the input dependencies |
-| 6 to 8 Call and align | Three named graphs in the working ABox, with provenance |
-| 9 Validate | The constraint rules and provider profiles run. Failed facts are marked. |
-| 10 Retrieve | `TaxableLotSale-v1` (governs `hld:costBasis`), `RothBasisWithdrawal-v1` and `RothEarnings-v1` (govern `tax:rothContributionBasis`), `SourceComparisonGuideline` (governs `acct:hasTaxTreatment`), `GoalShortfall-v1`, `EarlyDistributionAge-v1`, the scope guideline, the household seed |
-| 11 Expand | `RolePlayerExpansion` is retrieved by `acct:hasPrimaryAccountHolder`. The agent follows `rt:isPlayedBy`. The persons are already in the working ABox, so no new tool call is needed. |
-| 12 Execute | Each formula runs for each subject that has all its inputs. `RothBasisWithdrawal-v1` runs only when 40000 is at most the basis. |
-| 13 Answer | The answer compares the sources by the guideline, with an evidence reference for every value. |
-
-### 18.9 Changes from the demonstration
-
-| # | Demonstration | Enterprise structure | Why |
-|---|---|---|---|
-| 1 | FIBO and Commons IRIs used directly in the domain schema | Core and RTV IRIs; FIBO through ADOPT and ALIGN | Insulation from FIBO changes (REQ-FIBO-3) |
-| 2 | All terms in one namespace | Terms in the module of the owning domain | One meaning, one owner (O1) |
-| 3 | Tools in the domain schema | Tools in the provider binding module of a sub-domain | Canonical is provider-neutral (D-09) |
-| 4 | Tool order by `selectionOrder` only | Order by input dependencies; `selectionOrder` breaks ties | The order follows from the data |
-| 5 | Tool has only an endpoint path | Tool has an invocation (MCP or HTTP), inputs, payload mapping, scope, and as-of support | An agent can call it with no code knowledge |
-| 6 | Classifications as subclasses and individuals | Reference schemes in the taxonomy hub | Classification pattern |
-| 7 | "Policy rule" as a natural-language rule | Business rule of the matching CRV kind, with authority and effective dates | Name collision with access policy; traceability |
-| 8 | Constants in expressions (365, 714) | Parameters with an authority | REQ-FRM-2 |
-| 9 | Python-style expressions | Enterprise expression language (FEEL subset plus function library) | One language for all generators |
-| 10 | Stored total net worth | Derivation rule | A calculated value is a rule |
-| 11 | Guideline restates the calculations | Guideline refers to the rules | REQ-CRV-5 |
-| 12 | No language tags on cues | Language-tagged cues | REQ-RTE-3 |
-
----
+| Test | Kind | Expected result |
+|---|---|---|
+| Tool order for "What is my total monthly fee, and when does each agreement end?" | `tool` | `PartyProfile`, then `AgreementList`, then `AgreementDetail` |
+| Changed recorded definition of `AgreementDetail` | `tool` (digest) | No call; context gap; finding |
+| Request context with the assisted channel | `tool` (variant) | The assisted variant is selected; `agr:monthlyFee` is in the effective contract |
+| Request context with no channel | `tool` (variant) | The default variant is selected; the total-fee rule records a context gap (REQ-FRM-1) |
+| Total monthly fees for a customer with two agreements of 10.00 and 15.50 | `rule` | `totalFee` = 25.50 |
+| Total monthly fees for a customer with no agreements | `rule` | `totalFee` = 0 (`crv:Sum` of no value) |
+| Agreement with an end date before its start date | `shape` | Violation of the end-after-start constraint |
+| Inverse triple `agr:isCustomerIn` | `entail`, `fast` | Fails on the EL closure; passes on the full closure (T-TF-21) |
+| Consistency with `xsd:date` ranges and literals | `consistency`, `full` | `consistent` (REQ-DT-3) |
+| Release candidate with a fixture module | V-39 | Fails |
+| Recorded sample with a literal of the wrong datatype | V-40 | Fails |
 
 # Part G – Consumption by agents
 
@@ -3023,8 +2539,9 @@ onto-standards/
   crv/           crv.ttl  crv-shapes.ttl  manifest.yaml
   tlv/           tlv.ttl  tlv-shapes.ttl  manifest.yaml
   ent/           ent.ttl  manifest.yaml
-  ext/           fibo-people/  fibo-clients-accounts/  cmns-roles/  ...   (extraction modules)
-  alignments/    aln-fibo-core/  aln-fibo-acct/  ...   (SSSOM sets and OWL axioms)
+  core-{pack}/   core{pack}.ttl  manifest.yaml   (core extension of the domain pack, if any)
+  ext/           {foundation-module}/  {industry-module}/  ...   (extraction modules)
+  alignments/    aln-{external}-{domain}/  ...   (SSSOM sets and OWL axioms)
   functions/     function-library.yaml  tests/
   templates/     entity-schema.ttl.tmpl  rule-schema.ttl.tmpl  rule-catalog.ttl.tmpl
                  provider-binding.ttl.tmpl  manifest-*.yaml.tmpl
@@ -3081,13 +2598,26 @@ The taxonomy hub registry points to schemes in the shared, domain, and product-d
 
 Do the work packages in order. A work package starts only when the work packages that it depends on are complete. Each acceptance check refers to the check catalog of the Governance and Tooling Specification.
 
+Each work package belongs to one track (D-33). **Track A** builds the bootstrap-build template once, for all enterprises ([bootstrap build plan](./bootstrap-build-plan.md)). **Track B** is the work of one enterprise with the template, phase by phase ([adopter phase guide](./adopter-phase-guide.md)). A domain pack does part of Track B Phase 0 for its industry.
+
+**Table 23-1. Tracks of the ontology work packages**
+
+| Work package | Track | When |
+|---|---|---|
+| WP-O1 | B | Phase 0, Stage 1 |
+| WP-O2 | A (the template ships the standards vocabularies and the draft neutral core); B (the enterprise confirms the core definitions, PH-08) | Track A; Phase 0, Stage 3 |
+| WP-O3 | B, or the domain pack | Phase 0, Stage 3 |
+| WP-O4 | B | Phase 0, Stage 4 |
+| WP-O5 to WP-O7 | B | Phase 1 and later |
+| WP-O8 | A (the reference fixture); B (the fixture of the domain pack) | Track A; Phase 0, Stage 5 |
+
 ### WP-O1 Set up namespaces and repositories
 
 | Item | Content |
 |---|---|
 | Depends on | Governance and Tooling Specification WP-G1 (repositories and registry) |
 | Inputs | PH-01, Table 5-1 |
-| Steps | 1. Get the decision for PH-01. 2. Create the folders of Section 22 in the `federated-semantic-layer-framework` repository (Repository Design Specification). 3. Register the standards prefixes (`core`, `rt`, `crv`, `tlv`, `ent`) and the taxonomy navigation prefixes (`nav`, `navp-{profile}`) in the registry. Reserve the namespace `{base}test/` and the module prefixes that start with `t-` (REQ-NS-5). 4. Add the templates of Sections 15.4, 15.5, 16.6, 16.7, and 17.4 to `semantic-model/shared/templates/`. |
+| Steps | 1. Get the decision for PH-01. 2. Instantiate the enterprise repository from the bootstrap-build template (Repository Design Specification). 3. Register the standards prefixes (`core`, `rt`, `crv`, `tlv`, `ent`) and the taxonomy navigation prefixes (`nav`, `navp-{profile}`) in the registry. Reserve the namespace `{base}test/` and the module prefixes that start with `t-` (REQ-NS-5). 4. Add the templates of Sections 15.4, 15.5, 16.6, 16.7, and 17.4 to `semantic-model/shared/templates/`. |
 | Outputs | Repositories, registered prefixes, templates |
 | Acceptance | V-03 passes on an empty module from each template after its placeholders are replaced. |
 
@@ -3099,17 +2629,17 @@ Do the work packages in order. A work package starts only when the work packages
 | Inputs | Appendices A to D; Tables 7-1, 9-1, 10-1 to 10-4, 11-1, 11-2, 12-1 |
 | Steps | 1. Create `rtv.ttl` and `rtv-characteristics.ttl` from Appendix B (Section 9.3). 2. Create `crv.ttl` from Appendix A. 3. Create `tlv.ttl` and `tlv-shapes.ttl` from Appendix C. 4. Create `ent.ttl` from Appendix D. 5. Create `core.ttl` with the classes of Table 7-1. Use definitions from PH-08 when they are decided. Otherwise keep the class with maturity Provisional and open a work item. 6. The appendices leave out labels and some definitions to save space. Add a `skos:prefLabel` and a `skos:definition` to each class and property, from Tables 9-1, 10-1 to 10-4, 11-1, and 12-1. Add `ent:owner` and `ent:maturity` to each module header. 7. Write a manifest for each module (Appendix E). |
 | Outputs | Five standards modules: core, RTV, and `ent` as version 1.0.0 candidates; CRV 1.2.0 and TLV 1.1.0 candidates (the versions of Appendices A and C) |
-| Acceptance | V-01, V-02 (standards shape set), V-07, V-13, V-14, V-41 pass. The main parts of the core and the RTV are in OWL 2 EL. The TLV shape passes its valid samples and rejects its invalid samples. WP-O8 checks the three tool descriptors of Section 18.5. Each manifest has the requirements record of Section 5.3. |
+| Acceptance | V-01, V-02 (standards shape set), V-07, V-13, V-14, V-41 pass. The main parts of the core and the RTV are in OWL 2 EL. The TLV shape passes its valid samples and rejects its invalid samples. WP-O8 checks the tool descriptors of the reference fixture. Each manifest has the requirements record of Section 5.3. |
 
-### WP-O3 Build the FIBO and Commons modules
+### WP-O3 Build the foundation and industry extraction modules
 
 | Item | Content |
 |---|---|
-| Depends on | WP-O2; PH-02 and PH-03 decided |
-| Inputs | Table 8-2 |
-| Steps | 1. Extract the verified terms into extraction modules (one per FIBO or Commons module used). 2. Add the ADOPT axioms to the core. 3. Create the alignment modules: an SSSOM set and an OWL module for each aligned domain. 4. Record the date-of-birth difference (Section 8.4). |
-| Outputs | Extraction modules, updated core, alignment modules |
-| Acceptance | V-13 passes on the core with its extraction modules. V-20 passes on the SSSOM sets. No domain module uses a FIBO or Commons IRI (REQ-FIBO-3). |
+| Depends on | WP-O2; Q27, Q28, PH-02, and PH-03 decided, or a domain pack selected (Q29) |
+| Inputs | Section 8; the adopted and aligned terms of the domain pack, if any |
+| Steps | 1. Extract the verified terms of the foundation ontology and the industry reference ontologies into extraction modules (one per external module used), with the OWL 2 profile split (REQ-EXT-6). 2. Add the ADOPT axioms to the core and to the core extension. 3. Create the alignment modules: an SSSOM set and an OWL module for each aligned domain. 4. Record the known modeling differences (Section 8.5). |
+| Outputs | Extraction modules, updated core and core extension, alignment modules |
+| Acceptance | V-13 passes on the core with its extraction modules. V-20 passes on the SSSOM sets. No domain module uses an external IRI (REQ-EXT-3). |
 
 ### WP-O4 Set up the taxonomy hub structure
 
@@ -3135,7 +2665,7 @@ Do the work packages in order. A work package starts only when the work packages
 
 | Item | Content |
 |---|---|
-| Depends on | WP-O5 for each parent; WP-O4 for the context schemes; PH-07, PH-10, PH-11, PH-14, PH-15, PH-16 decided |
+| Depends on | WP-O5 for each parent; WP-O4 for the context schemes; PH-07, PH-10, PH-11, PH-14, PH-16 decided |
 | Inputs | Templates of Sections 16.5 and 16.6 |
 | Steps | 1. Create the sub-domain modules and manifests (kind, depth, parents). 2. Create each approved product-domain view and record the canonical and sub-domain modules that it uses. 3. Create an intent navigation profile for each supported intent and product context. Link its capabilities, product view, required ontology terms, data concepts, and approved scopes. 4. Store product- or service-specific provider binding modules under the product-domain folder. 5. For each tool, create one descriptor and link it to its approved sub-domain scope or scopes. 6. State every input and its source. 7. Write the payload mapping. 8. Add system-of-record claims for each property that two tools provide. 9. Add competency questions that check intent routing through to evidence. 10. For each tool that must give different responses by context, create a default variant and the context-specific variants in `response-shapes/` (Section 11.8). Add tests for each variant. |
 | Outputs | Sub-domain modules, product-domain views, intent profiles, provider binding modules, output variants, and routing tests |
@@ -3151,15 +2681,17 @@ Do the work packages in order. A work package starts only when the work packages
 | Outputs | Rule catalogs with generated executables |
 | Acceptance | V-08 to V-11, V-28, V-29 pass. |
 
-### WP-O8 Load the worked example as a test fixture
+### WP-O8 Build the reference fixture
 
 | Item | Content |
 |---|---|
 | Depends on | WP-O2 |
 | Inputs | Section 18 |
-| Steps | 1. Create the fixture modules of Section 18 in their full form, in the test namespace, with `t-` module prefixes and `test_only: true` (D-23). 2. Add test data for one household, with synthetic values. 3. Add recorded sample payloads and recorded tool definitions for the three tools. Compute their digests. Add the system-of-record claim of Section 18.5. 4. Add a `tool` test with the expected call order of Section 18.5. 5. When the rule executors and generators exist (WP-G5, WP-G14 step 6), add the question of Section 18.8 as an end-to-end test with expected retrieved rules and formula outputs. 6. Run the full check suite on the fixture in every pipeline change. |
-| Outputs | A fixture that proves the checks and the runtime contract |
-| Acceptance | All blocking checks in scope pass on the fixture, including V-26 on the three tool descriptors and the system-of-record claim, V-27, V-39, and V-40. The `tool` test gives the order CustomerProfile, then WealthPlanning, then AccountData. A release build that includes a fixture module fails. |
+| Steps | 1. Create the fixture modules of Table 18-1 in their full form, in the test namespace, with `t-` module prefixes and `test_only: true` (D-23). 2. Add test data with synthetic values. 3. Add recorded sample payloads and recorded tool definitions for the three tools. Compute their digests. Add the system-of-record claim and the output variants. 4. Add the tests of Table 18-3. 5. Run the full check suite on the fixture in every pipeline change of the template. |
+| Outputs | A fixture that proves the checks and the runtime contract in any industry |
+| Acceptance | All blocking checks pass on the fixture, including V-26, V-27, V-29, V-37, V-38, V-39, V-40, V-41, and V-42. The tests of Table 18-3 give the expected results. A release build that includes a fixture module fails. |
+
+A domain pack has its own fixture work in its Phase 0 build, for example Stage 5 of the financial-services [Phase 0 build](./domains/financial-services/phase-0-build.md).
 
 ## 24. Definition of done
 
@@ -3184,23 +2716,29 @@ A module is complete for release when all of these are true:
 
 ## 25. References
 
-1. EDM Council, *FIBO Development Process* (maturity and publication levels). https://spec.edmcouncil.org/fibo/page/development-process
-2. EDM Council, *FIBO OWL publications*. https://spec.edmcouncil.org/fibo/fibo_owl.html
-3. OMG, *Commons Ontology Library*. https://www.omg.org/spec/Commons
-4. OMG, *Decision Model and Notation (DMN)*, including FEEL. https://www.omg.org/dmn/
-5. W3C, *OWL 2 Web Ontology Language New Features and Rationale* (punning). https://www.w3.org/TR/owl2-new-features/
-6. W3C, *OWL 2 Profiles*. https://www.w3.org/TR/owl2-profiles/
-7. W3C, *SKOS Reference*. https://www.w3.org/TR/skos-reference/
-8. W3C, *SHACL*. https://www.w3.org/TR/shacl/
-9. W3C, *PROV-O*. https://www.w3.org/TR/prov-o/
-10. W3C Community Group, *RDF Mapping Language (RML)*. https://rml.io/specs/rml/
-11. Model Context Protocol specification. https://modelcontextprotocol.io/specification
-12. OpenAPI Initiative, *OpenAPI Specification*. https://spec.openapis.org/oas/latest.html
-13. Matentzoglu, N., et al., *SSSOM* (2022). https://academic.oup.com/database/article/6591806
-14. ISO 704, *Terminology work – Principles and methods*.
-15. ASD-STE100, *Simplified Technical English*. https://www.asd-ste100.org/
-16. W3C, *Data Catalog Vocabulary (DCAT) – Version 3*. https://www.w3.org/TR/vocab-dcat-3/
-17. Object Management Group, *Business Process Model and Notation (BPMN), Version 2.0.2*. https://www.omg.org/spec/BPMN/2.0.2/
+1. ISO/IEC 21838-2, *Information technology — Top-level ontologies (TLO) — Part 2: Basic Formal Ontology (BFO)*.
+2. ISO/IEC 21838-3, *Information technology — Top-level ontologies (TLO) — Part 3: Descriptive Ontology for Linguistic and Cognitive Engineering (DOLCE)*.
+3. Semantic Arts, *gist*. https://www.semanticarts.com/gist/
+4. Schema.org. https://schema.org/
+5. OMG, *Commons Ontology Library*. https://www.omg.org/spec/Commons
+6. Common Core Ontologies. https://github.com/CommonCoreOntology/CommonCoreOntologies
+7. Industry reference ontologies, for example: EDM Council, *FIBO* (https://spec.edmcouncil.org/fibo/); HL7, *FHIR RDF* (https://hl7.org/fhir/rdf.html); GS1, *Web Vocabulary* (https://www.gs1.org/voc/); Industrial Ontologies Foundry (https://www.industrialontologies.org/).
+8. W3C, *OWL-Time*. https://www.w3.org/TR/owl-time/
+9. OMG, *Decision Model and Notation (DMN)*, including FEEL. https://www.omg.org/dmn/
+10. W3C, *OWL 2 Web Ontology Language New Features and Rationale* (punning). https://www.w3.org/TR/owl2-new-features/
+11. W3C, *OWL 2 Profiles*. https://www.w3.org/TR/owl2-profiles/
+12. W3C, *SKOS Reference*. https://www.w3.org/TR/skos-reference/
+13. W3C, *SHACL*. https://www.w3.org/TR/shacl/
+14. W3C, *PROV-O*. https://www.w3.org/TR/prov-o/
+15. W3C Knowledge Graph Construction Community Group, *RML-Core*, *RML-IO*, and *RML-FNML* (final community group reports). https://w3id.org/rml/core/spec, https://w3id.org/rml/io/spec, https://w3id.org/rml/fnml/spec
+16. Model Context Protocol specification. https://modelcontextprotocol.io/specification
+17. OpenAPI Initiative, *OpenAPI Specification*. https://spec.openapis.org/oas/latest.html
+18. Matentzoglu, N., et al., *SSSOM* (2022). https://academic.oup.com/database/article/6591806
+19. ISO 704, *Terminology work – Principles and methods*.
+20. ASD-STE100, *Simplified Technical English*. https://www.asd-ste100.org/
+21. W3C, *Data Catalog Vocabulary (DCAT) – Version 3*. https://www.w3.org/TR/vocab-dcat-3/
+22. Object Management Group, *Business Process Model and Notation (BPMN), Version 2.0.2*. https://www.omg.org/spec/BPMN/2.0.2/
+23. *YARRRML*. https://rml.io/yarrrml/spec/
 
 ---
 
@@ -3700,26 +3238,20 @@ hint_types: []
 question_slots: []
 ```
 
-**Sub-domain (worked example, test fixture)**
+**Sub-domain (reference fixture)**
 
 ```yaml
-module: t-hwp
+module: t-svc
 test_only: true
 partition: entity-schema
-kind: subdomain
-subdomain_kind: FINER_SUBJECT_AREA
-depth: 1
-iri: "https://onto.example/test/sub/household-wealth-planning/hwp/"
+kind: FINER_SUBJECT_AREA
+iri: "https://onto.example/test/sub/service-subscriptions/svc/"
 version: "0.1.0"
-primary_domain: advice-and-planning
 parents:
-  primary: "https://onto.example/test/dom/planning/fpl/0.1.0/"
+  primary: "https://onto.example/test/dom/agreement/agr/0.1.0/"
   secondary:
-    - "https://onto.example/test/dom/party/hh/0.1.0/"
-    - "https://onto.example/test/dom/account/acct/0.1.0/"
-    - "https://onto.example/test/dom/holdings/hld/0.1.0/"
-    - "https://onto.example/test/dom/tax/tax/0.1.0/"
-steward: "{{sub-domain steward}}"
+    - "https://onto.example/test/dom/party/pty/0.1.0/"
+owner: "{{sub-domain steward}}"
 maturity: Provisional
 ```
 
@@ -3760,35 +3292,28 @@ source: "{{source system and format}}"
 maturity: Provisional
 ```
 
-**Provider binding module (worked example, test fixture)**
+**Provider binding module (reference fixture)**
 
 ```yaml
-module: t-hwpt
+module: t-svct
 test_only: true
 partition: provider-binding
 kind: subdomain-binding
-iri: "https://onto.example/test/bind/example-provider/household-planning/"
+iri: "https://onto.example/test/bind/reference-provider/service-subscriptions/"
 version: "0.1.0"
 subdomains:
-  - "https://onto.example/test/sub/household-wealth-planning/hwp/"
+  - "https://onto.example/test/sub/service-subscriptions/svc/"
 owner: "{{data provider}}"
 imports:
-  - "https://onto.example/test/sub/household-wealth-planning/hwp/0.1.0/"
+  - "https://onto.example/test/sub/service-subscriptions/svc/0.1.0/"
   - "https://onto.example/std/tlv/1.1.0/"
-tools:
-  - CustomerProfile
-  - WealthPlanning
-  - AccountData
-mappings:
-  - mappings/customer-profile.rml.ttl
-  - mappings/wealth-planning.rml.ttl
-  - mappings/account-data.rml.ttl
-mapping_language: "{{PH-15}}"
+maturity: Provisional
+mapping_language: "RML"     # framework default D-42; mappings in YARRRML, released as RML Turtle
 instance_iri_policy: "{{PH-10}}"
 recorded_samples:            # synthetic values only; used by check V-40
-  - samples/customer-profile/*.json
-  - samples/wealth-planning/*.json
-  - samples/account-data/*.json
+  - samples/party-profile/*.json
+  - samples/agreement-list/*.json
+  - samples/agreement-detail/*.json
 recorded_tool_definitions:   # used to compute tlv:schemaDigest
   - definitions/*.json
 ```
@@ -3807,3 +3332,21 @@ uses:
 maturity: Provisional
 test_only: false
 ```
+
+## Appendix F. Portability sample: retail order fulfillment
+
+This short sample shows that the framework patterns work in an industry other than financial services. It is not a domain pack. It has no fixture and no decisions.
+
+**Table F-1. Framework patterns in retail**
+
+| Framework pattern | Retail use |
+|---|---|
+| Core class (Section 7) | `ret:Order` is a `core:Agreement`; `ret:CustomerRole` is a `core:PartyInRole`; `ret:Store` is a `core:Location`; `ret:Product` is a `core:Product` |
+| Industry reference ontology (Section 8) | The GS1 Web Vocabulary, through EXTRACT and ALIGN, for products and identifiers |
+| RTV (Section 9) | `ret:hasOrderLine` specializes `rt:hasPart`; `ret:identifiedByGtin` specializes `rt:identifiedBy` |
+| Business rules (Section 10) | Derivation: the order total is the `crv:Sum` of the line amounts (D-28). Constraint: a line quantity is above zero. Decision: an order is eligible for free shipping when its total is above a parameter. |
+| Reasoning hints (Section 10.4) | Context gap: "the delivery date is not recorded before dispatch". Expansion hint: follow `rt:isPlayedBy` from the customer role to the person. |
+| Tools (Section 11) | `CustomerLookup` (input: loyalty identifier from the session), then `OrderList` (input: customer identifier), then `OrderDetail` (input: order identifiers). A system-of-record claim makes `OrderDetail` the primary source of the order identifier. |
+| Output variants (Section 11.8) | `OrderDetail` gives the payment method only to the assisted channel. |
+| Sub-domain (Section 16) | `ret-click-and-collect` (PRODUCT_FAMILY) specializes the order domain with a collection store and a collection time. |
+| Request context (Section 14.9) | Segment: loyalty tier. Channel: store, web, assisted. Jurisdiction: the country of the store. |

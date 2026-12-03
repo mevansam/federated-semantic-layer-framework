@@ -1,0 +1,16 @@
+Federated Semantic Layer Framework
+Copyright 2026 Mevan Samaratunga
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+The license covers the specifications, the bootstrap-build template, and the
+domain packs. It does not apply to the content that an enterprise makes with
+the template.
+
+Third-party components of the toolkit image keep their own licenses. The
+template generates the list of these components and their licenses
+(Governance and Tooling Design Specification, REQ-LIC-2).
+
+This distribution does not include external ontology files, for example FIBO
+or the OMG Commons Ontology Library. `onto-gov init` gets the pinned releases
+(REQ-LIC-3). FIBO is a trademark of EDM Council, Inc. This distribution is not
+endorsed by the owners of the external ontologies.
