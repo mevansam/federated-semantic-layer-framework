@@ -4,7 +4,7 @@
 
 This folder holds the specifications of a domain-neutral framework for an enterprise ontology-based semantic governance repository. With the framework, an enterprise in any industry builds a federated enterprise ontology, and the automation that validates and governs it under a federated ownership model. The documents follow ASD-STE100 Simplified Technical English.
 
-**Status:** Version 4.0. The documents are drafts for review. Nothing is built. Version 4.0 makes the framework domain-neutral, splits the work into two tracks, defines the common tooling layer, and moves the financial-services content of version 3.2 into a domain pack. No prior content is lost: the [decision register](./decisions.md), Section 5, maps each moved item to its new place.
+**Status:** Version 4.1. The documents are drafts for review. Nothing is built. Version 4.1 adds the agent skills and agents of the template ([agent skills and agents design specification](./agent-skills-design-spec.md)). Version 4.0 makes the framework domain-neutral, splits the work into two tracks, defines the common tooling layer, and moves the financial-services content of version 3.2 into a domain pack. No prior content is lost: the [decision register](./decisions.md), Section 5, maps each moved item to its new place.
 
 ## 1. What the distribution contains
 
@@ -13,7 +13,7 @@ flowchart LR
   subgraph DIST["Distribution: federated-semantic-layer-framework"]
     SPEC["Framework specifications<br/>domain-neutral"]
     DEC["Decision register<br/>framework decisions and<br/>enterprise decision catalog"]
-    BB["bootstrap-build template<br/>tools, CLIs, workflows,<br/>reference adapters (Track A)"]
+    BB["bootstrap-build template<br/>tools, CLIs, workflows,<br/>reference adapters,<br/>agent skills and agents (Track A)"]
     PACK["Domain packs<br/>Phase 0 builds, e.g.<br/>financial services"]
   end
   BB -->|onto-gov init --pack| ENT["Enterprise repository"]
@@ -23,7 +23,7 @@ flowchart LR
 
 - **Framework specifications.** What the model is, how it is governed and tested, and where files live. They are domain-neutral.
 - **Decision register.** The framework decisions with their outcomes, and the decisions that an enterprise makes before each phase.
-- **Bootstrap build plan (Track A).** The one-time build of the bootstrap-build template: the standalone validation tools and CLIs, the workflows with file-based reference adapters, the CI workflows, the standards vocabularies, the draft neutral core, and the reference fixture.
+- **Bootstrap build plan (Track A).** The one-time build of the bootstrap-build template: the standalone validation tools and CLIs, the workflows with file-based reference adapters, the CI workflows, the agent skills and agents, the standards vocabularies, the draft neutral core, and the reference fixture.
 - **Adopter phase guide (Track B).** How one enterprise uses the template, phase by phase, with a generic Phase 0 and a phase plan template.
 - **Domain packs.** The industry decisions and content for Phase 0. The distribution ships the financial-services pack.
 
@@ -41,6 +41,7 @@ Phase 1 and later builds are specific to each enterprise. They are not in the di
 | [governance-tooling-design-spec.md](./governance-tooling-design-spec.md) | How do teams govern, check, build, load, and release the ontology? Which tools, CLIs, workflows, and adapters do this? | Large |
 | [test-design-spec.md](./test-design-spec.md) | How does each module test its meaning, rules, and bindings? | Medium |
 | [repository-design-spec.md](./repository-design-spec.md) | What is the layout of the distribution and of an enterprise repository? Who owns each folder? | Short |
+| [agent-skills-design-spec.md](./agent-skills-design-spec.md) | Which agent skills and agents does the template give? How do they work in Claude Code, Cursor, and GitHub Copilot, and headless in CI? | Medium |
 | [bootstrap-build-plan.md](./bootstrap-build-plan.md) | How is the bootstrap-build template built (Track A)? | Medium |
 | [adopter-phase-guide.md](./adopter-phase-guide.md) | How does an enterprise build its repository, phase by phase (Track B)? | Medium |
 | [domains/financial-services/fs-domain-spec.md](./domains/financial-services/fs-domain-spec.md) | Which foundation, industry ontologies, core extension, domains, baseline rules, and fixture does the financial-services pack give? | Large |
@@ -69,6 +70,14 @@ Phase 1 and later builds are specific to each enterprise. They are not in the di
 - Part G: build order and work packages (WP-Gn), with their Track A and Track B parts.
 - Part H: metrics, roadmap, risks, and the common tooling layer (Section 25): standalone tools and CLIs, workflows, adapters, and the phase gate.
 - Appendices F and G: graph build and load; the decision file schema.
+
+**Agent Skills and Agents Design Specification**
+
+- Ground rules: the CLIs and CI are the gate; skills and agents propose, people decide.
+- Neutral sources of skills and agents, generated for Claude Code, Cursor, and GitHub Copilot; ownership of skills.
+- The contract of each Tier 1 and Tier 2 skill, and the agents that use them.
+- Ontology candidates from source code (SQL, OpenAPI, GraphQL, Protocol Buffers, dbt, Java, Python, JavaScript, and TypeScript).
+- Headless runs in CI (GitHub Actions, Jenkins), and acceptance cases.
 
 **Financial-services domain pack**
 
@@ -171,7 +180,7 @@ Each specification has a table of contents near the top. Use it to jump to a Par
 
 ## 6. Open items that affect all documents
 
-- No framework record is open. The framework owner decided Q25, D-43, D-42, D-44, Q32, and Q26 in the framework decision review of 2026-12-03. Each enterprise decides the records of the enterprise decision catalog (decision register, Section 4) before each phase.
+- The framework owner decided Q25, D-43, D-42, D-44, Q32, and Q26 in the framework decision review of 2026-12-03, and D-45 (agent skills and agents), D-46 (packaging for more than one coding agent), D-47 (headless runs), and D-48 (source types and extractors) in version 4.1. No framework record is open. Each enterprise decides the records of the enterprise decision catalog (decision register, Section 4) before each phase.
 - Every enterprise value stays undecided until the enterprise records it in its decision file. The tools fail closed. They do not use a default that is not in the register.
 - The reference fixture and the pack fixtures are in the reserved namespace `{base}test/`. They never enter a release (D-23).
 - The [open items read-out](./open-items-readout.md) lists the deferred work.

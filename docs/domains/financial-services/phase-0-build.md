@@ -5,7 +5,7 @@
 | Item | Value |
 |---|---|
 | Document | Financial-services Phase 0 build |
-| Version | 4.0 |
+| Version | 4.1 |
 | Status | Draft for review |
 | Scope | Phase 0 of an enterprise repository created with `onto-gov init --pack financial-services`: the decisions that the pack makes, the decisions that the enterprise makes, the stages, and the acceptance conditions |
 | Pack | [Financial Services Domain Pack Specification](./fs-domain-spec.md); [pack decisions](./decisions.yaml) |
@@ -65,8 +65,8 @@ The pack does not decide enterprise values. `onto-gov phase check 0` lists the o
 | Stage | Records |
 |---|---|
 | Stage 0 | PH-01 (base IRI), Q21 (source control, identity, and CI services), PH-04 (partitioning taxonomy source), Q24 (first domain) |
-| Stage 1 | Q23 (access groups for code owners), P-03 (council cadence), Q17 (owner of the use-case register) |
-| Stage 2 | Q22 (build and release locations), Q33 (adapter of each workflow), P-20 (test time budgets) |
+| Stage 1 | Q23 (access groups for code owners), P-03 (council cadence), Q17 (owner of the use-case register), Q36 (coding agents for the agent skills) |
+| Stage 2 | Q22 (build and release locations), Q33 (adapter of each workflow), P-20 (test time budgets), Q35 (sources that agent skills may read and send to a model provider) |
 | Stage 3 | PH-02 (pinned FIBO and Commons releases; the pack names the release that its fixture was tested with), PH-03 (verified FIBO and Commons IRIs), PH-08 (core and core extension definitions), PH-10 (instance IRI policy) |
 | Stage 4 | PH-17 (first lens scheme sources) |
 
@@ -94,6 +94,7 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 2. Register the namespaces and prefixes with the base IRI, including `corefs`.
 3. Charter the council.
 4. Generate the governance configuration (`onto-gov config build`).
+5. Select the coding agents of the developers (Q36). Run `onto-agent render` and commit the generated skill and agent files.
 
 **Exit:** the CI of the repository passes. `onto-gov owners check` passes.
 
@@ -102,6 +103,7 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 1. Run the template self-test in the enterprise CI: the reference fixture and the financial-services fixture pass.
 2. Choose the adapter of each workflow (Q33).
 3. Set the test time budgets (P-20).
+4. Decide which source repositories and documents the agent skills may read, and what may go to a model provider (Q35).
 
 **Exit:** each selected enterprise adapter passes its contract tests.
 

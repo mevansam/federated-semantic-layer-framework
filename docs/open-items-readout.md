@@ -5,9 +5,9 @@
 | Item | Value |
 |---|---|
 | Document | Open items read-out |
-| Version | 4.0 |
+| Version | 4.1 |
 | Status | Draft for review |
-| Scope | The work that version 4.0 of the specification set leaves open: peer-review corrections that are deferred or only partly done, deferred build scope, and gaps in companion documents. Open decisions are in the decision register. |
+| Scope | The work that version 4.1 of the specification set leaves open: peer-review corrections that are deferred or only partly done, deferred build scope, and gaps in companion documents. Open decisions are in the decision register. |
 | Writing standard | ASD-STE100 Simplified Technical English |
 
 ---
@@ -18,7 +18,7 @@ Each item has an owner and the earliest track, stage, or phase that needs it:
 
 | Track or phase | Plan |
 |---|---|
-| Track A, Stages A0 to A10 | [Bootstrap build plan](./bootstrap-build-plan.md) |
+| Track A, Stages A0 to A11 | [Bootstrap build plan](./bootstrap-build-plan.md) |
 | Phase 0 | [Adopter phase guide](./adopter-phase-guide.md), or the Phase 0 build of a domain pack, for example [financial services](./domains/financial-services/phase-0-build.md) |
 | Phase 1 and later | The plan of each enterprise, from the phase plan template of the adopter phase guide |
 
@@ -31,7 +31,7 @@ When an item is closed, remove it from this read-out in the next version of the 
 | Group | Section | Open items |
 |---|---|---|
 | Decisions, questions, parameters, and placeholders | 2 | See the [decision register](./decisions.md) |
-| Peer-review corrections deferred or partly done | 3 | 20 |
+| Peer-review corrections deferred or partly done | 3 | 21 |
 | Scope deferred to later phases | 4 | 10 |
 | Gaps in companion documents and evidence | 5 | 10 |
 
@@ -69,6 +69,7 @@ Findings B1 to m20 come from the peer review of set 12022026-0900. Findings DEF-
 | R4 | WP-G15 (authoring converters) | Build `onto-convert` in Track A. | Framework owner | Track A, Stage A3 |
 | Datatypes (version 3.2) | `xsd:date` approved outside the OWL 2 datatype map; reasoner input transformation; V-42 (D-31, decided) | Test the transformation with the selected reasoners in Track A. | Framework owner | Track A, Stage A2 |
 | Version 4.0 | Framework domain-neutral; financial-services content in the pack; two tracks; common tooling layer; all framework records decided in the framework decision review of 2026-12-03 | Do one editorial pass of the framework examples that still use financial-services terms (they are marked as examples from the pack). | Framework owner | Track A, Stage A0 |
+| Version 4.1 | Agent skills and agents design specification; Stage A10 of the bootstrap build plan; D-45 to D-48 decided | Confirm the discovery folders of Claude Code, Cursor, and GitHub Copilot again before Stage A10 starts, because vendors change them. | Framework owner | Track A, Stage A10 |
 ---
 
 ## 4. Scope deferred to later phases
@@ -101,7 +102,7 @@ Track A builds every tool of the common tooling layer. Phase 0 of an enterprise 
 | G-8 | The first enterprise use cases are not in a register (REQ-UC-1). | The ontology can grow without a business reason. | Council of the enterprise | Phase 1 |
 | G-9 | The draft definitions of the neutral core do not exist yet. | Enterprises confirm them in Phase 0 (PH-08). | Framework owner | Track A, Stage A4 |
 | G-10 | Only one domain pack exists. The retail sample is an illustration, not a pack. | Enterprises in other industries do Phase 0 without a pack. | Framework owner | After Track A |
-| G-11 | The license of the machine-readable files of the OMG Commons Ontology Library release that the financial-services pack pins is not confirmed. FIBO states the MIT license. | A pack release needs the license of each pinned release (Governance REQ-LIC-4). | Framework owner | Track A, Stage A10 |
+| G-11 | The license of the machine-readable files of the OMG Commons Ontology Library release that the financial-services pack pins is not confirmed. FIBO states the MIT license. | A pack release needs the license of each pinned release (Governance REQ-LIC-4). | Framework owner | Track A, Stage A11 |
 ---
 
 ## 6. Source documents

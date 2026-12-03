@@ -5,7 +5,7 @@
 | Item | Value |
 |---|---|
 | Document | Adopter phase guide |
-| Version | 4.0 |
+| Version | 4.1 |
 | Status | Draft for review |
 | Scope | The phases of one enterprise, from Phase 0 to Phase 4: the generic Phase 0, how a domain pack changes it, the phase gate, and the phase plan template for Phase 1 and later |
 | Track | B (D-33). Track A builds the template ([bootstrap build plan](./bootstrap-build-plan.md)). |
@@ -68,6 +68,8 @@ flowchart LR
 
 This guide does not set durations. Program leadership sets them (P-14).
 
+**Agent skills.** In each phase, people can use the agent skills and agents of the template in Claude Code, Cursor, or GitHub Copilot ([Agent skills and agents design specification](./agent-skills-design-spec.md)). For example, `onto-bootstrap` guides the decisions of each Phase 0 stage, `onto-new-subdomain` creates a sub-domain, and `onto-from-code` finds candidates in source code. The skills prepare the work. The checks and the owners still decide. Headless runs in CI start only after the enterprise decides Q34 and Q35.
+
 ## 3. Phase 0 without a domain pack
 
 Use this plan when no domain pack exists for the industry of the enterprise. When a pack exists, use the Phase 0 build of the pack. It follows the same stages and makes some of the decisions.
@@ -91,6 +93,7 @@ Do not create or change content until the owners approve the plan.
 3. Register the namespaces and prefixes with the base IRI (PH-01). The test namespace and the `t-` prefixes are reserved (REQ-NS-5).
 4. Charter the council (P-03).
 5. Generate the governance configuration from the decision file (`onto-gov config build`).
+6. Select the coding agents of the developers (Q36). Run `onto-agent render` and commit the generated skill and agent files.
 
 **Exit:** the CI of the new repository passes. `onto-gov owners check` passes.
 
@@ -99,6 +102,7 @@ Do not create or change content until the owners approve the plan.
 1. Run the template self-test in the enterprise CI: the reference fixture passes.
 2. Choose the adapter of each workflow (Q33). Keep the file-based reference adapters where no enterprise system is needed yet.
 3. Set the test time budgets (P-20).
+4. Decide which source repositories and documents the agent skills may read, and what may go to a model provider (Q35).
 
 **Exit:** each selected enterprise adapter passes its contract tests (REQ-CTL-7).
 

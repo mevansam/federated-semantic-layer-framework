@@ -4,10 +4,10 @@
 | Item | Value |
 |---|---|
 | Document | Enterprise Ontology Governance and Tooling Design Specification |
-| Version | 4.0 |
+| Version | 4.1 |
 | Status | Draft for review. Version 4.0 makes the framework domain-neutral and defines the common tooling layer (Section 25). The financial-services content of version 3.2 is in the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md). |
 | Scope | How teams own, change, check, release, and govern the enterprise ontology, and the tools that do this |
-| Companion documents | Decision register (`decisions.md`); Enterprise Ontology Design Specification v4.0 (the "Ontology Design Specification"); [Bootstrap build plan](./bootstrap-build-plan.md); [Adopter phase guide](./adopter-phase-guide.md); domain packs, for example the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) |
+| Companion documents | Decision register (`decisions.md`); Enterprise Ontology Design Specification v4.1 (the "Ontology Design Specification"); [Agent skills and agents design specification](./agent-skills-design-spec.md); [Bootstrap build plan](./bootstrap-build-plan.md); [Adopter phase guide](./adopter-phase-guide.md); domain packs, for example the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) |
 | Replaces | Enterprise Ontology Governance and Tooling Design Specification v3.2 |
 | Writing standard | ASD-STE100 Simplified Technical English. Technical names keep their standard form. |
 
@@ -1566,6 +1566,8 @@ The common tooling layer is the set of tools, CLIs, and workflows that every ent
 - **Standalone validation tools.** They need only the repository and the toolkit image. They run the same way on a laptop and in CI. The template ships all of them.
 - **Workflows that need enterprise systems.** They route work, notify people, publish, and load. Each one reaches enterprise systems only through an adapter. The template ships a file-based reference adapter for each adapter, so that every workflow runs end to end before an enterprise system is connected (D-36).
 
+The template also ships agent skills and agents that help people use the layer, in Claude Code, Cursor, and GitHub Copilot, and headless in CI. They prepare work and call the CLIs. They do not replace a check or a decision. The [Agent skills and agents design specification](./agent-skills-design-spec.md) defines them (D-45 to D-48).
+
 ```mermaid
 flowchart LR
   subgraph REPO["Enterprise repository from the template"]
@@ -1629,6 +1631,7 @@ The CLIs are one Python package with one entry point for each command group (D-3
 | `onto-impact` | Impact analysis | `analyze <change>` | Consumer and dependency impact from the registry (Section 16) | WP-G8 |
 | `onto-release` | Release assembly | `assemble`, `verify` | Release contents (Section 9.3), consistency (REQ-REL-1), agent views; signing and publication through adapters | WP-G11 |
 | `onto-docs` | Documentation | `build` | Static documentation site from the release | WP-G12 |
+| `onto-agent` | Agent skills and agents | `render`, `run --skill <name> [--trigger <trigger>]`, `eval --skill <name> [--runner <runner>]` | Generates the skill and agent files of each coding agent that the enterprise selects (Q36) from `source/skills/` and `source/agents/`; runs a skill headless with a deterministic input bundle and output validation; runs the acceptance cases of a skill (Agent skills and agents design specification, Sections 6 to 8) | Bootstrap build plan Stage A10 |
 
 **Table 25-2. Toolkit image content (D-35, D-43).** Stage A1 of the bootstrap build pins the exact version of each component in a lock file (REQ-CTL-4). An enterprise can replace a component only through an override with an ODR, and the replacement must pass the template self-test.
 
@@ -1641,6 +1644,7 @@ The CLIs are one Python package with one entry point for each command group (D-3
 | Embedded graph store | Oxigraph |
 | Expressions and decisions | FEEL-Scala (parse, subset check, evaluation of test vectors; the enterprise function library is added as custom functions, Q5) and DMN-Scala (parse and validate DMN files) |
 | Digest | SHA-256 over JSON canonicalized by RFC 8785 (Q-O15) |
+| Source extractors for `onto-from-code` (D-48) | `sqlglot` (SQL DDL); `graphql-core` (GraphQL); `protoc` and the `protobuf` library (Protocol Buffers); `tree-sitter` with the Java, JavaScript, and TypeScript grammars; the Python `ast` module; template readers for Prisma, OpenAPI, JSON Schema, and dbt; `detect-secrets` (secret scan) |
 
 ### 25.3 Workflows that need enterprise systems
 
@@ -1659,6 +1663,7 @@ The CLIs are one Python package with one entry point for each command group (D-3
 | Graph load and promotion | Integration build, release | Load the named graphs, run GL checks, promote | Triple store | The embedded store in `build/graph/` | WP-G13 |
 | Documentation publication | Release | Build and publish the site | Portal hosting | The folder `build/docs/` | WP-G12 |
 | AI-assisted detection | Integration build | Propose findings with evidence; owners decide | LLM service | Off. Only deterministic detection runs. | WP-G7 |
+| Headless agent runs | Pull request, integration build, runtime signal, schedule, external release, taxonomy change, release candidate, new template version (Agent skills and agents design specification, Section 7.2) | Prepare the input bundle; skip when a run on the same bundle exists; run the skill through the runner adapter; validate the output; post the comment, open a draft pull request through the bot identity, or write the work item | AI runner, source control, work tracking | Off. No headless run until the enterprise selects a runner (Q34). | Bootstrap build plan Stage A10 |
 | Runtime feedback intake | Runtime signal (Section 20.2) | Create work items | Runtime feedback | JSON Lines files in `inbox/runtime-feedback/` | WP-G9 |
 
 ### 25.4 Adapter interfaces
@@ -1681,6 +1686,7 @@ The CLIs are one Python package with one entry point for each command group (D-3
 | Triple store | Load, swap, query, and drop named graphs | Embedded store | Enterprise triple store (P-17) |
 | Portal hosting | Publish a static site | `build/docs/` | Enterprise portal |
 | LLM service | Ask a model for candidate findings | None (off) | Enterprise model gateway |
+| AI runner | Run a skill headless with an input bundle and a model; return the output | None (off) | Claude Code, Cursor CLI, or GitHub Copilot CLI with the model of the enterprise (Q34), in a runner image that the enterprise builds from the template recipe |
 | Runtime feedback | Read runtime signals | `inbox/runtime-feedback/` | Runtime platform |
 
 **REQ-CTL-7.** Each adapter interface SHALL have a contract test suite in the template. A new enterprise adapter SHALL pass the same contract tests as the reference adapter before the configuration selects it.
@@ -1693,6 +1699,7 @@ The CLIs are one Python package with one entry point for each command group (D-3
 | The bootstrap-build template: CLIs, toolkit image definition, CI workflows, reference adapters, adapter contract tests, standards vocabularies, draft neutral core, reference fixture, decision catalog | Enterprise adapters |
 | Domain packs with their Phase 0 builds, for example the financial-services pack | Phase 1 and later builds, which are specific to each enterprise |
 | The adopter phase guide and the phase plan template | Enterprise parameter values and decisions |
+| The agent skills and agents of the template, and the skills for framework maintainers | Enterprise skills and agents |
 
 **Licensing (Q32)**
 
@@ -1733,9 +1740,11 @@ An enterprise repository starts as a copy of the template. A repository made fro
 
 | Class | Content | Changed by |
 |---|---|---|
-| Template-owned | `source/`, the CI workflows, the decision catalog, the schemas, and the tests of the template | `onto-gov upgrade` only |
-| Pack-owned | The core extension of the pack (`core-{pack}/`), the pack fixture (`fixtures/{pack}/`), and the external releases that the pack pins in `vendor/` | `onto-gov upgrade --pack-version` only |
-| Enterprise-owned | All other content, for example `semantic-model/` content, `governance/decisions.yaml`, the owners, the ODRs, `docs/`, and `registries/` | The enterprise, through pull requests |
+| Template-owned | `source/` (including the template skill and agent sources `source/skills/onto-*` and `source/agents/onto-*`), the CI workflows, the decision catalog, the schemas, the tests of the template, and `AGENTS.md` | `onto-gov upgrade` only |
+| Pack-owned | The core extension of the pack (`core-{pack}/`), the pack fixture (`fixtures/{pack}/`), the external releases that the pack pins in `vendor/`, and the pack skill sources (`source/skills/{pack}-*/`) | `onto-gov upgrade --pack-version` only |
+| Enterprise-owned | All other content, for example `semantic-model/` content, `governance/decisions.yaml`, the owners, the ODRs, `docs/`, `registries/`, and `extensions/` (for example enterprise extractors) | The enterprise, through pull requests |
+
+The skill and agent folders of the coding agents (`.claude/`, `.cursor/`, `.agents/`, `.github/skills/`, `.github/agents/`) are generated from the sources by `onto-agent render`. They have no class of their own: nobody edits them, and the render after an upgrade regenerates them (agent skills REQ-PKG-5).
 
 **REQ-UPG-1.** The file `governance/template.lock` SHALL record the template version, the pack and its version, and a digest of each template-owned and pack-owned file. `onto-gov init` creates it. `onto-gov upgrade` updates it. Nobody edits it by hand.
 
@@ -1769,7 +1778,7 @@ The enterprise chooses when it upgrades. The release notes state which template 
 12. *Data Mesh: a Systematic Gray Literature Review* (federated computational governance) (2023). https://arxiv.org/pdf/2304.01062
 13. Model Context Protocol specification. https://modelcontextprotocol.io/specification
 14. ASD-STE100, *Simplified Technical English*. https://www.asd-ste100.org/
-15. Enterprise Ontology Design Specification v4.0 (companion).
+15. Enterprise Ontology Design Specification v4.1 (companion).
 16. pySHACL. https://github.com/RDFLib/pySHACL
 17. RDFLib. https://github.com/RDFLib/rdflib
 18. Morph-KGC (RML processor). https://github.com/morph-kgc/morph-kgc
@@ -1781,6 +1790,7 @@ The enterprise chooses when it upgrades. The release notes state which template 
 24. OWL-RL (`owlrl`). https://github.com/RDFLib/OWL-RL
 25. FEEL-Scala. https://github.com/camunda/feel-scala
 26. DMN-Scala. https://github.com/camunda/dmn-scala
+27. Agent Skills and Agents Design Specification v4.1 (companion).
 
 ---
 
@@ -2575,7 +2585,7 @@ The enterprise decision file is the source of truth for enterprise decision outc
 
 ```yaml
 # governance/decisions.yaml
-framework_version: "4.0"
+framework_version: "4.1"
 template_version: "{{template version}}"   # also in governance/template.lock (REQ-UPG-1)
 pack: financial-services            # or "none"
 pack_version: "{{pack version}}"

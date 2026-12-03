@@ -5,7 +5,7 @@
 | Item | Value |
 |---|---|
 | Document | Decision register |
-| Version | 4.0 |
+| Version | 4.1 |
 | Status | Draft for review |
 | Scope | The framework decisions with their outcomes, the framework defaults that an enterprise may override, the open framework questions, and the catalog of enterprise decisions for each build phase |
 | Writing standard | ASD-STE100 Simplified Technical English |
@@ -18,16 +18,16 @@
 - [2. Summary](#2-summary)
 - [3. Framework decisions](#3-framework-decisions)
   - [3.1 Decided framework decisions](#31-decided-framework-decisions)
-    - [D-01](#d-01-canonical-and-sub-domain-ontologies) · [D-02](#d-02-sub-domain-extension-and-depth) · [D-03](#d-03-rule-instances-are-the-source-of-truth) · [D-04](#d-04-one-partitioning-taxonomy) · [D-05](#d-05-ownership-of-the-standards-layer) · [D-06](#d-06-standards-team-and-council-are-separate) · [D-07](#d-07-five-business-rule-kinds) · [D-08](#d-08-order-of-deliverables) · [D-09](#d-09-sub-domains-are-the-line-of-sight-to-data-providers) · [D-10](#d-10-tool-vocabulary-in-the-standards-layer) · [D-11](#d-11-business-rules-and-reasoning-hints) · [D-12](#d-12-operand-scopes-for-formula-inputs) · [D-13](#d-13-working-abox-for-each-question) · [D-14](#d-14-product-domain-views-and-binding-storage) · [D-15](#d-15-request-context-taxonomy-family) · [D-16](#d-16-output-variants-of-a-tool) · [D-17](#d-17-entitlement-boundary) · [D-18](#d-18-tool-descriptors-and-hints-are-governed-items) · [D-19](#d-19-one-governance-configuration-that-fails-closed) · [D-20](#d-20-output-variants-and-context-schemes-are-governed-items) · [D-21](#d-21-tool-definition-digest) · [D-22](#d-22-obqc-is-a-secondary-control) · [D-23](#d-23-reserved-test-namespace-for-fixtures) · [D-24](#d-24-context-schemes-have-the-reference-role) · [D-25](#d-25-binding-iri-space) · [D-26](#d-26-variant-selection-before-the-call-plan) · [D-27](#d-27-concept-valued-jurisdiction-on-rules) · [D-28](#d-28-aggregation-in-formula-inputs) · [D-29](#d-29-rule-output-dependency-order) · [D-30](#d-30-owl-2-profile-split-of-modules) · [D-31](#d-31-datatypes-outside-the-owl-2-datatype-map) · [D-T1](#d-t1-owners-write-competency-questions) · [D-T2](#d-t2-sub-domains-re-run-inherited-parent-tests) · [D-T3](#d-t3-reasoning-profile-for-pull-requests) · [D-T4](#d-t4-one-enterprise-test-runner) · [D-T5](#d-t5-coverage-thresholds-are-parameters) · [Q1](#q1-relaxation-of-canonical-rules) · [Q2](#q2-approval-of-rule-instance-changes) · [Q3](#q3-rule-changes-that-need-compliance-approval) · [Q5](#q5-formula-language) · [Q6](#q6-authoring-tools-for-rule-owners) · [Q7](#q7-security-policy-code-as-linked-policy-rules) · [Q8](#q8-release-cadence-and-lanes) · [Q10](#q10-repository-model) · [Q11](#q11-registry-product) · [Q12](#q12-repositories-for-sub-domains) · [Q13](#q13-sources-that-serve-a-whole-canonical-scope) · [Q15](#q15-owner-of-tool-registry-links) · [Q16](#q16-source-of-truth-for-metric-definitions) · [Q25](#q25-governance-metadata-model-requirements) · [Q-O3](#q-o3-new-rtv-relationship-types) · [Q-O4](#q-o4-core-iris-or-external-iris-in-domains) · [Q-O6](#q-o6-instance-iri-policy-model) · [Q-O9](#q-o9-place-of-answer-templates) · [Q-O11](#q-o11-response-when-the-context-is-unknown) · [Q-O13](#q-o13-approval-of-output-variants) · [Q-O14](#q-o14-product-domain-view-format) · [Q-O15](#q-o15-digest-input-of-a-tool-definition) · [Q-T1](#q-t1-format-of-table-results) · [Q-T2](#q-t2-reasoner-products) · [Q-T3](#q-t3-masked-real-values-in-recorded-responses) · [Q-T4](#q-t4-when-the-mutation-check-runs) · [Q-T5](#q-t5-generator-unit-tests) · [D-32](#d-32-three-layers-of-external-ontologies) · [D-33](#d-33-two-tracks) · [D-34](#d-34-decision-file-odrs-and-phase-gate) · [D-35](#d-35-toolchain) · [D-36](#d-36-adapters-with-file-based-reference-implementations) · [D-37](#d-37-distribution-and-ci) · [D-38](#d-38-domain-packs-and-the-scope-of-the-distribution) · [D-39](#d-39-neutral-core-and-core-extensions) · [D-40](#d-40-reference-fixture-and-domain-samples) · [D-41](#d-41-baseline-rules-of-a-domain-pack) · [Q32](#q32-license-of-the-distribution) · [Q26](#q26-merge-of-facts-across-sub-domains)
+    - [D-01](#d-01-canonical-and-sub-domain-ontologies) · [D-02](#d-02-sub-domain-extension-and-depth) · [D-03](#d-03-rule-instances-are-the-source-of-truth) · [D-04](#d-04-one-partitioning-taxonomy) · [D-05](#d-05-ownership-of-the-standards-layer) · [D-06](#d-06-standards-team-and-council-are-separate) · [D-07](#d-07-five-business-rule-kinds) · [D-08](#d-08-order-of-deliverables) · [D-09](#d-09-sub-domains-are-the-line-of-sight-to-data-providers) · [D-10](#d-10-tool-vocabulary-in-the-standards-layer) · [D-11](#d-11-business-rules-and-reasoning-hints) · [D-12](#d-12-operand-scopes-for-formula-inputs) · [D-13](#d-13-working-abox-for-each-question) · [D-14](#d-14-product-domain-views-and-binding-storage) · [D-15](#d-15-request-context-taxonomy-family) · [D-16](#d-16-output-variants-of-a-tool) · [D-17](#d-17-entitlement-boundary) · [D-18](#d-18-tool-descriptors-and-hints-are-governed-items) · [D-19](#d-19-one-governance-configuration-that-fails-closed) · [D-20](#d-20-output-variants-and-context-schemes-are-governed-items) · [D-21](#d-21-tool-definition-digest) · [D-22](#d-22-obqc-is-a-secondary-control) · [D-23](#d-23-reserved-test-namespace-for-fixtures) · [D-24](#d-24-context-schemes-have-the-reference-role) · [D-25](#d-25-binding-iri-space) · [D-26](#d-26-variant-selection-before-the-call-plan) · [D-27](#d-27-concept-valued-jurisdiction-on-rules) · [D-28](#d-28-aggregation-in-formula-inputs) · [D-29](#d-29-rule-output-dependency-order) · [D-30](#d-30-owl-2-profile-split-of-modules) · [D-31](#d-31-datatypes-outside-the-owl-2-datatype-map) · [D-T1](#d-t1-owners-write-competency-questions) · [D-T2](#d-t2-sub-domains-re-run-inherited-parent-tests) · [D-T3](#d-t3-reasoning-profile-for-pull-requests) · [D-T4](#d-t4-one-enterprise-test-runner) · [D-T5](#d-t5-coverage-thresholds-are-parameters) · [Q1](#q1-relaxation-of-canonical-rules) · [Q2](#q2-approval-of-rule-instance-changes) · [Q3](#q3-rule-changes-that-need-compliance-approval) · [Q5](#q5-formula-language) · [Q6](#q6-authoring-tools-for-rule-owners) · [Q7](#q7-security-policy-code-as-linked-policy-rules) · [Q8](#q8-release-cadence-and-lanes) · [Q10](#q10-repository-model) · [Q11](#q11-registry-product) · [Q12](#q12-repositories-for-sub-domains) · [Q13](#q13-sources-that-serve-a-whole-canonical-scope) · [Q15](#q15-owner-of-tool-registry-links) · [Q16](#q16-source-of-truth-for-metric-definitions) · [Q25](#q25-governance-metadata-model-requirements) · [Q-O3](#q-o3-new-rtv-relationship-types) · [Q-O4](#q-o4-core-iris-or-external-iris-in-domains) · [Q-O6](#q-o6-instance-iri-policy-model) · [Q-O9](#q-o9-place-of-answer-templates) · [Q-O11](#q-o11-response-when-the-context-is-unknown) · [Q-O13](#q-o13-approval-of-output-variants) · [Q-O14](#q-o14-product-domain-view-format) · [Q-O15](#q-o15-digest-input-of-a-tool-definition) · [Q-T1](#q-t1-format-of-table-results) · [Q-T2](#q-t2-reasoner-products) · [Q-T3](#q-t3-masked-real-values-in-recorded-responses) · [Q-T4](#q-t4-when-the-mutation-check-runs) · [Q-T5](#q-t5-generator-unit-tests) · [D-32](#d-32-three-layers-of-external-ontologies) · [D-33](#d-33-two-tracks) · [D-34](#d-34-decision-file-odrs-and-phase-gate) · [D-35](#d-35-toolchain) · [D-36](#d-36-adapters-with-file-based-reference-implementations) · [D-37](#d-37-distribution-and-ci) · [D-38](#d-38-domain-packs-and-the-scope-of-the-distribution) · [D-39](#d-39-neutral-core-and-core-extensions) · [D-40](#d-40-reference-fixture-and-domain-samples) · [D-41](#d-41-baseline-rules-of-a-domain-pack) · [Q32](#q32-license-of-the-distribution) · [Q26](#q26-merge-of-facts-across-sub-domains) · [D-45](#d-45-agent-skills-and-agents-in-the-template)
   - [3.2 Framework defaults](#32-framework-defaults)
-    - [Q4](#q4-lens-taxonomies-of-version-1) · [Q19](#q19-reasoner-for-the-fast-profile) · [Q-O12](#q-o12-jurisdiction-scheme-and-iso-3166) · [D-42](#d-42-payload-mapping-language) · [D-43](#d-43-toolkit-components) · [D-44](#d-44-template-versioning-and-upgrade)
+    - [Q4](#q4-lens-taxonomies-of-version-1) · [Q19](#q19-reasoner-for-the-fast-profile) · [Q-O12](#q-o12-jurisdiction-scheme-and-iso-3166) · [D-42](#d-42-payload-mapping-language) · [D-43](#d-43-toolkit-components) · [D-44](#d-44-template-versioning-and-upgrade) · [D-46](#d-46-packaging-for-more-than-one-coding-agent) · [D-47](#d-47-headless-runs-in-ci) · [D-48](#d-48-source-types-and-extractors-of-onto-from-code)
   - [3.3 Open framework questions](#33-open-framework-questions)
     - 
 - [4. Enterprise decision catalog](#4-enterprise-decision-catalog)
   - [4.1 Phase 0](#41-phase-0)
-    - [Q29](#q29-domain-pack) · [Q27](#q27-foundation-ontology) · [PH-01](#ph-01-enterprise-base-iri) · [Q21](#q21-source-control-identity-and-ci-services) · [Q23](#q23-access-control-groups-for-code-owners) · [P-03](#p-03-council-meeting-cadence) · [Q17](#q17-owner-of-the-use-case-register) · [Q22](#q22-build-and-release-locations) · [Q33](#q33-adapter-of-each-workflow) · [P-20](#p-20-test-time-budgets) · [PH-02](#ph-02-pinned-external-releases) · [PH-03](#ph-03-verified-external-iris) · [PH-08](#ph-08-core-and-core-extension-definitions) · [PH-10](#ph-10-instance-iri-policy) · [Q28](#q28-industry-reference-ontologies) · [Q30](#q30-core-extension) · [PH-04](#ph-04-partitioning-taxonomy-source) · [PH-17](#ph-17-intent-capability-journey-and-data-concept-scheme-sources-and-owners) · [Q24](#q24-first-domain)
+    - [Q29](#q29-domain-pack) · [Q27](#q27-foundation-ontology) · [PH-01](#ph-01-enterprise-base-iri) · [Q21](#q21-source-control-identity-and-ci-services) · [Q23](#q23-access-control-groups-for-code-owners) · [P-03](#p-03-council-meeting-cadence) · [Q17](#q17-owner-of-the-use-case-register) · [Q36](#q36-coding-agents-for-the-agent-skills) · [Q22](#q22-build-and-release-locations) · [Q33](#q33-adapter-of-each-workflow) · [P-20](#p-20-test-time-budgets) · [Q35](#q35-sources-that-agent-skills-may-read-and-send-to-a-model-provider) · [PH-02](#ph-02-pinned-external-releases) · [PH-03](#ph-03-verified-external-iris) · [PH-08](#ph-08-core-and-core-extension-definitions) · [PH-10](#ph-10-instance-iri-policy) · [Q28](#q28-industry-reference-ontologies) · [Q30](#q30-core-extension) · [PH-04](#ph-04-partitioning-taxonomy-source) · [PH-17](#ph-17-intent-capability-journey-and-data-concept-scheme-sources-and-owners) · [Q24](#q24-first-domain)
   - [4.2 Phase 1](#42-phase-1)
-    - [Q9](#q9-domain-register) · [Q31](#q31-adoption-of-the-baseline-rule-types) · [Q-O8](#q-o8-monetary-and-quantity-attributes) · [Q18](#q18-lineage-for-risk-and-regulatory-reporting) · [PH-05](#ph-05-domain-list-and-domain-owners) · [PH-06](#ph-06-canonical-ontologies-per-domain) · [PH-07](#ph-07-sub-domains-per-domain) · [PH-09](#ph-09-enterprise-function-library) · [PH-11](#ph-11-authorization-scope-names) · [PH-12](#ph-12-reference-scheme-content) · [PH-13](#ph-13-supported-languages) · [PH-14](#ph-14-mcp-server-registry) · [PH-16](#ph-16-product-domain-views-and-owners) · [PH-18](#ph-18-approved-data-catalog-enterprise-data-model-metadata-source-and-dcat-exchange-profile) · [PH-19](#ph-19-context-scheme-sources-and-owners-segment-channel-jurisdiction) · [P-01](#p-01-enterprise-release-cadence) · [P-02](#p-02-release-cut-off-point) · [P-04](#p-04-forum-cadences) · [P-05](#p-05-expedited-review-response-time) · [P-07](#p-07-publication-objection-window) · [P-08](#p-08-minimum-provisional-period) · [P-09](#p-09-minimum-deprecation-period) · [P-10](#p-10-minimum-test-cases-per-rule-type) · [P-12](#p-12-standards-review-cadence) · [P-13](#p-13-metric-targets) · [P-14](#p-14-phase-durations) · [P-15](#p-15-taxonomy-refresh-cadences) · [P-16](#p-16-maximum-expansion-rounds) · [P-17](#p-17-triple-store) · [P-18](#p-18-taxonomy-to-ontology-mapping-predicate) · [P-19](#p-19-test-coverage-thresholds) · [P-21](#p-21-context-combination-limit) · [P-22](#p-22-obqc-rule-thresholds) · [P-23](#p-23-intent-selection-threshold)
+    - [Q9](#q9-domain-register) · [Q31](#q31-adoption-of-the-baseline-rule-types) · [Q-O8](#q-o8-monetary-and-quantity-attributes) · [Q18](#q18-lineage-for-risk-and-regulatory-reporting) · [PH-05](#ph-05-domain-list-and-domain-owners) · [PH-06](#ph-06-canonical-ontologies-per-domain) · [PH-07](#ph-07-sub-domains-per-domain) · [PH-09](#ph-09-enterprise-function-library) · [PH-11](#ph-11-authorization-scope-names) · [PH-12](#ph-12-reference-scheme-content) · [PH-13](#ph-13-supported-languages) · [PH-14](#ph-14-mcp-server-registry) · [PH-16](#ph-16-product-domain-views-and-owners) · [PH-18](#ph-18-approved-data-catalog-enterprise-data-model-metadata-source-and-dcat-exchange-profile) · [PH-19](#ph-19-context-scheme-sources-and-owners-segment-channel-jurisdiction) · [P-01](#p-01-enterprise-release-cadence) · [P-02](#p-02-release-cut-off-point) · [P-04](#p-04-forum-cadences) · [P-05](#p-05-expedited-review-response-time) · [P-07](#p-07-publication-objection-window) · [P-08](#p-08-minimum-provisional-period) · [P-09](#p-09-minimum-deprecation-period) · [P-10](#p-10-minimum-test-cases-per-rule-type) · [P-12](#p-12-standards-review-cadence) · [P-13](#p-13-metric-targets) · [P-14](#p-14-phase-durations) · [P-15](#p-15-taxonomy-refresh-cadences) · [P-16](#p-16-maximum-expansion-rounds) · [P-17](#p-17-triple-store) · [P-18](#p-18-taxonomy-to-ontology-mapping-predicate) · [P-19](#p-19-test-coverage-thresholds) · [P-21](#p-21-context-combination-limit) · [P-22](#p-22-obqc-rule-thresholds) · [P-23](#p-23-intent-selection-threshold) · [Q34](#q34-headless-agent-runs)
   - [4.3 Phase 2 and later](#43-phase-2-and-later)
     - [P-06](#p-06-finding-response-times) · [P-11](#p-11-ai-detector-review)
 - [5. Moved, merged, and renumbered identifiers](#5-moved-merged-and-renumbered-identifiers)
@@ -83,8 +83,8 @@ This register has two parts.
 
 | Kind | Decided | Needs review | Open | Total |
 |---|---|---|---|---|
-| Framework decisions | 75 | 0 | 0 | 75 |
-| Framework defaults | 6 | 0 | 0 | 6 |
+| Framework decisions | 76 | 0 | 0 | 76 |
+| Framework defaults | 9 | 0 | 0 | 9 |
 | Framework questions | 0 | 0 | 0 | 0 |
 
 **Framework records that need the framework owner**
@@ -96,8 +96,8 @@ None. The framework owner decided every framework record in the framework decisi
 
 | Phase | Critical | High | Medium | Low | Total |
 |---|---|---|---|---|---|
-| Phase 0 | 4 | 15 | 0 | 0 | 19 |
-| Phase 1 | 0 | 0 | 34 | 0 | 34 |
+| Phase 0 | 4 | 16 | 1 | 0 | 21 |
+| Phase 1 | 0 | 0 | 35 | 0 | 35 |
 | Phase 2 and later | 0 | 0 | 0 | 2 | 2 |
 
 ---
@@ -185,6 +185,7 @@ These decisions are required for every enterprise. They come from the decisions 
 | [D-41](#d-41-baseline-rules-of-a-domain-pack) | Baseline rules of a domain pack |
 | [Q32](#q32-license-of-the-distribution) | License of the distribution |
 | [Q26](#q26-merge-of-facts-across-sub-domains) | Merge of facts across sub-domains |
+| [D-45](#d-45-agent-skills-and-agents-in-the-template) | Agent skills and agents in the template |
 
 
 #### D-01 Canonical and sub-domain ontologies
@@ -1029,6 +1030,17 @@ These decisions are required for every enterprise. They come from the decisions 
 | Specified in | [Ontology 11.4](./ontology-design-spec.md#114-requirements) (REQ-TLV-15); [Ontology 11.6](./ontology-design-spec.md#116-how-an-agent-builds-the-working-abox); [Ontology 16.6](./ontology-design-spec.md#166-provider-binding-module-the-line-of-sight-to-data-providers) (REQ-LOS-3, REQ-LOS-7); [Governance 12.6](./governance-tooling-design-spec.md#126-checks-for-tool-safety-fixtures-and-data-conformance) (V-40); [Governance 13.1](./governance-tooling-design-spec.md#131-finding-types) (C-XSC); [FS pack 9](./domains/financial-services/fs-domain-spec.md#9-worked-example-household-wealth-planning) |
 | Source | Peer review of set 12022026-1302, Risk 3; owner answer, framework decision review of 2026-12-03 |
 
+#### D-45 Agent skills and agents in the template
+
+| Field | Value |
+|---|---|
+| Type | Framework decision |
+| Status | Decided |
+| Decision | The template distributes the agent skills and agents of Tier 1 and Tier 2 (Agent skills and agents design specification, Sections 4 and 6). They help people use the common tooling layer. They prepare work and call the CLIs; the checks and the owners decide (REQ-AI-1 to REQ-AI-8). Skills for framework maintainers stay in the distribution repository. |
+| Rationale | Much governance work is still manual: Phase 0 decisions, modeling, tool binding, review, and triage. Skills give each enterprise the same tested procedures, and agents give each role a limited write scope. |
+| Specified in | [Agent skills 2](./agent-skills-design-spec.md#2-ground-rules); [Agent skills 4](./agent-skills-design-spec.md#4-skill-catalog); [Agent skills 6](./agent-skills-design-spec.md#6-agents); [Bootstrap build plan Stage A10](./bootstrap-build-plan.md#stage-a10-agent-skills-and-agents) |
+| Source | Owner answers, 2026-12-03 (Tier 1 and Tier 2) |
+
 ### 3.2 Framework defaults
 
 A framework default applies to every enterprise until the enterprise overrides it in its decision file, with an ODR (REQ-GATE-3).
@@ -1041,6 +1053,9 @@ A framework default applies to every enterprise until the enterprise overrides i
 | [D-42](#d-42-payload-mapping-language) | Payload mapping language | Decided |
 | [D-43](#d-43-toolkit-components) | Toolkit components | Decided |
 | [D-44](#d-44-template-versioning-and-upgrade) | Template versioning and upgrade | Decided |
+| [D-46](#d-46-packaging-for-more-than-one-coding-agent) | Packaging for more than one coding agent | Decided |
+| [D-47](#d-47-headless-runs-in-ci) | Headless runs in CI | Decided |
+| [D-48](#d-48-source-types-and-extractors-of-onto-from-code) | Source types and extractors of onto-from-code | Decided |
 
 
 #### Q4 Lens taxonomies of version 1
@@ -1117,13 +1132,59 @@ A framework default applies to every enterprise until the enterprise overrides i
 | Type | Framework default |
 | Status | Decided |
 | Criticality | High |
-| Needed by | Track A, Stage A10 |
+| Needed by | Track A, Stage A11 |
 | Owner | Framework owner |
 | Default | Four versions (Governance Table 25-5): the framework (MAJOR.MINOR), the template and each domain pack (semantic versioning, each stating what it supports), and the toolkit image (same version as the template). Every file of an enterprise repository is template-owned, pack-owned, or enterprise-owned (Table 25-6); `governance/template.lock` records the versions and a digest of each template-owned and pack-owned file. `onto-gov upgrade --to <version> [--pack-version <version>]` replaces only template-owned files (and pack-owned files on request), applies the migration steps of each major version in order, stops on a locally changed template-owned file, and opens one pull request. A new check is advisory in a minor release and blocking only in a major release. A new catalog record for a phase that already passed its gate opens a work item and does not block CI. The release notes state the supported template versions; the specification sets no support period. |
 | Override | An enterprise chooses when it upgrades, and may make a new check blocking earlier. It cannot change the versioning scheme or the file ownership classes. |
 | Rationale | A repository made from a GitHub template repository has its own history, so Git cannot merge template changes. The ownership classes and the lock file let the upgrade change tool files without touching enterprise content. The advisory-first rule and the phase rule keep an upgrade from breaking a running enterprise. |
-| Specified in | [Governance 25.7](./governance-tooling-design-spec.md#257-template-versions-and-upgrade) (REQ-UPG-1 to REQ-UPG-7); [Governance Appendix G](./governance-tooling-design-spec.md#appendix-g-decision-file-schema); [Repository layout](./repository-design-spec.md#enterprise-repository-layout); [Bootstrap build plan Stage A10](./bootstrap-build-plan.md#stage-a10-template-release) |
+| Specified in | [Governance 25.7](./governance-tooling-design-spec.md#257-template-versions-and-upgrade) (REQ-UPG-1 to REQ-UPG-7); [Governance Appendix G](./governance-tooling-design-spec.md#appendix-g-decision-file-schema); [Repository layout](./repository-design-spec.md#enterprise-repository-layout); [Bootstrap build plan Stage A11](./bootstrap-build-plan.md#stage-a11-template-release) |
 | Source | Version 4.0 proposal; owner answer, framework decision review of 2026-12-03 |
+
+#### D-46 Packaging for more than one coding agent
+
+| Field | Value |
+|---|---|
+| Type | Framework default |
+| Status | Decided |
+| Criticality | High |
+| Needed by | Track A, Stage A10 |
+| Owner | Framework owner |
+| Default | Neutral sources: skills in `source/skills/<name>/` (Agent Skills format, portable fields only) and agents in `source/agents/<name>.md`. `onto-agent render` generates the skill and agent files of each coding agent that the enterprise selects (Q36), in the folders of `source/agents/targets.yaml`: for example `.claude/` for Claude Code, `.cursor/` for Cursor, and `.github/skills/` and `.github/agents/` for GitHub Copilot. Each selected coding agent finds exactly one copy of each skill and agent (REQ-PKG-3). Generated files are committed and never edited; `governance/agents.lock` records them. `AGENTS.md` is the only instruction file; a `CLAUDE.md` that imports it is generated only when an enterprise records in Q36 that its Claude Code setup does not read `AGENTS.md`. |
+| Override | The enterprise selects its coding agents in Q36. It cannot change the rendering rules. |
+| Rationale | The owner requires that the skills work in Claude Code, Cursor (any model, for example Grok), and GitHub Copilot, with one neutral source generated for each tool, and `AGENTS.md` as the instruction file because the tools converge on it. Coding agents also read the folders of other coding agents, so the render selects the folders that give each selected coding agent exactly one copy. Vendor folders are data in `targets.yaml`, so a vendor change is a data change. |
+| Specified in | [Agent skills 3](./agent-skills-design-spec.md#3-packaging-for-more-than-one-coding-agent) (REQ-PKG-1 to REQ-PKG-7); [Agent skills 6.2](./agent-skills-design-spec.md#62-agent-definition-and-rendering); [Repository layout](./repository-design-spec.md#enterprise-repository-layout); [Governance 25.7](./governance-tooling-design-spec.md#257-template-versions-and-upgrade) |
+| Notes | Vendors change their discovery folders. The template self-test checks the discovery before each release (REQ-EVAL-3). |
+| Source | Owner answers, 2026-12-03 (tool-neutral; neutral sources generated for each tool; `AGENTS.md`) |
+
+#### D-47 Headless runs in CI
+
+| Field | Value |
+|---|---|
+| Type | Framework default |
+| Status | Decided |
+| Criticality | High |
+| Needed by | Track A, Stage A10 |
+| Owner | Framework owner |
+| Default | `onto-agent run` runs a skill headless: the CLIs prepare a deterministic input bundle; a runner adapter starts Claude Code (`claude -p`), Cursor (`agent -p`), or GitHub Copilot (`copilot -p`) with least permissions; `onto-agent` validates the output against the skill schema; CI posts the comment, opens the pull request, or writes the work item. Headless runs are advisory and never block a merge. The reference runner adapter is off. The template ships wrappers for GitHub Actions and Jenkins. The distribution contains no coding-agent CLI: the template has a recipe, and the enterprise builds a runner image (toolkit image plus the selected CLI, pinned) (REQ-HL-7). A run on an input bundle with the digest of a completed run is not repeated (REQ-HL-8). Headless runs may open draft pull requests, only through a bot identity that cannot approve or merge and is not a code owner (REQ-HL-9). |
+| Override | The enterprise records another outcome in the `overrides` list of its decision file, with an ODR (REQ-GATE-3). |
+| Rationale | The owner requires headless runs that an enterprise can hook into its CI, for example Jenkins or GitHub Actions. A deterministic input bundle and CI-side actions keep the model away from repository writes and make runs repeatable and auditable. The coding-agent CLIs have vendor licenses, so they are not in the Apache-licensed distribution. Reusing completed runs keeps cost predictable and matches REQ-CTL-6. Owner approval still gates every draft pull request. |
+| Specified in | [Agent skills 7](./agent-skills-design-spec.md#7-headless-runs-in-ci) (REQ-HL-1 to REQ-HL-9); [Governance 25.2](./governance-tooling-design-spec.md#252-standalone-tools-and-clis); [Governance 25.3](./governance-tooling-design-spec.md#253-workflows-that-need-enterprise-systems); [Governance 25.4](./governance-tooling-design-spec.md#254-adapter-interfaces); [Bootstrap build plan Stage A10](./bootstrap-build-plan.md#stage-a10-agent-skills-and-agents) |
+| Source | Owner answers, 2026-12-03 (headless in CI; runner image, run reuse, and draft pull requests through a bot identity accepted) |
+
+#### D-48 Source types and extractors of onto-from-code
+
+| Field | Value |
+|---|---|
+| Type | Framework default |
+| Status | Decided |
+| Criticality | Medium |
+| Needed by | Track A, Stage A10 |
+| Owner | Framework owner |
+| Default | Source types: SQL DDL; OpenAPI and JSON Schema; GraphQL; Protocol Buffers; dbt; Java (JPA and Hibernate entities, records and POJOs, Jackson DTOs, Spring controllers); Python (SQLAlchemy, Django, Pydantic); JavaScript and TypeScript for Node.js (interfaces and types, TypeORM, Sequelize, Prisma, Mongoose, Zod, NestJS, Express). Deterministic extractors write one source model; the model does not parse code. Components: `sqlglot`, `graphql-core`, `protoc` with the `protobuf` library, `tree-sitter` with the Java, JavaScript, and TypeScript grammars and template framework patterns, the Python `ast` module, template readers for Prisma, OpenAPI, JSON Schema, and dbt, and `detect-secrets`. Each run writes a coverage report (REQ-SRC-7). Other source types use the extractor plug-in interface, with contract tests on the source model (REQ-SRC-8). The components extend D-43 and pass the license check (REQ-LIC-2). |
+| Override | The enterprise adds source types through the extractor plug-in interface. A replacement of a template extractor is an override with an ODR (REQ-GATE-3). |
+| Rationale | Deterministic extraction gives repeatable candidates with source locations, can be tested, and sends only the source model and short extracts to the model provider (REQ-SRC-4). The coverage report shows what the extractors did not recognize, so a gap in extraction does not look like a gap in the domain. The plug-in interface lets an enterprise add source types without a change to the template. |
+| Specified in | [Agent skills 5](./agent-skills-design-spec.md#5-ontology-candidates-from-source-code) (REQ-SRC-1 to REQ-SRC-8); [Governance 25.2](./governance-tooling-design-spec.md#252-standalone-tools-and-clis); [Repository layout](./repository-design-spec.md#enterprise-repository-layout); [Bootstrap build plan Stage A10](./bootstrap-build-plan.md#stage-a10-agent-skills-and-agents) |
+| Source | Owner answers, 2026-12-03 (source types; extractors, coverage report, and plug-in interface accepted) |
 
 ### 3.3 Open framework questions
 
@@ -1155,6 +1216,7 @@ The enterprise records the outcome of each record in its decision file. The colu
 | [Q23](#q23-access-control-groups-for-code-owners) | Access-control groups for code owners | High | Platform owners; domain owners |  |
 | [P-03](#p-03-council-meeting-cadence) | Council meeting cadence | High | Council charter |  |
 | [Q17](#q17-owner-of-the-use-case-register) | Owner of the use-case register | High | Council |  |
+| [Q36](#q36-coding-agents-for-the-agent-skills) | Coding agents for the agent skills | Medium | Platform team; developer tooling owner |  |
 
 
 **Stage 2: Pipeline and adapters**
@@ -1164,6 +1226,7 @@ The enterprise records the outcome of each record in its decision file. The colu
 | [Q22](#q22-build-and-release-locations) | Build and release locations | High | Platform owners |  |
 | [Q33](#q33-adapter-of-each-workflow) | Adapter of each workflow | High | Platform owners; workflow owners |  |
 | [P-20](#p-20-test-time-budgets) | Test time budgets | High | Platform lead |  |
+| [Q35](#q35-sources-that-agent-skills-may-read-and-send-to-a-model-provider) | Sources that agent skills may read and send to a model provider | High | Security; data classification owner; council |  |
 
 
 **Stage 3: Standards layer**
@@ -1291,6 +1354,21 @@ The enterprise records the outcome of each record in its decision file. The colu
 | Used in | [Governance 20.5](./governance-tooling-design-spec.md#205-use-case-register-and-maturity-self-assessment) |
 | Source | Peer review m19 |
 
+#### Q36 Coding agents for the agent skills
+
+| Field | Value |
+|---|---|
+| Type | Enterprise decision |
+| Phase | 0 |
+| Criticality | Medium |
+| Needed by | Phase 0, Stage 1 |
+| Owner | Platform team; developer tooling owner |
+| Question | For which coding agents does `onto-agent render` generate the skill and agent files: Claude Code, Cursor, GitHub Copilot, or a combination? Does the Claude Code setup of the enterprise read `AGENTS.md`? |
+| Framework default | Claude Code, Cursor, and GitHub Copilot; Claude Code reads `AGENTS.md` |
+| Guidance | Select the coding agents that the developers and the CI runner (Q34) use. When the Claude Code setup does not read `AGENTS.md` (for example when it cannot load its feature settings), record it; the render then generates a `CLAUDE.md` that imports `AGENTS.md`. |
+| Used in | [Agent skills 3.2](./agent-skills-design-spec.md#32-sources-and-rendering) |
+| Source | Version 4.1; owner answer, 2026-12-03 |
+
 #### Q22 Build and release locations
 
 | Field | Value |
@@ -1333,6 +1411,20 @@ The enterprise records the outcome of each record in its decision file. The colu
 | Guidance | The owner decides the value and records it in the decision file of the enterprise, with an ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no value. |
 | Used in | [Test 10](./test-design-spec.md#10-execution-levels) |
 | Source | Parameter register, Governance 24.2 (version 3.0) |
+
+#### Q35 Sources that agent skills may read and send to a model provider
+
+| Field | Value |
+|---|---|
+| Type | Enterprise decision |
+| Phase | 0 |
+| Criticality | High |
+| Needed by | Phase 0, Stage 2 |
+| Owner | Security; data classification owner; council |
+| Question | Which source repositories and documents may `onto-from-code` and `onto-from-documents` read? Which content may go to the model provider: the source model only, short code extracts, or whole documents? |
+| Guidance | Decide before anyone runs a harvesting skill, interactively or headless. The skills send the source model and short extracts only (REQ-SRC-4). Exclude repositories with regulated content unless the model provider is approved for it. |
+| Used in | [Agent skills 5.4](./agent-skills-design-spec.md#54-rules); [Agent skills 7](./agent-skills-design-spec.md#7-headless-runs-in-ci) |
+| Source | Version 4.1 |
 
 #### PH-02 Pinned external releases
 
@@ -1495,6 +1587,7 @@ The enterprise records the outcome of each record in its decision file. The colu
 | [P-21](#p-21-context-combination-limit) | Context combination limit | Medium | Platform lead |  |
 | [P-22](#p-22-obqc-rule-thresholds) | OBQC rule thresholds | Medium | AI platform lead, approved by the council, after a baseline period |  |
 | [P-23](#p-23-intent-selection-threshold) | Intent selection threshold | Medium | AI platform lead, approved by the council, after a baseline period |  |
+| [Q34](#q34-headless-agent-runs) | Headless agent runs | Medium | Platform team; security; council |  |
 
 
 #### Q9 Domain register
@@ -1966,6 +2059,21 @@ The enterprise records the outcome of each record in its decision file. The colu
 | Used in | [Ontology 14.7](./ontology-design-spec.md#147-intent-navigation-profiles) |
 | Source | Peer review M9 |
 
+#### Q34 Headless agent runs
+
+| Field | Value |
+|---|---|
+| Type | Enterprise decision |
+| Phase | 1 |
+| Criticality | Medium |
+| Needed by | Phase 1 |
+| Owner | Platform team; security; council |
+| Question | Which runner (Claude Code, Cursor, or GitHub Copilot) and which model do headless runs use? Which triggers of Agent skills Section 7.2 run? What is the time limit of a run? Which bot identity opens the draft pull requests? |
+| Framework default | Off (no headless runs) |
+| Guidance | Select a runner and a model that the enterprise AI policy approves. Start with `onto-review` on pull requests. Keep the reference runner adapter (off) until this record is decided. Store credentials in the CI secret store (REQ-HL-3). Build the runner image from the template recipe (REQ-HL-7). Create a bot identity that is not a code owner and cannot approve or merge (REQ-HL-9). |
+| Used in | [Agent skills 7](./agent-skills-design-spec.md#7-headless-runs-in-ci); [Governance 25.4](./governance-tooling-design-spec.md#254-adapter-interfaces) |
+| Source | Version 4.1 |
+
 ### 4.3 Phase 2 and later
 
 | ID | Title | Criticality | Owner |
@@ -2048,3 +2156,5 @@ The enterprise records the outcome of each record in its decision file. The colu
 | 3.2 | D-28 to D-31 and Q26 added. |
 | 4.0 | Domain-neutral framework. The register now has framework decisions with outcomes and a catalog of enterprise decisions by phase and stage. The owner accepted all records that needed review (D-19, D-21 to D-31, D-T3 to D-T5, Q16, Q19, Q-O14, Q-O15). New framework decisions D-32 to D-41 from the owner answers of 2026-12-03. New framework defaults D-42 to D-44 (need review). New enterprise records Q27 to Q31 and Q33. New framework question Q32. Q9, Q-O8, and the parameters and placeholders are enterprise records. |
 | 4.0 (framework decision review, 2026-12-03) | Q25 decided: REQ-GM-2 changed to one authoritative source for each governance field. D-43 decided: toolkit components named (`owlrl`, FEEL-Scala, DMN-Scala); Q-T2 changed to point to D-43. D-42 decided: RML modules pinned, YARRRML authoring with RML Turtle in releases, call envelope (REQ-TLV-13), and function list (REQ-TLV-14). D-44 decided: four versions, file ownership classes, `template.lock`, and `onto-gov upgrade` (REQ-UPG-1 to REQ-UPG-7). Q32 decided: Apache License 2.0, copyright Mevan Samaratunga, Developer Certificate of Origin (REQ-LIC-1 to REQ-LIC-5). Q26 decided: claims of canonical scope, merge rules (REQ-LOS-7), as-of date from the request (REQ-TLV-15), and finding C-XSC. No framework record is open. |
+| 4.1 | Agent skills and agents (new Agent skills and agents design specification). D-45 decided (owner answers of 2026-12-03). New framework defaults D-46 to D-48 (need review). New enterprise records Q34 and Q35. Template release becomes Stage A11; Stage A10 builds the skills and agents. |
+| 4.1 (framework decision review) | D-46 decided: neutral sources of skills and agents, generated for each selected coding agent with exactly one copy each; `AGENTS.md` only. New enterprise record Q36. | D-47 decided: headless runs, with an enterprise-built runner image, reuse of completed runs, and draft pull requests through a bot identity. | D-48 decided: extractor components, coverage report, and extractor plug-in interface. No framework record is open. |

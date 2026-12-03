@@ -5,7 +5,7 @@
 | Item | Value |
 |---|---|
 | Document | Bootstrap build plan |
-| Version | 4.0 |
+| Version | 4.1 |
 | Status | Draft for review |
 | Scope | The one-time build of the bootstrap-build template: the standalone tools and CLIs, the toolkit image, the workflows with their reference adapters, the CI workflows, the standards vocabularies, the draft neutral core, the reference fixture, and the packaging of the domain packs |
 | Track | A (D-33). Each enterprise then uses the template in Track B ([adopter phase guide](./adopter-phase-guide.md)). |
@@ -30,7 +30,8 @@
   - [Stage A7: Release and documentation](#stage-a7-release-and-documentation)
   - [Stage A8: Workflows and reference adapters](#stage-a8-workflows-and-reference-adapters)
   - [Stage A9: Domain packs](#stage-a9-domain-packs)
-  - [Stage A10: Template release](#stage-a10-template-release)
+  - [Stage A10: Agent skills and agents](#stage-a10-agent-skills-and-agents)
+  - [Stage A11: Template release](#stage-a11-template-release)
 - [5. Out of scope](#5-out-of-scope)
 - [6. Risks and controls](#6-risks-and-controls)
 - [7. Source specifications](#7-source-specifications)
@@ -54,7 +55,7 @@ The template release contains:
 | Content | Specified in |
 |---|---|
 | The enterprise repository layout, with the CI workflows for pull requests, integration builds, and releases | Repository Design Specification |
-| The CLIs of the common tooling layer (`onto-gov`, `onto-scaffold`, `onto-check`, `onto-diff`, `onto-map`, `onto-test`, `onto-gen`, `onto-convert`, `onto-tax`, `onto-graph`, `onto-detect`, `onto-impact`, `onto-release`, `onto-docs`) | Governance Table 25-1 |
+| The CLIs of the common tooling layer (`onto-gov`, `onto-scaffold`, `onto-check`, `onto-diff`, `onto-map`, `onto-test`, `onto-gen`, `onto-convert`, `onto-tax`, `onto-graph`, `onto-detect`, `onto-impact`, `onto-release`, `onto-docs`, `onto-agent`) | Governance Table 25-1 |
 | The toolkit image with pinned Python and JVM tools | Governance Table 25-2, D-35, D-43 |
 | Every check of the check catalog (V-01 to V-42) and every load check (GL-01 to GL-17) | Governance Sections 12 and Appendix F |
 | The test runner with every test kind, and the test framework tests | Test Design Specification |
@@ -65,6 +66,7 @@ The template release contains:
 | The module templates and manifest templates | Ontology Part E and Appendix E |
 | The reference fixture | Ontology Section 18 |
 | The domain packs, packaged for `onto-gov init --pack` | [Financial-services pack](./domains/financial-services/fs-domain-spec.md) |
+| The agent skills and agents, `AGENTS.md`, `onto-agent`, and the headless run wrappers for GitHub Actions and Jenkins | [Agent skills and agents design specification](./agent-skills-design-spec.md) |
 
 The template does not contain enterprise content, enterprise adapters, enterprise decisions, or Phase 1 and later builds.
 
@@ -78,7 +80,11 @@ The work is blocked until the owner has approved this plan. Track A uses only fr
 | D-42 Payload mapping language: RML written in YARRRML, run by Morph-KGC | Decided | Stage A2 |
 | D-43 Toolkit components (Governance Table 25-2) | Decided | Stage A1 |
 | Q25 Governance metadata model (REQ-GM-1 to REQ-GM-3) | Decided | Stage A1 |
-| D-44 Template versioning and upgrade | Decided | Stage A10 |
+| D-44 Template versioning and upgrade | Decided | Stage A11 |
+| D-45 Agent skills and agents in the template | Decided | Stage A10 |
+| D-46 Packaging for more than one coding agent | Decided | Stage A10 |
+| D-47 Headless runs in CI | Decided | Stage A10 |
+| D-48 Source types and extractors of `onto-from-code` | Decided | Stage A10 |
 | Q32 License of the distribution | Decided | Stage A0 |
 
 The [decision register](./decisions.md) gives each record in full.
@@ -99,8 +105,9 @@ flowchart LR
   A1 --> A8["A8 Workflows and<br/>reference adapters"]
   A7 --> A8
   A5 --> A9["A9 Domain packs"]
-  A8 --> A10["A10 Template release"]
+  A8 --> A10["A10 Agent skills<br/>and agents"]
   A9 --> A10
+  A10 --> A11["A11 Template release"]
 ```
 
 ### Stage A0: Setup
@@ -241,20 +248,47 @@ The test framework tests T-TF-1 to T-TF-23 give their expected results.
 
 **Acceptance:** a repository created with `--pack financial-services` passes its CI. The worked-example fixture passes the tests of the [financial-services Phase 0 build](./domains/financial-services/phase-0-build.md), Stage 5.
 
-### Stage A10: Template release
+### Stage A10: Agent skills and agents
+
+**Specification:** [Agent skills and agents design specification](./agent-skills-design-spec.md) (D-45 to D-48).
+
+**Actions:**
+
+1. Write `AGENTS.md` with the ground rules, the CLIs, the folder ownership, and the writing standard (REQ-PKG-3).
+2. Build the source of each Tier 1 and Tier 2 skill in `source/skills/onto-*/`, with its scripts, references, assets, output schema for headless runs, and acceptance cases (REQ-SKL-1 to REQ-SKL-3).
+3. Add the source extractors to the toolkit image, with the framework patterns. Build the source model writer, the coverage report, and the contract tests of the extractor plug-in interface (D-48, agent skills Section 5, REQ-SRC-7, REQ-SRC-8).
+4. Write the agent sources in `source/agents/` and `targets.yaml`. Build `onto-agent render` with the folder selection of REQ-PKG-3, the lock file `governance/agents.lock`, and the target-specific fields (REQ-PKG-1 to REQ-PKG-7, REQ-AGD-1).
+5. Build `onto-agent run` with the runner adapter for Claude Code, Cursor, and GitHub Copilot, the input bundle, the output validation, and the reuse of completed runs (D-47, REQ-HL-8). Write the runner image recipe in `source/pipelines/agent-runner/` (REQ-HL-7). The reference runner adapter is off.
+6. Add `.github/workflows/agents.yml` and `ci/jenkins/Jenkinsfile.agents`.
+7. Add the sample sources and the sample glossary to the reference fixture (REQ-EVAL-2).
+8. Put the sources of the skills for framework maintainers in `source/skills/framework-*/` of the distribution repository, and render them for the coding agents of the maintainers.
+
+**Acceptance:**
+
+- Each skill passes its acceptance cases with at least one coding agent (REQ-EVAL-1, REQ-EVAL-4).
+- For each combination of selected coding agents in agent skills Section 3.2, `onto-agent render` generates the folders of the table there. Claude Code, Cursor, and GitHub Copilot each discover every skill and agent once (REQ-PKG-3, REQ-EVAL-3).
+- When a coding agent is removed from Q36, the next render removes only the files that it generated for it (REQ-PKG-4).
+- A generated file that differs from the render of its source fails the template CI (REQ-PKG-5, REQ-AGD-1).
+- With the reference runner adapter, `onto-agent run` does nothing and exits with code 0. With a configured runner, an invalid output does not reach the repository, a run over the time limit writes a work item, a second run on the same input bundle returns the first result, and a draft pull request is opened by the bot identity, which cannot approve it (REQ-HL-4, REQ-HL-6, REQ-HL-8, REQ-HL-9).
+- The distribution contains no coding-agent CLI. The runner image recipe builds a runner image for each of the three coding agents (REQ-HL-7).
+- `onto-from-code` does not run, build, or connect to anything in the sample sources, and it skips a sample file that holds a test secret (REQ-SRC-2, REQ-SRC-4).
+- The coverage report lists each sample file as recognized or skipped, with the reason (REQ-SRC-7).
+- A sample plug-in extractor that writes a valid source model passes the contract tests and is used. One that writes an invalid source model is rejected (REQ-SRC-8).
+
+### Stage A11: Template release
 
 **Actions:**
 
 1. Version the template and each pack (D-44, Governance Table 25-5). Write the release notes, with the supported template versions.
 2. Build `onto-gov upgrade` and `governance/template.lock` (Governance Section 25.7).
-3. Run the template self-test: create one repository with each pack and one with no pack, and run their CI.
+3. Run the template self-test: create one repository with each pack and one with no pack, and run their CI. Run the discovery check and the acceptance cases of the skills (REQ-EVAL-3).
 4. For each pack, confirm and record the license of each pinned external release, for example FIBO and the OMG Commons Ontology Library (Governance REQ-LIC-4). Confirm that no pack contains external ontology files (REQ-LIC-3).
 5. Publish the template as a GitHub template repository, under the Apache License, Version 2.0 (Q32).
 
 **Acceptance:**
 
 - Every self-test repository passes its CI.
-- The release notes list the framework version, the template version, the tool versions, the packs and their versions, and the supported template versions.
+- The release notes list the framework version, the template version, the tool versions, the packs and their versions, the supported template versions, and the coding agents and versions that ran the skill acceptance cases.
 - Upgrade test: a repository made from the previous template version (for the first release, from a pre-release build), with enterprise content and decisions added, is upgraded to the new version. It keeps all enterprise-owned content and passes CI. A local change to a template-owned file stops the upgrade for that file and is reported (REQ-UPG-4). A new check is advisory (REQ-UPG-6).
 
 ## 5. Out of scope
@@ -273,6 +307,8 @@ The test framework tests T-TF-1 to T-TF-23 give their expected results.
 | JVM and Python tools drift | One toolkit image with pinned versions (REQ-CTL-4). |
 | A pack drifts from the framework | The template self-test runs each pack fixture on every template change. |
 | A fast reasoner passes a module that it cannot reason about completely | Profile split, profile test, and the rules of Test Design Specification Section 11. |
+| A coding agent changes where it reads skills or agents | The self-test checks the discovery in each supported coding agent before each release (REQ-EVAL-3). |
+| An agent writes outside its scope, or follows instructions in external text | Repository controls enforce the write scope (REQ-AGD-3). External text is data (REQ-AI-5). The source harvester writes candidate pull requests only. |
 | Invented values in the template | The template ships decisions and defaults only from the register. All enterprise values stay undecided. |
 
 ## 7. Source specifications

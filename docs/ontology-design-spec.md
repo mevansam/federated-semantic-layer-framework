@@ -4,10 +4,10 @@
 | Item | Value |
 |---|---|
 | Document | Enterprise Ontology Design Specification |
-| Version | 4.0 |
+| Version | 4.1 |
 | Status | Draft for review. Version 4.0 makes the framework domain-neutral. The financial-services content of version 3.2 is in the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md). |
 | Scope | The structure of the enterprise ontology and the common vocabularies that all teams use |
-| Companion documents | Decision register (`decisions.md`); Enterprise Ontology Governance and Tooling Design Specification v4.0 (the "Governance and Tooling Specification"); [Bootstrap build plan](./bootstrap-build-plan.md); [Adopter phase guide](./adopter-phase-guide.md); domain packs, for example the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) |
+| Companion documents | Decision register (`decisions.md`); Enterprise Ontology Governance and Tooling Design Specification v4.1 (the "Governance and Tooling Specification"); [Bootstrap build plan](./bootstrap-build-plan.md); [Adopter phase guide](./adopter-phase-guide.md); domain packs, for example the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) |
 | Replaces | Enterprise Ontology Design Specification v3.2 |
 | Writing standard | ASD-STE100 Simplified Technical English. Technical names keep their standard form. |
 

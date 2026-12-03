@@ -5,10 +5,10 @@
 | Item | Value |
 |---|---|
 | Document | Financial Services Domain Pack Specification |
-| Version | 4.0 |
+| Version | 4.1 |
 | Status | Draft for review |
 | Scope | The financial-services content that the distribution ships for an enterprise Phase 0: the decisions that the pack makes, the foundation and industry ontologies, the core extension, the candidate domains, the baseline rule types and hints, and the worked example |
-| Framework documents | [Ontology Design Specification](../../ontology-design-spec.md) v4.0; [Governance and Tooling Design Specification](../../governance-tooling-design-spec.md) v4.0; [Test Design Specification](../../test-design-spec.md); [Decision register](../../decisions.md); [Adopter phase guide](../../adopter-phase-guide.md) |
+| Framework documents | [Ontology Design Specification](../../ontology-design-spec.md) v4.1; [Governance and Tooling Design Specification](../../governance-tooling-design-spec.md) v4.1; [Test Design Specification](../../test-design-spec.md); [Decision register](../../decisions.md); [Adopter phase guide](../../adopter-phase-guide.md) |
 | Pack documents | [Phase 0 build](./phase-0-build.md); [pack decisions](./decisions.yaml) |
 | Replaces | The financial-services content of version 3.2: Ontology Design Specification Sections 7.2 (part), 8, 15.2, 18, and the worked-example manifests of Appendix E; Governance and Tooling Specification Sections 20.6 (part) and 25 |
 | Writing standard | ASD-STE100 Simplified Technical English |

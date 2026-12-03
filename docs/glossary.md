@@ -283,6 +283,15 @@ The standards layer is the top set of modules that every domain builds on. The s
 |---|---|
 | Toolkit image | The one versioned container image that runs in every pipeline. It has the version of the template (D-44). |
 | File ownership class | Template-owned, pack-owned, or enterprise-owned. It states which files `onto-gov upgrade` may change (Governance Table 25-6). |
+| Agent skill | A folder with a `SKILL.md` file in the Agent Skills format. It holds the steps, scripts, and templates of one task. Its source is in `source/skills/`; `onto-agent render` generates it for each coding agent target. The template skills are named `onto-*` (D-45). |
+| Agent (role assistant) | A coding-agent configuration for one role, with a set of skills and a limited write scope, for example `onto-domain-modeler`. Repository controls enforce its scope (REQ-AGD-3). |
+| Coding agent target | A coding agent that `onto-agent render` generates skill and agent files for: Claude Code, Cursor, or GitHub Copilot (Q36). `source/agents/targets.yaml` lists the folders that each one reads. |
+| `AGENTS.md` | The instruction file at the repository root that Claude Code, Cursor, and GitHub Copilot read (REQ-PKG-3). |
+| Headless run | A run of a skill in CI without a person, through `onto-agent run` and the AI runner adapter. It is advisory (REQ-HL-1). |
+| Input bundle | The deterministic inputs of a headless run (reports, diffs, registry extracts) that the CLIs prepare before the model runs. |
+| Source model | The intermediate format that the source extractors of `onto-from-code` write: entities, fields, relations, enums, and endpoints, with source locations. |
+| Coverage report | The list of files that a run of `onto-from-code` read, recognized, and skipped, with the reasons (REQ-SRC-7). |
+| Extractor plug-in | An enterprise extractor for another source type, in `extensions/extractors/`. It writes the source model and passes its contract tests (REQ-SRC-8). |
 | Template lock file | `governance/template.lock`. It records the template and pack versions and a digest of each template-owned and pack-owned file (REQ-UPG-1). |
 | Module pipeline | The pipeline that runs module checks on each pull request. |
 | Integration pipeline | The pipeline that merges all candidates and runs enterprise checks. |

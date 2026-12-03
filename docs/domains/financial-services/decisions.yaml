@@ -5,7 +5,7 @@
 # Phase 0, Stage 0 (phase-0-build.md).
 pack: financial-services
 pack_version: "4.0.0"
-framework_version: "4.0"
+framework_version: "4.1"
 decisions:
   - id: Q29
     title: Domain pack
