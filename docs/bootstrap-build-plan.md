@@ -86,6 +86,7 @@ The work is blocked until the owner has approved this plan. Track A uses only fr
 | D-47 Headless runs in CI | Decided | Stage A10 |
 | D-48 Source types and extractors of `onto-from-code` | Decided | Stage A10 |
 | Q32 License of the distribution | Decided | Stage A0 |
+| D-49 Publication of the template repository and the toolkit image | Decided | Stage A11 |
 
 The [decision register](./decisions.md) gives each record in full.
 
@@ -127,7 +128,7 @@ flowchart LR
 **Actions:**
 
 1. Create the enterprise repository layout of the Repository Design Specification in `bootstrap-build/`.
-2. Build the toolkit image with the components of Governance Table 25-2. Pin every version (REQ-CTL-4).
+2. Write the recipe of the toolkit image in `source/pipelines/toolkit-image/`, with the components of Governance Table 25-2. Pin every version in its lock file (REQ-CTL-4). Make the CI workflows read the image reference (by digest) from the governance configuration (REQ-DIST-4).
 3. Build `onto-gov`: `init --pack`, `decisions check`, `phase check`, `config build`, `config validate`, `odr new`, and `owners check`.
 4. Build the file-based registry and the owners file. Generate the code owner file from the owners file.
 5. Generate the third-party notices file from the lock file of the toolkit image, and add the license allowlist check (Governance REQ-LIC-2).
@@ -283,12 +284,16 @@ The test framework tests T-TF-1 to T-TF-23 give their expected results.
 2. Build `onto-gov upgrade` and `governance/template.lock` (Governance Section 25.7).
 3. Run the template self-test: create one repository with each pack and one with no pack, and run their CI. Run the discovery check and the acceptance cases of the skills (REQ-EVAL-3).
 4. For each pack, confirm and record the license of each pinned external release, for example FIBO and the OMG Commons Ontology Library (Governance REQ-LIC-4). Confirm that no pack contains external ontology files (REQ-LIC-3).
-5. Publish the template as a GitHub template repository, under the Apache License, Version 2.0 (Q32).
+5. Tag the release in the distribution repository. Build the toolkit image from the recipe and publish it to `{image-registry}` with the template version (REQ-DIST-3).
+6. Copy `bootstrap-build/` at the release tag to `{template-repository}`, commit and tag it with the template version, and mark it as a GitHub template repository, under the Apache License, Version 2.0 (Q32, REQ-DIST-1). At the first release, the framework owner sets `{template-repository}` and `{image-registry}` (D-49).
 
 **Acceptance:**
 
 - Every self-test repository passes its CI.
-- The release notes list the framework version, the template version, the tool versions, the packs and their versions, the supported template versions, and the coding agents and versions that ran the skill acceptance cases.
+- The content of `{template-repository}` at the release tag is the same as `bootstrap-build/` at the release tag of the distribution repository (REQ-DIST-1).
+- The published toolkit image has the digest that the release notes give, and it contains the license texts (REQ-DIST-3).
+- A repository made with **Use this template** from `{template-repository}`, then `onto-gov init`, passes its CI with the published image.
+- The release notes list the framework version, the template version, the toolkit image digest, the tool versions, the packs and their versions, the supported template versions, and the coding agents and versions that ran the skill acceptance cases.
 - Upgrade test: a repository made from the previous template version (for the first release, from a pre-release build), with enterprise content and decisions added, is upgraded to the new version. It keeps all enterprise-owned content and passes CI. A local change to a template-owned file stops the upgrade for that file and is reported (REQ-UPG-4). A new check is advisory (REQ-UPG-6).
 
 ## 5. Out of scope

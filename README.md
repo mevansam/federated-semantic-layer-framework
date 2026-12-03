@@ -37,7 +37,7 @@ You need:
 
 - A release of the template, published as a GitHub template repository (Part 2, step 6).
 - A GitHub organization for the enterprise repository. GitHub Actions is the first CI target. Other CI services call the same CLIs.
-- A container runtime, and the toolkit image of the template version. Every CLI runs in the toolkit image.
+- A container runtime, and the toolkit image of the template version. Every CLI runs in the toolkit image. Each template release publishes the image and gives its digest. Your enterprise can use the published image, mirror it to its own registry, or build it from the recipe in `source/pipelines/toolkit-image/` (decision Q22).
 - The people of Phase 0: a sponsor, the semantic governance council, the standards governance team, the platform team, and the first domain owners ([adopter phase guide](./docs/adopter-phase-guide.md), Section 2).
 - Optional: Claude Code, Cursor, or GitHub Copilot, to use the agent skills of the template.
 
@@ -54,10 +54,10 @@ Select the domain pack of your industry, or select `none` (decision Q29).
 
 1. On GitHub, open the template repository and select **Use this template**. Create `{org}/{enterprise-repository}`.
 2. Clone the new repository.
-3. Get the toolkit image of the template version, and make a short alias for it. In the examples below, every `onto-*` command runs in the toolkit image:
+3. Get the toolkit image of the template version, and make a short alias for it. Refer to the image by its digest. In the examples below, every `onto-*` command runs in the toolkit image:
 
    ```bash
-   alias onto='docker run --rm -v "$PWD":/work -w /work {toolkit-image}:{template-version}'
+   alias onto='docker run --rm -v "$PWD":/work -w /work {image-registry}/{toolkit-image}@{digest}'
    ```
 
 4. Initialize the repository with the pack:
@@ -192,11 +192,14 @@ Stage A11 makes a release. Do these steps for each release:
 2. **Upgrade path.** Write the migration step of each change to an enterprise-owned file format. Run the upgrade test from the previous template version.
 3. **Self-test.** Create one repository with each pack and one with `--pack none`, and run their CI. Run the discovery check and the acceptance cases of the agent skills in Claude Code, Cursor, and GitHub Copilot.
 4. **Licenses.** Generate the third-party notices. Confirm and record the license of each external release that a pack pins. Confirm that no pack contains external ontology files.
-5. **Release notes.** List the framework version, the template version, the tool versions, the packs and their versions, the supported template versions, and the coding agents and versions that ran the skill acceptance cases.
-6. **Publish.** Tag the release in this repository. Then publish the template:
-   - A GitHub template repository must be a full repository. Copy the content of `bootstrap-build/` at the release tag to the template repository `{org}/{template-repository}`, commit it with the release version, and tag it.
+5. **Release notes.** List the framework version, the template version, the toolkit image digest, the tool versions, the packs and their versions, the supported template versions, and the coding agents and versions that ran the skill acceptance cases.
+6. **Publish.** Tag the release in this repository. Then:
+   - Build the toolkit image from `source/pipelines/toolkit-image/` and publish it to `{image-registry}` with the template version. The image contains the license texts of its components and a link to the source of each LGPL component (HermiT). Put its digest in the release notes.
+   - A GitHub template repository must be a full repository. Copy the content of `bootstrap-build/` at the release tag to the template repository `{template-repository}`, commit it with the template version, and tag it. Nobody changes the template repository directly.
    - In the GitHub settings of that repository, select **Template repository**.
-   - If you publish the toolkit image, include the license texts of its components, and a link to the source of each LGPL component (HermiT).
+   - Confirm that **Use this template** and `onto-gov init` give a repository whose CI passes with the published image.
+
+   The [Governance and Tooling Design Specification](./docs/governance-tooling-design-spec.md), Section 25.5 (REQ-DIST-1 to REQ-DIST-4), defines the publication. The framework owner sets `{template-repository}` and `{image-registry}` at the first release (D-49).
 7. **Announce.** Publish the release notes. Enterprises upgrade with `onto-gov upgrade --to {version}` when they choose.
 
 ---

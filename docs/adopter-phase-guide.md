@@ -99,10 +99,11 @@ Do not create or change content until the owners approve the plan.
 
 ### Stage 2: Pipeline and adapters
 
-1. Run the template self-test in the enterprise CI: the reference fixture passes.
-2. Choose the adapter of each workflow (Q33). Keep the file-based reference adapters where no enterprise system is needed yet.
-3. Set the test time budgets (P-20).
-4. Decide which source repositories and documents the agent skills may read, and what may go to a model provider (Q35).
+1. Select the source of the toolkit image: the published image, a mirror in the enterprise registry, or an image built from the recipe (Q22, Governance REQ-DIST-4). Record its digest in the governance configuration.
+2. Run the template self-test in the enterprise CI: the reference fixture passes.
+3. Choose the adapter of each workflow (Q33). Keep the file-based reference adapters where no enterprise system is needed yet.
+4. Set the test time budgets (P-20).
+5. Decide which source repositories and documents the agent skills may read, and what may go to a model provider (Q35).
 
 **Exit:** each selected enterprise adapter passes its contract tests (REQ-CTL-7).
 

@@ -100,10 +100,11 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 
 ### Stage 2: Pipeline and adapters
 
-1. Run the template self-test in the enterprise CI: the reference fixture and the financial-services fixture pass.
-2. Choose the adapter of each workflow (Q33).
-3. Set the test time budgets (P-20).
-4. Decide which source repositories and documents the agent skills may read, and what may go to a model provider (Q35).
+1. Select the source of the toolkit image (Q22, Governance REQ-DIST-4) and record its digest in the governance configuration.
+2. Run the template self-test in the enterprise CI: the reference fixture and the financial-services fixture pass.
+3. Choose the adapter of each workflow (Q33).
+4. Set the test time budgets (P-20).
+5. Decide which source repositories and documents the agent skills may read, and what may go to a model provider (Q35).
 
 **Exit:** each selected enterprise adapter passes its contract tests.
 

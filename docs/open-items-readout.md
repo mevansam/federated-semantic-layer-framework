@@ -69,7 +69,7 @@ Findings B1 to m20 come from the peer review of set 12022026-0900. Findings DEF-
 | R4 | WP-G15 (authoring converters) | Build `onto-convert` in Track A. | Framework owner | Track A, Stage A3 |
 | Datatypes (version 3.2) | `xsd:date` approved outside the OWL 2 datatype map; reasoner input transformation; V-42 (D-31, decided) | Test the transformation with the selected reasoners in Track A. | Framework owner | Track A, Stage A2 |
 | Version 4.0 | Framework domain-neutral; financial-services content in the pack; two tracks; common tooling layer; all framework records decided in the framework decision review of 2026-12-03 | Do one editorial pass of the framework examples that still use financial-services terms (they are marked as examples from the pack). | Framework owner | Track A, Stage A0 |
-| Version 4.1 | Agent skills and agents design specification; Stage A10 of the bootstrap build plan; D-45 to D-48 decided | Confirm the discovery folders of Claude Code, Cursor, and GitHub Copilot again before Stage A10 starts, because vendors change them. | Framework owner | Track A, Stage A10 |
+| Version 4.1 | Agent skills and agents design specification; Stage A10 of the bootstrap build plan; D-45 to D-49 decided | The framework owner sets the names of the template repository and the image registry at the first release (D-49). Confirm the discovery folders of Claude Code, Cursor, and GitHub Copilot again before Stage A10 starts, because vendors change them. | Framework owner | Track A, Stage A10 |
 ---
 
 ## 4. Scope deferred to later phases

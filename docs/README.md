@@ -180,7 +180,7 @@ Each specification has a table of contents near the top. Use it to jump to a Par
 
 ## 6. Open items that affect all documents
 
-- The framework owner decided Q25, D-43, D-42, D-44, Q32, and Q26 in the framework decision review of 2026-12-03, and D-45 (agent skills and agents), D-46 (packaging for more than one coding agent), D-47 (headless runs), and D-48 (source types and extractors) in version 4.1. No framework record is open. Each enterprise decides the records of the enterprise decision catalog (decision register, Section 4) before each phase.
+- The framework owner decided Q25, D-43, D-42, D-44, Q32, and Q26 in the framework decision review of 2026-12-03, and D-45 (agent skills and agents), D-46 (packaging for more than one coding agent), D-47 (headless runs), D-48 (source types and extractors), and D-49 (publication of the template repository and the toolkit image) in version 4.1. No framework record is open. Each enterprise decides the records of the enterprise decision catalog (decision register, Section 4) before each phase.
 - Every enterprise value stays undecided until the enterprise records it in its decision file. The tools fail closed. They do not use a default that is not in the register.
 - The reference fixture and the pack fixtures are in the reserved namespace `{base}test/`. They never enter a release (D-23).
 - The [open items read-out](./open-items-readout.md) lists the deferred work.

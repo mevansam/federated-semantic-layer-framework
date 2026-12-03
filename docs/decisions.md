@@ -20,7 +20,7 @@
   - [3.1 Decided framework decisions](#31-decided-framework-decisions)
     - [D-01](#d-01-canonical-and-sub-domain-ontologies) · [D-02](#d-02-sub-domain-extension-and-depth) · [D-03](#d-03-rule-instances-are-the-source-of-truth) · [D-04](#d-04-one-partitioning-taxonomy) · [D-05](#d-05-ownership-of-the-standards-layer) · [D-06](#d-06-standards-team-and-council-are-separate) · [D-07](#d-07-five-business-rule-kinds) · [D-08](#d-08-order-of-deliverables) · [D-09](#d-09-sub-domains-are-the-line-of-sight-to-data-providers) · [D-10](#d-10-tool-vocabulary-in-the-standards-layer) · [D-11](#d-11-business-rules-and-reasoning-hints) · [D-12](#d-12-operand-scopes-for-formula-inputs) · [D-13](#d-13-working-abox-for-each-question) · [D-14](#d-14-product-domain-views-and-binding-storage) · [D-15](#d-15-request-context-taxonomy-family) · [D-16](#d-16-output-variants-of-a-tool) · [D-17](#d-17-entitlement-boundary) · [D-18](#d-18-tool-descriptors-and-hints-are-governed-items) · [D-19](#d-19-one-governance-configuration-that-fails-closed) · [D-20](#d-20-output-variants-and-context-schemes-are-governed-items) · [D-21](#d-21-tool-definition-digest) · [D-22](#d-22-obqc-is-a-secondary-control) · [D-23](#d-23-reserved-test-namespace-for-fixtures) · [D-24](#d-24-context-schemes-have-the-reference-role) · [D-25](#d-25-binding-iri-space) · [D-26](#d-26-variant-selection-before-the-call-plan) · [D-27](#d-27-concept-valued-jurisdiction-on-rules) · [D-28](#d-28-aggregation-in-formula-inputs) · [D-29](#d-29-rule-output-dependency-order) · [D-30](#d-30-owl-2-profile-split-of-modules) · [D-31](#d-31-datatypes-outside-the-owl-2-datatype-map) · [D-T1](#d-t1-owners-write-competency-questions) · [D-T2](#d-t2-sub-domains-re-run-inherited-parent-tests) · [D-T3](#d-t3-reasoning-profile-for-pull-requests) · [D-T4](#d-t4-one-enterprise-test-runner) · [D-T5](#d-t5-coverage-thresholds-are-parameters) · [Q1](#q1-relaxation-of-canonical-rules) · [Q2](#q2-approval-of-rule-instance-changes) · [Q3](#q3-rule-changes-that-need-compliance-approval) · [Q5](#q5-formula-language) · [Q6](#q6-authoring-tools-for-rule-owners) · [Q7](#q7-security-policy-code-as-linked-policy-rules) · [Q8](#q8-release-cadence-and-lanes) · [Q10](#q10-repository-model) · [Q11](#q11-registry-product) · [Q12](#q12-repositories-for-sub-domains) · [Q13](#q13-sources-that-serve-a-whole-canonical-scope) · [Q15](#q15-owner-of-tool-registry-links) · [Q16](#q16-source-of-truth-for-metric-definitions) · [Q25](#q25-governance-metadata-model-requirements) · [Q-O3](#q-o3-new-rtv-relationship-types) · [Q-O4](#q-o4-core-iris-or-external-iris-in-domains) · [Q-O6](#q-o6-instance-iri-policy-model) · [Q-O9](#q-o9-place-of-answer-templates) · [Q-O11](#q-o11-response-when-the-context-is-unknown) · [Q-O13](#q-o13-approval-of-output-variants) · [Q-O14](#q-o14-product-domain-view-format) · [Q-O15](#q-o15-digest-input-of-a-tool-definition) · [Q-T1](#q-t1-format-of-table-results) · [Q-T2](#q-t2-reasoner-products) · [Q-T3](#q-t3-masked-real-values-in-recorded-responses) · [Q-T4](#q-t4-when-the-mutation-check-runs) · [Q-T5](#q-t5-generator-unit-tests) · [D-32](#d-32-three-layers-of-external-ontologies) · [D-33](#d-33-two-tracks) · [D-34](#d-34-decision-file-odrs-and-phase-gate) · [D-35](#d-35-toolchain) · [D-36](#d-36-adapters-with-file-based-reference-implementations) · [D-37](#d-37-distribution-and-ci) · [D-38](#d-38-domain-packs-and-the-scope-of-the-distribution) · [D-39](#d-39-neutral-core-and-core-extensions) · [D-40](#d-40-reference-fixture-and-domain-samples) · [D-41](#d-41-baseline-rules-of-a-domain-pack) · [Q32](#q32-license-of-the-distribution) · [Q26](#q26-merge-of-facts-across-sub-domains) · [D-45](#d-45-agent-skills-and-agents-in-the-template)
   - [3.2 Framework defaults](#32-framework-defaults)
-    - [Q4](#q4-lens-taxonomies-of-version-1) · [Q19](#q19-reasoner-for-the-fast-profile) · [Q-O12](#q-o12-jurisdiction-scheme-and-iso-3166) · [D-42](#d-42-payload-mapping-language) · [D-43](#d-43-toolkit-components) · [D-44](#d-44-template-versioning-and-upgrade) · [D-46](#d-46-packaging-for-more-than-one-coding-agent) · [D-47](#d-47-headless-runs-in-ci) · [D-48](#d-48-source-types-and-extractors-of-onto-from-code)
+    - [Q4](#q4-lens-taxonomies-of-version-1) · [Q19](#q19-reasoner-for-the-fast-profile) · [Q-O12](#q-o12-jurisdiction-scheme-and-iso-3166) · [D-42](#d-42-payload-mapping-language) · [D-43](#d-43-toolkit-components) · [D-44](#d-44-template-versioning-and-upgrade) · [D-46](#d-46-packaging-for-more-than-one-coding-agent) · [D-47](#d-47-headless-runs-in-ci) · [D-48](#d-48-source-types-and-extractors-of-onto-from-code) · [D-49](#d-49-publication-of-the-template-repository-and-the-toolkit-image)
   - [3.3 Open framework questions](#33-open-framework-questions)
     - 
 - [4. Enterprise decision catalog](#4-enterprise-decision-catalog)
@@ -84,7 +84,7 @@ This register has two parts.
 | Kind | Decided | Needs review | Open | Total |
 |---|---|---|---|---|
 | Framework decisions | 76 | 0 | 0 | 76 |
-| Framework defaults | 9 | 0 | 0 | 9 |
+| Framework defaults | 10 | 0 | 0 | 10 |
 | Framework questions | 0 | 0 | 0 | 0 |
 
 **Framework records that need the framework owner**
@@ -959,7 +959,7 @@ These decisions are required for every enterprise. They come from the decisions 
 | Status | Decided |
 | Decision | The template is the folder `bootstrap-build/` of the distribution repository, published as a GitHub template repository. GitHub Actions is the first CI target. The CI part is a thin wrapper around the CLIs. |
 | Rationale | One place for the specifications and the template; other CI services can call the same CLIs. |
-| Specified in | [Repository Distribution repository layout](./repository-design-spec.md#distribution-repository-layout); [Bootstrap build plan Stage A1: Skeleton, toolkit image, `onto-gov`, and CI](./bootstrap-build-plan.md#stage-a1-skeleton-toolkit-image-onto-gov-and-ci) |
+| Specified in | [Repository Distribution repository layout](./repository-design-spec.md#distribution-repository-layout); [Bootstrap build plan Stage A1: Skeleton, toolkit image, `onto-gov`, and CI](./bootstrap-build-plan.md#stage-a1-skeleton-toolkit-image-onto-gov-and-ci); [Governance 25.5](./governance-tooling-design-spec.md#255-what-the-distribution-contains) (publication, D-49) |
 | Source | Owner answers, 2026-12-03 (version 4.0) |
 
 #### D-38 Domain packs and the scope of the distribution
@@ -1056,6 +1056,7 @@ A framework default applies to every enterprise until the enterprise overrides i
 | [D-46](#d-46-packaging-for-more-than-one-coding-agent) | Packaging for more than one coding agent | Decided |
 | [D-47](#d-47-headless-runs-in-ci) | Headless runs in CI | Decided |
 | [D-48](#d-48-source-types-and-extractors-of-onto-from-code) | Source types and extractors of onto-from-code | Decided |
+| [D-49](#d-49-publication-of-the-template-repository-and-the-toolkit-image) | Publication of the template repository and the toolkit image | Decided |
 
 
 #### Q4 Lens taxonomies of version 1
@@ -1185,6 +1186,21 @@ A framework default applies to every enterprise until the enterprise overrides i
 | Rationale | Deterministic extraction gives repeatable candidates with source locations, can be tested, and sends only the source model and short extracts to the model provider (REQ-SRC-4). The coverage report shows what the extractors did not recognize, so a gap in extraction does not look like a gap in the domain. The plug-in interface lets an enterprise add source types without a change to the template. |
 | Specified in | [Agent skills 5](./agent-skills-design-spec.md#5-ontology-candidates-from-source-code) (REQ-SRC-1 to REQ-SRC-8); [Governance 25.2](./governance-tooling-design-spec.md#252-standalone-tools-and-clis); [Repository layout](./repository-design-spec.md#enterprise-repository-layout); [Bootstrap build plan Stage A10](./bootstrap-build-plan.md#stage-a10-agent-skills-and-agents) |
 | Source | Owner answers, 2026-12-03 (source types; extractors, coverage report, and plug-in interface accepted) |
+
+#### D-49 Publication of the template repository and the toolkit image
+
+| Field | Value |
+|---|---|
+| Type | Framework default |
+| Status | Decided |
+| Criticality | High |
+| Needed by | Track A, Stage A11 |
+| Owner | Framework owner |
+| Default | Each template release copies `bootstrap-build/` at the release tag to a separate template repository, `{template-repository}`, commits and tags it with the template version, and marks it as a GitHub template repository. Nobody changes the template repository directly (REQ-DIST-1, REQ-DIST-2). The toolkit image recipe is in `source/pipelines/toolkit-image/`; each release builds the image and publishes it to `{image-registry}` with the template version, and the release notes give its digest (REQ-DIST-3). Enterprises refer to the image by digest: they use the published image, mirror it (Q22), or build it from the recipe and pass the template self-test (REQ-DIST-4). The framework owner sets `{template-repository}` and `{image-registry}` at the first release. |
+| Override | An enterprise chooses how it gets the toolkit image (REQ-DIST-4). It cannot change the publication of the distribution. |
+| Rationale | A GitHub template repository must be a full repository, so the folder of D-37 needs a publication step. Every CLI runs in the toolkit image, so adopters need a defined way to get it; a published image with a digest gives the same tools everywhere, and the recipe lets an enterprise build its own image under its own controls. |
+| Specified in | [Governance 25.5](./governance-tooling-design-spec.md#255-what-the-distribution-contains) (REQ-DIST-1 to REQ-DIST-4); [Repository: distribution layout](./repository-design-spec.md#distribution-repository-layout); [Bootstrap build plan Stage A11](./bootstrap-build-plan.md#stage-a11-template-release) |
+| Source | Gaps found while writing the root README, 2026-12-03; owner answer, 2026-12-03 (accepted; names set at the first release) |
 
 ### 3.3 Open framework questions
 
@@ -1380,6 +1396,7 @@ The enterprise records the outcome of each record in its decision file. The colu
 | Owner | Platform owners |
 | Question | Where do the pipeline build outputs and the signed enterprise releases go? |
 | Framework default | The folders of the reference adapters (Governance Table 25-4) |
+| Guidance | Also decide where the toolkit image comes from: the published image, a mirror in the enterprise registry, or an image that the enterprise builds from the recipe (Governance REQ-DIST-4). |
 | Used in | [Repository: Open decisions](./repository-design-spec.md#open-decisions) |
 | Source | Repository Design Specification, Build Phase 0, and Governance 24.1 (unnumbered open items in version 3.0) |
 
@@ -2158,3 +2175,4 @@ The enterprise records the outcome of each record in its decision file. The colu
 | 4.0 (framework decision review, 2026-12-03) | Q25 decided: REQ-GM-2 changed to one authoritative source for each governance field. D-43 decided: toolkit components named (`owlrl`, FEEL-Scala, DMN-Scala); Q-T2 changed to point to D-43. D-42 decided: RML modules pinned, YARRRML authoring with RML Turtle in releases, call envelope (REQ-TLV-13), and function list (REQ-TLV-14). D-44 decided: four versions, file ownership classes, `template.lock`, and `onto-gov upgrade` (REQ-UPG-1 to REQ-UPG-7). Q32 decided: Apache License 2.0, copyright Mevan Samaratunga, Developer Certificate of Origin (REQ-LIC-1 to REQ-LIC-5). Q26 decided: claims of canonical scope, merge rules (REQ-LOS-7), as-of date from the request (REQ-TLV-15), and finding C-XSC. No framework record is open. |
 | 4.1 | Agent skills and agents (new Agent skills and agents design specification). D-45 decided (owner answers of 2026-12-03). New framework defaults D-46 to D-48 (need review). New enterprise records Q34 and Q35. Template release becomes Stage A11; Stage A10 builds the skills and agents. |
 | 4.1 (framework decision review) | D-46 decided: neutral sources of skills and agents, generated for each selected coding agent with exactly one copy each; `AGENTS.md` only. New enterprise record Q36. | D-47 decided: headless runs, with an enterprise-built runner image, reuse of completed runs, and draft pull requests through a bot identity. | D-48 decided: extractor components, coverage report, and extractor plug-in interface. No framework record is open. |
+| 4.1 (publication) | D-49 decided: publication of the template repository and the toolkit image (REQ-DIST-1 to REQ-DIST-4); the framework owner sets the repository and registry names at the first release. Q22 guidance covers the toolkit image source. No framework record is open. |

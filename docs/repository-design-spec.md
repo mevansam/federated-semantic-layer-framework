@@ -56,7 +56,7 @@ federated-semantic-layer-framework/
 
 Store each working version of the documents in its own timestamped folder in `docs/tmp/{MMDDYYYY-HHMM}/`, with the reviews of that version. Copy the approved version in place to `docs/` and commit it. Do not change a timestamped folder after a later version exists.
 
-The bootstrap-build template is published as a GitHub template repository (D-37). `onto-gov init --pack <pack>` creates an enterprise repository from it and applies the pack. The `packs/` folder is not copied into the enterprise repository. Only the selected pack is applied.
+The bootstrap-build template is published as a GitHub template repository (D-37). A template repository must be a full repository, so each template release copies `bootstrap-build/` at the release tag to a separate template repository, `{template-repository}`, and tags it. Nobody changes the template repository directly (Governance Tooling Design Specification REQ-DIST-1, REQ-DIST-2). `onto-gov init --pack <pack>` creates an enterprise repository from it and applies the pack. The `packs/` folder is not copied into the enterprise repository. Only the selected pack is applied.
 
 A pack does not contain the files of an external ontology. It contains the pinned release identifiers and checksums. `onto-gov init` gets the releases into `vendor/` of the enterprise repository (Governance Tooling Design Specification REQ-LIC-3).
 
@@ -311,6 +311,7 @@ Store governance and validation software here.
 | `pipelines/` | Reusable pipeline definitions and configuration |
 | `templates/` | Templates for tool and repository outputs |
 | `skills/` | Skill sources in the Agent Skills format: `onto-*` (template), `{pack}-*` (pack), and enterprise skills (Agent skills and agents design specification, Section 3.3) |
+| `pipelines/toolkit-image/` | The recipe of the toolkit image and the lock file of its components. Each template release builds and publishes the image (Governance Tooling Design Specification REQ-DIST-3). |
 | `pipelines/agent-runner/` | The recipe of the runner image for headless runs: the toolkit image plus the CLI of the coding agent that the enterprise selects (Agent skills and agents design specification, REQ-HL-7) |
 | `agents/` | Agent sources in the neutral format, and `targets.yaml`. `onto-agent render` generates the skill and agent files of each selected coding agent (Agent skills and agents design specification, Sections 3.2 and 6.2). |
 

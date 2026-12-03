@@ -1696,10 +1696,23 @@ The CLIs are one Python package with one entry point for each command group (D-3
 | In the distribution | Not in the distribution |
 |---|---|
 | The framework specifications | Enterprise content: domains, sub-domains, rules, bindings |
-| The bootstrap-build template: CLIs, toolkit image definition, CI workflows, reference adapters, adapter contract tests, standards vocabularies, draft neutral core, reference fixture, decision catalog | Enterprise adapters |
+| The bootstrap-build template: CLIs, toolkit image recipe, CI workflows, reference adapters, adapter contract tests, standards vocabularies, draft neutral core, reference fixture, decision catalog | Enterprise adapters |
 | Domain packs with their Phase 0 builds, for example the financial-services pack | Phase 1 and later builds, which are specific to each enterprise |
 | The adopter phase guide and the phase plan template | Enterprise parameter values and decisions |
 | The agent skills and agents of the template, and the skills for framework maintainers | Enterprise skills and agents |
+| The published toolkit image of each template release | The runner images of headless runs, which each enterprise builds (REQ-HL-7) |
+
+**Publication (D-37, D-49)**
+
+A GitHub template repository must be a full repository. The folder `bootstrap-build/` of the distribution repository is therefore published to a separate template repository at each release.
+
+**REQ-DIST-1.** Each template release SHALL copy the content of `bootstrap-build/` at the release tag of the distribution repository to the template repository (`{template-repository}`), commit it with the template version, and tag it with the template version. The template repository SHALL be marked as a GitHub template repository.
+
+**REQ-DIST-2.** Nobody SHALL change the template repository directly. A change goes through a pull request to the distribution repository and a new template release. The CI of the template repository runs the template self-test on each release commit.
+
+**REQ-DIST-3.** The recipe of the toolkit image SHALL be in `source/pipelines/toolkit-image/` of the template, with the lock file of its components (REQ-CTL-4). Each template release SHALL build the image from the recipe and publish it to the container registry of the distribution (`{image-registry}`), tagged with the template version. The release notes SHALL give the digest of the image. The published image SHALL contain the license texts of its components and a link to the source of each LGPL component (REQ-LIC-2).
+
+**REQ-DIST-4.** An enterprise SHALL refer to the toolkit image by digest. It MAY use the published image, mirror it to its own registry (Q22), or build the image from the recipe. An image that the enterprise builds SHALL pass the template self-test before CI uses it. The governance configuration records the image reference, and the CI workflows read it from there.
 
 **Licensing (Q32)**
 

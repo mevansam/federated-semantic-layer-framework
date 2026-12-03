@@ -292,6 +292,7 @@ The standards layer is the top set of modules that every domain builds on. The s
 | Source model | The intermediate format that the source extractors of `onto-from-code` write: entities, fields, relations, enums, and endpoints, with source locations. |
 | Coverage report | The list of files that a run of `onto-from-code` read, recognized, and skipped, with the reasons (REQ-SRC-7). |
 | Extractor plug-in | An enterprise extractor for another source type, in `extensions/extractors/`. It writes the source model and passes its contract tests (REQ-SRC-8). |
+| Template repository | The separate GitHub template repository, `{template-repository}`, to which each template release copies `bootstrap-build/`. Nobody changes it directly (REQ-DIST-1, REQ-DIST-2). |
 | Template lock file | `governance/template.lock`. It records the template and pack versions and a digest of each template-owned and pack-owned file (REQ-UPG-1). |
 | Module pipeline | The pipeline that runs module checks on each pull request. |
 | Integration pipeline | The pipeline that merges all candidates and runs enterprise checks. |
