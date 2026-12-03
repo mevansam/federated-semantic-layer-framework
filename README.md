@@ -1,0 +1,225 @@
+# Federated Semantic Layer Framework
+
+A domain-neutral framework to build and govern an enterprise ontology-based semantic layer with federated ownership. Domain teams own their ontologies, rules, and data bindings. A common tooling layer validates and governs every change.
+
+The distribution has three parts:
+
+- **Specifications** in [`docs/`](./docs/README.md). They define the ontology design, the governance and tooling, the tests, the repository layout, the agent skills, and the decisions.
+- **The bootstrap-build template** in `bootstrap-build/`. It is the base repository of every enterprise: the CLIs, the toolkit image, the CI workflows, the reference adapters, the agent skills, and the reference fixture.
+- **Domain packs**, for example [financial services](./docs/domains/financial-services/fs-domain-spec.md). A pack makes the industry decisions of Phase 0 in advance (foundation ontology, industry ontology, core extension, baseline rules).
+
+> **Status.** The specifications are at version 4.1, and all framework decisions are made. The template is not built yet. [Part 2](#part-2-create-the-distribution-track-a) tells how to build it. [Part 1](#part-1-bootstrap-an-enterprise-repository-track-b) applies after the first template release.
+
+## Contents
+
+- [Two tracks](#two-tracks)
+- [Part 1: Bootstrap an enterprise repository (Track B)](#part-1-bootstrap-an-enterprise-repository-track-b)
+- [Part 2: Create the distribution (Track A)](#part-2-create-the-distribution-track-a)
+- [Repository layout](#repository-layout)
+- [License and contributions](#license-and-contributions)
+
+## Two tracks
+
+| Track | Who | What | Guide |
+|---|---|---|---|
+| A: Create the distribution | Framework maintainers | Build the bootstrap-build template one time, for all enterprises and industries. Release new versions. | [Bootstrap build plan](./docs/bootstrap-build-plan.md) |
+| B: Bootstrap an enterprise repository | Each enterprise | Create a repository from the template, make the Phase 0 decisions, and then run Phase 1 and later phases | [Adopter phase guide](./docs/adopter-phase-guide.md) |
+
+The template contains no enterprise content, no enterprise adapters, and no Phase 1 or later builds. Each enterprise adds these in Track B.
+
+---
+
+## Part 1: Bootstrap an enterprise repository (Track B)
+
+### Before you start
+
+You need:
+
+- A release of the template, published as a GitHub template repository (Part 2, step 6).
+- A GitHub organization for the enterprise repository. GitHub Actions is the first CI target. Other CI services call the same CLIs.
+- A container runtime, and the toolkit image of the template version. Every CLI runs in the toolkit image.
+- The people of Phase 0: a sponsor, the semantic governance council, the standards governance team, the platform team, and the first domain owners ([adopter phase guide](./docs/adopter-phase-guide.md), Section 2).
+- Optional: Claude Code, Cursor, or GitHub Copilot, to use the agent skills of the template.
+
+### Step 1: Select a domain pack
+
+Select the domain pack of your industry, or select `none` (decision Q29).
+
+| Pack | Use it when | What it decides for you |
+|---|---|---|
+| `financial-services` | Banking, wealth, insurance, and capital markets | FIBO and the OMG Commons Ontology Library, the `corefs` core extension, the financial-services baseline rules, and the financial-services fixture ([Phase 0 build](./docs/domains/financial-services/phase-0-build.md)) |
+| `none` | Any other industry | Nothing. You select the foundation ontology (Q27) and the industry ontologies (Q28) in Stage 0 ([Ontology Design Specification](./docs/ontology-design-spec.md), Section 8.3). |
+
+### Step 2: Create the repository from the template
+
+1. On GitHub, open the template repository and select **Use this template**. Create `{org}/{enterprise-repository}`.
+2. Clone the new repository.
+3. Get the toolkit image of the template version, and make a short alias for it. In the examples below, every `onto-*` command runs in the toolkit image:
+
+   ```bash
+   alias onto='docker run --rm -v "$PWD":/work -w /work {toolkit-image}:{template-version}'
+   ```
+
+4. Initialize the repository with the pack:
+
+   ```bash
+   onto onto-gov init --pack financial-services   # or: --pack none
+   ```
+
+   `init` applies the pack, writes `governance/decisions.yaml` with the pack outcomes, writes `governance/template.lock`, gets the pinned external ontology releases into `vendor/`, and removes the `packs/` folder.
+
+5. Commit and push. The CI of the new repository must pass on the empty model.
+
+### Step 3: Run Phase 0
+
+Phase 0 has six stages. Each stage ends at a gate: `onto-gov phase check` fails until each Critical decision of the stage has an outcome with an ODR.
+
+| Stage | Work | Main commands | Exit |
+|---|---|---|---|
+| 0. Decisions | Make the Phase 0 decisions of Stage 0. With a pack, review the pack outcomes and make the enterprise decisions only. Record each outcome in `governance/decisions.yaml` with an ODR. | `onto-gov odr new`, `onto-gov decisions check` | `onto-gov phase check 0 --stage 1` passes |
+| 1. Repository and governance foundation | Load the owners and groups, generate the code owners, register the namespaces, charter the council, generate the governance configuration. Select the coding agents of your developers (Q36) and render the skills. | `onto-gov owners check`, `onto-gov config build`, `onto-agent render` | CI passes; `owners check` passes |
+| 2. Pipeline and adapters | Run the template self-test in your CI. Select the adapter of each workflow (Q33), the test time budgets (P-20), and the sources that agent skills may read (Q35). | `onto-gov config validate` | Each selected enterprise adapter passes its contract tests |
+| 3. Standards layer | Confirm the neutral core, pin the external releases, build the extraction and alignment modules. | `onto-check`, `onto-diff` | V-13 passes; no domain module uses an external IRI |
+| 4. Taxonomy hub | Register and ingest the partitioning taxonomy and the first lens schemes. | `onto-tax` | V-19 and V-20 pass |
+| 5. Fixture | Run the reference fixture (and the pack fixture) in CI on every change. | `onto-test`, `onto-check release` | All in-scope checks pass; `onto-gov phase check 1` lists the decisions that Phase 1 needs |
+
+The [adopter phase guide](./docs/adopter-phase-guide.md), Section 3, gives each stage in full. With the financial-services pack, use the [financial-services Phase 0 build](./docs/domains/financial-services/phase-0-build.md). The [decision register](./docs/decisions.md), Section 4, lists every enterprise decision by phase and stage.
+
+**Help from agent skills.** In Claude Code, Cursor, or GitHub Copilot, the `onto-bootstrap` skill (or the `onto-phase-0-facilitator` agent) guides the decisions of each stage. It explains each question and the pack outcome, writes the decision file entry and the draft ODR, and runs the phase check. People still make and accept each decision. See the [agent skills and agents design specification](./docs/agent-skills-design-spec.md).
+
+### Step 4: Plan Phase 1 and later phases
+
+1. Copy the phase plan template of the [adopter phase guide](./docs/adopter-phase-guide.md), Section 5, to `docs/phase-1-plan.md`.
+2. Fill it from your use-case register and the decisions that `onto-gov phase check 1` lists.
+3. Build the enterprise adapters that Phase 1 needs (identity, work tracking, catalog, and others) behind the adapter interfaces. Each adapter must pass its contract tests.
+
+Phase 1 and later builds are specific to your enterprise. They do not go back into the distribution.
+
+### Keep the repository current
+
+- **Template upgrades.** Run `onto onto-gov upgrade --to {version}`. Add `--pack-version {version}` to upgrade the pack too. The upgrade changes only template-owned and pack-owned files, and it opens one pull request. It stops on a template-owned file that you changed, and asks you to move the change to an extension point or an override ODR.
+- **Headless agent runs.** Agent skills can also run in CI, for example a review comment on each pull request. They are off until you decide Q34 (runner, model, triggers, and bot identity) and build the runner image from the template recipe. The template has wrappers for GitHub Actions and Jenkins.
+
+### Command summary
+
+| Task | Command |
+|---|---|
+| Create the repository content from the template | `onto-gov init --pack <pack>` |
+| Check the decision file | `onto-gov decisions check` |
+| Check a phase gate | `onto-gov phase check <phase> [--stage <n>]` |
+| Make a draft ODR | `onto-gov odr new` |
+| Generate the governance configuration | `onto-gov config build` |
+| Check the owners | `onto-gov owners check` |
+| Generate the skill and agent files of your coding agents | `onto-agent render` |
+| Upgrade the template or the pack | `onto-gov upgrade --to <version> [--pack-version <version>]` |
+
+[Governance and Tooling Design Specification](./docs/governance-tooling-design-spec.md), Table 25-1, lists all CLIs and their commands.
+
+---
+
+## Part 2: Create the distribution (Track A)
+
+The distribution is this repository: the specifications in `docs/`, and the template in `bootstrap-build/`. The [bootstrap build plan](./docs/bootstrap-build-plan.md) is the executable plan. It has twelve stages, A0 to A11. Each stage has actions and acceptance conditions.
+
+### Before you start
+
+- **Approval gate.** The plan needs the framework decisions of its Section 3. All of them are decided in version 4.1. A change to a framework decision is a change of the framework, in a new framework version.
+- **Tools.** Git with a commit sign-off (`git commit -s`), a container runtime, and GitHub Actions. Stage A1 builds the toolkit image, so you do not install Python or JVM tools on your computer.
+- **Working rules for the specifications.** Make each new version of the specifications in a new folder `docs/tmp/{MMDDYYYY-HHMM}/`. `docs/tmp/` is a working area: Git ignores it. When the owner approves a version, copy it in place to `docs/` and commit it. Record every decision in [`docs/decisions.md`](./docs/decisions.md) only.
+
+### Step 1: Build the stages in order
+
+```mermaid
+flowchart LR
+  A0["A0 Setup"] --> A1["A1 Skeleton, image,<br/>onto-gov, CI"]
+  A1 --> A2["A2 Module checks,<br/>onto-test, onto-map"]
+  A2 --> A3["A3 Generators,<br/>converters"]
+  A1 --> A4["A4 Standards content"]
+  A2 --> A5["A5 Reference fixture"]
+  A4 --> A5
+  A3 --> A5
+  A5 --> A6["A6 Integration, graph,<br/>taxonomy, detector, impact"]
+  A6 --> A7["A7 Release, docs"]
+  A1 --> A8["A8 Workflows and<br/>reference adapters"]
+  A7 --> A8
+  A5 --> A9["A9 Domain packs"]
+  A8 --> A10["A10 Agent skills<br/>and agents"]
+  A9 --> A10
+  A10 --> A11["A11 Template release"]
+```
+
+| Stage | What it builds |
+|---|---|
+| A0 Setup | `bootstrap-build/`, the decision catalog generator, the sign-off check of this repository |
+| A1 Skeleton, toolkit image, `onto-gov`, CI | The enterprise repository layout, the toolkit image with pinned versions, `onto-gov`, the file-based registry, the third-party notices and license check, the GitHub Actions workflows |
+| A2 Module checks, test runner, mapping runner | `onto-check` (module checks), `onto-test`, `onto-map` (RML mappings, call envelope, digests) |
+| A3 Generators and converters | `onto-gen`, `onto-convert` |
+| A4 Standards content | RTV, CRV, TLV, `ent`, the `nav:` vocabulary, the SHACL meta-shapes, the draft neutral core |
+| A5 Reference fixture | The domain-neutral "service agreements" fixture, run in CI on every change |
+| A6 Integration, graph, taxonomy, detection, impact | `onto-graph`, `onto-tax`, `onto-detect`, `onto-impact`, the integration build |
+| A7 Release and documentation | `onto-release`, `onto-docs` |
+| A8 Workflows and reference adapters | The workflows, the adapter interfaces, a file-based reference adapter for each, the adapter contract tests |
+| A9 Domain packs | `bootstrap-build/packs/financial-services/`, applied by `init --pack` |
+| A10 Agent skills and agents | `AGENTS.md`, the skill and agent sources, `onto-agent` (render, run, eval), the source extractors, the runner image recipe, the CI wrappers |
+| A11 Template release | Versions, release notes, `onto-gov upgrade`, the self-test, the license checks, the publication |
+
+For each stage:
+
+1. Read the stage in the [bootstrap build plan](./docs/bootstrap-build-plan.md), and the specification sections that it names.
+2. Build it in `bootstrap-build/`, in one or more pull requests with sign-off.
+3. Make the acceptance conditions of the stage automated tests in the template CI.
+4. Start a stage only when the stages before it in the diagram have passed their acceptance. Stages on different branches of the diagram, for example A2 and A4, can run in parallel.
+
+Do not invent values. When a step needs an enterprise value, the template keeps a placeholder, and the tool stops with exit code 2 until the enterprise decides it.
+
+**Coding agents can do the stages.** The plan and the specifications are written to be executed. Give the coding agent the stage section and the specification sections that it names. The agent must work in `bootstrap-build/`, make the acceptance tests pass, and open a pull request. A person reviews and merges it. After Stage A10, the skills for framework maintainers (`framework-spec-maintenance`, `framework-new-domain-pack`, `framework-peer-review`) help with this work.
+
+### Step 2: Add a domain pack (optional)
+
+To add an industry, for example retail or healthcare:
+
+1. Write the pack documents in `docs/domains/{pack}/`: the domain specification, the Phase 0 build, and `decisions.yaml` with the pack outcomes. Use the [financial-services pack](./docs/domains/financial-services/fs-domain-spec.md) as the model.
+2. Build the pack content in `bootstrap-build/packs/{pack}/`: the core extension, the extraction specifications, and the pack fixture. A pack contains no external ontology files, only pinned release identifiers and checksums.
+3. Confirm that a repository made with `onto-gov init --pack {pack}` passes its CI.
+
+The `framework-new-domain-pack` skill guides these steps after Stage A10.
+
+### Step 3: Release the distribution
+
+Stage A11 makes a release. Do these steps for each release:
+
+1. **Version.** Give the template a semantic version and state the framework version that it implements. Give each pack its own version and state the template versions that it supports. The toolkit image has the version of the template.
+2. **Upgrade path.** Write the migration step of each change to an enterprise-owned file format. Run the upgrade test from the previous template version.
+3. **Self-test.** Create one repository with each pack and one with `--pack none`, and run their CI. Run the discovery check and the acceptance cases of the agent skills in Claude Code, Cursor, and GitHub Copilot.
+4. **Licenses.** Generate the third-party notices. Confirm and record the license of each external release that a pack pins. Confirm that no pack contains external ontology files.
+5. **Release notes.** List the framework version, the template version, the tool versions, the packs and their versions, the supported template versions, and the coding agents and versions that ran the skill acceptance cases.
+6. **Publish.** Tag the release in this repository. Then publish the template:
+   - A GitHub template repository must be a full repository. Copy the content of `bootstrap-build/` at the release tag to the template repository `{org}/{template-repository}`, commit it with the release version, and tag it.
+   - In the GitHub settings of that repository, select **Template repository**.
+   - If you publish the toolkit image, include the license texts of its components, and a link to the source of each LGPL component (HermiT).
+7. **Announce.** Publish the release notes. Enterprises upgrade with `onto-gov upgrade --to {version}` when they choose.
+
+---
+
+## Repository layout
+
+```text
+federated-semantic-layer-framework/
+  README.md                 this file
+  LICENSE                   Apache License, Version 2.0
+  NOTICE                    copyright notice
+  CONTRIBUTING.md           contribution rules, with the Developer Certificate of Origin
+  docs/                     specifications (start with docs/README.md)
+    domains/                domain pack documents, for example financial-services/
+    tmp/                    working versions; ignored by Git
+  bootstrap-build/          the template (built in Track A; not built yet)
+    packs/                  domain pack content
+```
+
+The [Repository Design Specification](./docs/repository-design-spec.md) gives the full layout of the distribution repository and of an enterprise repository.
+
+## License and contributions
+
+Copyright Mevan Samaratunga. Licensed under the [Apache License, Version 2.0](./LICENSE). The license does not apply to the content that an enterprise makes with the template. See [NOTICE](./NOTICE) for third-party components and external ontologies.
+
+Contributions need a Developer Certificate of Origin sign-off on each commit. See [CONTRIBUTING.md](./CONTRIBUTING.md).
