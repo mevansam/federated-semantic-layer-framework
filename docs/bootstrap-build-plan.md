@@ -74,11 +74,13 @@ The template does not contain enterprise content, enterprise adapters, enterpris
 
 The work is blocked until the owner has approved this plan. Track A uses only framework decisions and framework defaults. It needs no enterprise decision.
 
-| Record | Status at version 4.0 | Needed by |
+| Record | Status | Needed by |
 |---|---|---|
 | D-33 to D-41 (tracks, decision file, toolchain, adapters, distribution, domain packs, neutral core, reference fixture, baseline rules) | Decided | Stage A0 |
 | D-42 Payload mapping language: RML written in YARRRML, run by Morph-KGC | Decided | Stage A2 |
 | D-43 Toolkit components (Governance Table 25-2) | Decided | Stage A1 |
+| D-50 IRI space of the framework vocabularies (`{framework-base}`) | Decided | Stage A4 |
+| D-51 Provenance of payload mapping output | Decided | Stage A2 |
 | Q25 Governance metadata model (REQ-GM-1 to REQ-GM-3) | Decided | Stage A1 |
 | D-44 Template versioning and upgrade | Decided | Stage A11 |
 | D-45 Agent skills and agents in the template | Decided | Stage A10 |
@@ -90,14 +92,26 @@ The work is blocked until the owner has approved this plan. Track A uses only fr
 
 The [decision register](./decisions.md) gives each record in full.
 
+**Owner inputs.** Track A also needs these values from the framework owner. A stage cannot pass its acceptance without its inputs.
+
+| Input | Needed before | Source |
+|---|---|---|
+| The value of `{framework-base}`, the IRI root of RTV, CRV, TLV, `ent`, and `nav` | Stage A4 | D-50, Ontology Section 5.1 |
+| Confirmation of the default rounding mode of formula outputs, `round half even` | Stage A3 | Ontology Appendix H.2, step 5 |
+| Confirmation of the draft definitions of `crv:path`, `crv:trigger`, `crv:severity`, `crv:effect`, and `crv:OutputBinding`. Stage A4 builds them as drafts. | Stage A11 | Ontology Appendix G |
+| The release, URL, and SHA-256 checksum of each external release that a pack pins, for example FIBO and the OMG Commons Ontology Library | Stage A9 | Governance REQ-PACK-1 |
+| The names `{template-repository}` and `{image-registry}` | Stage A11 | D-49, Governance REQ-DIST-1, REQ-DIST-3 |
+
 ## 4. Stages
+
+Stage A4 runs before Stage A2, because the module checks of A2 need the vocabularies and shapes of A4. The stage numbers are names. The diagram gives the order. Each stage starts when the stages that point to it have passed their acceptance.
 
 ```mermaid
 flowchart LR
   A0["A0 Setup"] --> A1["A1 Skeleton, image,<br/>onto-gov, CI"]
-  A1 --> A2["A2 Module checks,<br/>onto-test, onto-map"]
-  A2 --> A3["A3 Generators,<br/>converters"]
   A1 --> A4["A4 Standards content"]
+  A4 --> A2["A2 Module checks,<br/>onto-test, onto-map"]
+  A2 --> A3["A3 Generators,<br/>converters"]
   A2 --> A5["A5 Reference fixture"]
   A4 --> A5
   A3 --> A5
@@ -106,6 +120,7 @@ flowchart LR
   A1 --> A8["A8 Workflows and<br/>reference adapters"]
   A7 --> A8
   A5 --> A9["A9 Domain packs"]
+  A8 --> A9
   A8 --> A10["A10 Agent skills<br/>and agents"]
   A9 --> A10
   A10 --> A11["A11 Template release"]
@@ -138,8 +153,8 @@ flowchart LR
 
 - `onto-gov init --pack none` creates a repository whose CI passes on an empty model.
 - `onto-gov phase check 0` fails closed on an empty decision file and lists every missing record, Critical records first (REQ-GATE-1).
-- With no decision file, the reference fixture runs in the template CI. A step that needs P-20 runs without its own time limit and reports that the budget is undecided (REQ-CFG-5).
-- `onto-gov init --base https://example.org/` renders the fixture with that base, and `onto-gov rebase` changes it before the Stage 1 gate and refuses after it (REQ-UPG-8, REQ-UPG-9).
+- With no decision file, a prepared step that needs P-20 runs in the template CI without its own time limit and reports that the budget is undecided (REQ-CFG-5).
+- `onto-gov init --base https://example.org/` renders a prepared template file that holds the token `{base}` with that base, and `onto-gov rebase` changes it before the Stage 1 gate and refuses after it (REQ-UPG-8, REQ-UPG-9).
 - `onto-gov owners check` runs without access to an enterprise system (REQ-OWN-1).
 - In a repository without `governance/template.lock`, CI runs only `onto-gov selftest`, does not change the repository, and passes. The summary states that the next step is `onto-gov init`. After `init`, CI runs the full pipeline (REQ-DIST-5).
 - `onto-gov config build` refuses an outcome without an ODR.
@@ -178,7 +193,9 @@ flowchart LR
 - a rule output dependency cycle;
 - a mapping that takes provenance from the payload instead of the call envelope, and one that uses a function outside the function list.
 
-The YARRRML form and the RML Turtle form of each fixture mapping give the same triples. Morph-KGC passes the mapping test suite.
+The YARRRML form and the RML Turtle form of each prepared mapping give the same triples. Morph-KGC passes the mapping test suite.
+
+The modules of Stage A4 pass V-01, V-02, V-07, V-13, V-14, V-41, and V-42 with `onto-check module`. The main parts of the core and the RTV are in OWL 2 EL.
 
 The tests of the JVM wrapper start the runner and run one request of each operation. A dead runner is started once more, and a second failure exits with code 2 (REQ-JVM-6, REQ-JVM-7). No CLI starts a JVM tool in another way.
 
@@ -208,7 +225,13 @@ The test framework tests T-TF-1 to T-TF-23 give their expected results.
 4. Create the `nav:` vocabulary and its shapes, and the SHACL meta-shapes of Governance Appendix B.
 5. Add the module templates and manifest templates of Ontology Part E and Appendix E.
 
-**Acceptance:** the modules pass V-01, V-02 (standards shape set), V-07, V-13, V-14, V-41, and V-42. The main parts of the core and the RTV are in OWL 2 EL. The TLV shape passes its valid samples and rejects its invalid samples.
+**Acceptance:** Stage A4 runs before `onto-check` exists (Section 4), so it uses the tools of the toolkit image directly:
+
+- Each file parses with the pinned RDFLib.
+- pySHACL validates the modules against the meta-shapes of Governance Appendix B (V-01 and V-02, standards shape set) and finds no violation.
+- The TLV shape passes its valid samples and rejects its invalid samples.
+
+Stage A2 runs the other checks of these modules with `onto-check module`.
 
 ### Stage A5: Reference fixture
 
@@ -216,7 +239,12 @@ The test framework tests T-TF-1 to T-TF-23 give their expected results.
 
 **Actions:** build the reference fixture of Ontology Section 18, with its modules, test data, recorded samples, recorded tool definitions, and the tests of Ontology Table 18-3.
 
-**Acceptance:** the acceptance conditions of WP-O8. The fixture runs in the template CI on every change.
+**Acceptance:**
+
+- The acceptance conditions of WP-O8.
+- The fixture runs in the template CI on every change, with no decision file. Steps that need P-20 run without their own time limit (REQ-CFG-5).
+- `onto-gov init --base https://example.org/` renders the fixture with that base, and the fixture passes (REQ-UPG-8).
+- The YARRRML form and the RML Turtle form of each fixture mapping give the same triples.
 
 ### Stage A6: Integration, graph, taxonomy, detection, and impact
 

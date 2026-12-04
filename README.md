@@ -129,6 +129,7 @@ The distribution is this repository: the specifications in `docs/`, and the temp
 ### Before you start
 
 - **Approval gate.** The plan needs the framework decisions of its Section 3. All of them are decided in version 4.2. A change to a framework decision is a change of the framework, in a new framework version.
+- **Owner inputs.** The framework owner supplies these values on time ([bootstrap build plan](./docs/bootstrap-build-plan.md), Section 3): the value of `{framework-base}` before Stage A4, the rounding mode before Stage A3, the pinned FIBO and Commons releases at Stage A9, and the names `{template-repository}` and `{image-registry}` and the five draft CRV definitions before Stage A11.
 - **Tools.** Git with a commit sign-off (`git commit -s`), a container runtime, and GitHub Actions. Stage A1 builds the toolkit image, so you do not install Python or JVM tools on your computer.
 - **Working rules for the specifications.** Make each new version of the specifications in a new folder `docs/tmp/{MMDDYYYY-HHMM}/`. `docs/tmp/` is a working area: Git ignores it. When the owner approves a version, copy it in place to `docs/` and commit it. Record every decision in [`docs/decisions.md`](./docs/decisions.md) only.
 
@@ -137,9 +138,9 @@ The distribution is this repository: the specifications in `docs/`, and the temp
 ```mermaid
 flowchart LR
   A0["A0 Setup"] --> A1["A1 Skeleton, image,<br/>onto-gov, CI"]
-  A1 --> A2["A2 Module checks,<br/>onto-test, onto-map"]
-  A2 --> A3["A3 Generators,<br/>converters"]
   A1 --> A4["A4 Standards content"]
+  A4 --> A2["A2 Module checks,<br/>onto-test, onto-map"]
+  A2 --> A3["A3 Generators,<br/>converters"]
   A2 --> A5["A5 Reference fixture"]
   A4 --> A5
   A3 --> A5
@@ -148,6 +149,7 @@ flowchart LR
   A1 --> A8["A8 Workflows and<br/>reference adapters"]
   A7 --> A8
   A5 --> A9["A9 Domain packs"]
+  A8 --> A9
   A8 --> A10["A10 Agent skills<br/>and agents"]
   A9 --> A10
   A10 --> A11["A11 Template release"]
@@ -173,7 +175,7 @@ For each stage:
 1. Read the stage in the [bootstrap build plan](./docs/bootstrap-build-plan.md), and the specification sections that it names.
 2. Build it in `bootstrap-build/`, in one or more pull requests with sign-off.
 3. Make the acceptance conditions of the stage automated tests in the template CI.
-4. Start a stage only when the stages before it in the diagram have passed their acceptance. Stages on different branches of the diagram, for example A2 and A4, can run in parallel.
+4. Start a stage only when the stages that point to it in the diagram have passed their acceptance. The stage numbers are names, not the order: Stage A4 runs before Stage A2, because the module checks need the standards content.
 
 Do not invent values. When a step needs an enterprise value, the template keeps a placeholder, and the tool stops with exit code 2 until the enterprise decides it.
 

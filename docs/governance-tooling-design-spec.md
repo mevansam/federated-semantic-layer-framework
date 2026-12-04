@@ -1725,7 +1725,7 @@ A GitHub template repository must be a full repository. The folder `bootstrap-bu
 
 **REQ-DIST-5.** The CI workflows of the template SHALL find the state of the repository from the file `governance/template.lock`:
 
-1. **No `template.lock`.** This is the template repository, or a new repository that **Use this template** made and that `onto-gov init` did not initialize yet. CI SHALL run `onto-gov selftest` and nothing else. The self-test copies the repository to a temporary folder, runs `onto-gov init` there with each pack and with `--pack none`, and runs the full CI in each copy. It SHALL NOT change the repository. The CI summary SHALL state that the repository is not initialized and that the next step is `onto-gov init`.
+1. **No `template.lock`.** This is the template repository, or a new repository that **Use this template** made and that `onto-gov init` did not initialize yet. CI SHALL run `onto-gov selftest` and nothing else. The self-test copies the repository to a temporary folder, runs `onto-gov init` there with each pack in `packs/` (none before Stage A9 of the bootstrap build plan) and with `--pack none`, and runs the full CI in each copy. It SHALL NOT change the repository. The CI summary SHALL state that the repository is not initialized and that the next step is `onto-gov init`.
 2. **`template.lock` present.** The repository is initialized. CI SHALL run the full pipeline.
 
 The first commit that **Use this template** makes therefore passes CI, and the template repository tests itself on each release commit (REQ-DIST-2).

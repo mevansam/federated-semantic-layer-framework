@@ -318,7 +318,7 @@ flowchart TB
 
 ### 5.1 Base IRI
 
-All enterprise IRIs start with the base `{{PH-01}}`, with one exception: the IRIs of the framework vocabularies (RTV, CRV, TLV, `ent`, and `nav`) start with `{framework-base}` (D-50, REQ-NS-7). This document uses `https://onto.example/` as the illustrative base and as the value of `{framework-base}`. The framework owner sets the final value of `{framework-base}` at the first release (D-50).
+All enterprise IRIs start with the base `{{PH-01}}`, with one exception: the IRIs of the framework vocabularies (RTV, CRV, TLV, `ent`, and `nav`) start with `{framework-base}` (D-50, REQ-NS-7). This document uses `https://onto.example/` as the illustrative base and as the value of `{framework-base}`. The framework owner sets the final value of `{framework-base}` before Stage A4 of the bootstrap build plan, because Stage A4 writes it into the vocabulary files (D-50).
 
 ### 5.2 Module types
 
