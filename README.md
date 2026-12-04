@@ -38,7 +38,7 @@ You need:
 - A release of the template, published as a GitHub template repository (Part 2, step 6).
 - A GitHub organization for the enterprise repository. GitHub Actions is the first CI target. Other CI services call the same CLIs.
 - A container runtime, and the toolkit image of the template version. Every CLI runs in the toolkit image. Each template release publishes the image and gives its digest. Your enterprise can use the published image, mirror it to its own registry, or build it from the recipe in `source/pipelines/toolkit-image/` (decision Q22).
-- The people of Phase 0: a sponsor, the semantic governance council, the standards governance team, the platform team, and the first domain owners ([adopter phase guide](./docs/adopter-phase-guide.md), Section 2).
+- The people of Phase 0: a sponsor; an interim council, which accepts the Stage 0 decisions until the semantic governance council is chartered in Stage 1; the standards governance team, the platform team, and the first domain owners ([adopter phase guide](./docs/adopter-phase-guide.md), Section 2).
 - Optional: Claude Code, Cursor, or GitHub Copilot, to use the agent skills of the template.
 
 ### Step 1: Select a domain pack
@@ -52,9 +52,11 @@ Select the domain pack of your industry, or select `none` (decision Q29).
 
 ### Step 2: Create the repository from the template
 
-1. On GitHub, open the template repository and select **Use this template**. Create `{org}/{enterprise-repository}`.
+This step is the first step of Phase 0, Stage 0.
+
+1. On GitHub, open the template repository and select **Use this template**. Create `{org}/{enterprise-repository}`. The first CI run only runs the template self-test and states that the repository is not initialized. If your enterprise does not use GitHub, clone `{template-repository}` at the release tag and push it to your own source control instead (decision Q21).
 2. Clone the new repository.
-3. Get the toolkit image of the template version, and make a short alias for it. Refer to the image by its digest. In the examples below, every `onto-*` command runs in the toolkit image:
+3. Get the published toolkit image with the digest of the release notes, and make a short alias for it. You use the published image until Stage 2 decides where your image comes from (Q22). In the examples below, every `onto-*` command runs in the toolkit image:
 
    ```bash
    alias onto='docker run --rm -v "$PWD":/work -w /work {image-registry}/{toolkit-image}@{digest}'
@@ -68,7 +70,7 @@ Select the domain pack of your industry, or select `none` (decision Q29).
 
    If PH-01 is not decided yet, leave out `--base`. `init` then uses the illustrative base `https://onto.example/`, and you run `onto-gov rebase --to <PH-01>` in Stage 1. `init` renders the template files with the base, applies the pack, writes `governance/decisions.yaml` with the pack outcomes, writes `governance/template.lock`, gets the pinned external ontology releases into `vendor/`, and removes the `packs/` folder.
 
-5. Commit and push. The CI of the new repository must pass on the empty model.
+5. Commit and push. CI now finds `governance/template.lock` and runs the full pipeline. It must pass on the empty model.
 
 ### Step 3: Run Phase 0
 
@@ -76,9 +78,9 @@ Phase 0 has six stages, 0 to 5. Each stage ends at a gate: `onto-gov phase check
 
 | Stage | Work | Decisions of the stage | Main commands | Exit |
 |---|---|---|---|---|
-| 0. Decisions | Make the Phase 0 decisions of Stage 0. With a pack, review the pack outcomes and make the enterprise decisions. Record each outcome with an ODR. | Q29, Q27 (decided by a pack), PH-01, Q21 | `onto-gov odr new`, `onto-gov decisions check` | `onto-gov phase check 0 --stage 0` passes |
-| 1. Repository and governance foundation | If `init` ran before PH-01 was decided, re-render with `rebase`. Load the owners and groups, generate the code owner file, register the namespaces, charter the council, generate the governance configuration. Select the coding agents of your developers and render the skills. | Q23, P-03, Q17, Q36 | `onto-gov rebase`, `onto-gov owners build`, `onto-gov owners check`, `onto-gov config build`, `onto-agent render` | CI passes; `owners check` passes; `onto-gov phase check 0 --stage 1` passes |
-| 2. Pipeline and adapters | Select the source of the toolkit image. Run the template self-test in your CI. Select the adapter of each workflow, the test time budgets, and the sources that agent skills may read. | Q22, Q33, P-20, Q35 | `onto-gov config validate` | Each selected enterprise adapter passes its contract tests; `onto-gov phase check 0 --stage 2` passes |
+| 0. Decisions | Create and initialize the repository (Step 2). Make the Phase 0 decisions of Stage 0. With a pack, review the pack outcomes and make the enterprise decisions. Record each outcome with an ODR. The sponsor and the interim council accept the ODRs. | Q29, Q27 (decided by a pack), PH-01, Q21 | `onto-gov odr new`, `onto-gov decisions check` | `onto-gov phase check 0 --stage 0` passes |
+| 1. Repository and governance foundation | If `init` ran before PH-01 was decided, re-render with `rebase`. Load the owners and groups, generate the code owner file, register the namespaces, charter the council (the charter confirms the Stage 0 ODRs), generate the governance configuration. Select the coding agents of your developers and render the skills. | Q23, P-03, Q17, Q36 | `onto-gov rebase`, `onto-gov owners build`, `onto-gov owners check`, `onto-gov config build`, `onto-agent render` | CI passes; `owners check` passes; `onto-gov phase check 0 --stage 1` passes |
+| 2. Pipeline and adapters | Confirm or replace the source of the toolkit image. Run the template self-test in your CI. Select the adapter of each workflow, the test time budgets, and the sources that agent skills may read. | Q22, Q33, P-20, Q35 | `onto-gov config validate` | Each selected enterprise adapter passes its contract tests; `onto-gov phase check 0 --stage 2` passes |
 | 3. Standards layer | Confirm the neutral core. Without a pack, choose the industry ontologies and decide on a core extension. Pin the external releases, decide the instance IRI policy, and build the extraction and alignment modules. | PH-02, PH-03, PH-08, PH-10, Q28, Q30 | `onto-check`, `onto-diff` | V-13 passes; no domain module uses an external IRI; `onto-gov phase check 0 --stage 3` passes |
 | 4. Taxonomy hub | Register and ingest the partitioning taxonomy and the first lens schemes. Create the reference scheme areas (their owners and content come in Phase 1). | PH-04, PH-17 | `onto-tax` | V-19 and V-20 pass; `onto-gov phase check 0 --stage 4` passes |
 | 5. Fixture | Run the reference fixture (and the pack fixture) in CI on every change. Decide the first domain, or record "deferred to Phase 1". | Q24 | `onto-test`, `onto-check release` | All in-scope checks pass; `onto-gov phase check 0 --stage 5` passes; `onto-gov phase check 1` lists the decisions that Phase 1 needs |
@@ -112,6 +114,7 @@ Phase 1 and later builds are specific to your enterprise. They do not go back in
 | Check the owners | `onto-gov owners check` |
 | Generate the code owner file | `onto-gov owners build` |
 | Re-render with the decided base IRI (until the Stage 1 gate) | `onto-gov rebase --to <IRI>` |
+| Run the template self-test (CI does it before `init`) | `onto-gov selftest` |
 | Generate the skill and agent files of your coding agents | `onto-agent render` |
 | Upgrade the template or the pack | `onto-gov upgrade --to <version> [--pack-version <version>]` |
 

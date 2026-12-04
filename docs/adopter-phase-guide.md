@@ -78,9 +78,12 @@ Do not create or change content until the owners approve the plan.
 
 ### Stage 0: Decisions
 
-1. Select the domain pack, or select "none" (Q29).
-2. Make every decision of Phase 0, Stage 0 of the decision register (Section 4.1): Q29, Q27, PH-01, and Q21. Without a pack, Q27 (the foundation ontology) is one of them. Use the selection criteria of Ontology Design Specification Section 8.3. The industry reference ontologies (Q28) and the core extension (Q30) belong to Stage 3.
-3. Record each outcome in the decision file, with an ODR.
+1. Create and initialize the repository:
+   - On GitHub, select **Use this template** on `{template-repository}`. The first CI run only runs the self-test and states that the repository is not initialized (Governance REQ-DIST-5). An enterprise that does not use GitHub clones `{template-repository}` at the release tag and pushes it to its own source control (Q21).
+   - Run `onto-gov init --pack none --base <PH-01>` in the published toolkit image, with the digest of the release notes (REQ-DIST-4). Leave out `--base` when PH-01 is not decided yet; Stage 1 then runs `rebase`.
+   - Commit. CI now runs the full pipeline on the empty model.
+2. Make every decision of Phase 0, Stage 0 of the decision register (Section 4.1): Q29 (`init` records "none"), Q27, PH-01, and Q21. Without a pack, Q27 (the foundation ontology) is one of them. Use the selection criteria of Ontology Design Specification Section 8.3. The industry reference ontologies (Q28) and the core extension (Q30) belong to Stage 3.
+3. Record each outcome in the decision file, with an ODR. The sponsor and the interim council accept the ODRs of Stage 0, because the council charter comes in Stage 1. The charter confirms them.
 
 **Exit:** `onto-gov phase check 0 --stage 0` passes.
 
@@ -88,10 +91,10 @@ Do not create or change content until the owners approve the plan.
 
 **Work package:** WP-O1; the configuration part of WP-G1.
 
-1. Create the enterprise repository from the template: `onto-gov init --pack none --base <PH-01>`. When `init` ran before PH-01 was decided, run `onto-gov rebase --to <PH-01>` now. `rebase` is not possible after this stage (REQ-UPG-9).
+1. When `init` ran before PH-01 was decided, run `onto-gov rebase --to <PH-01>` now. `rebase` is not possible after this stage (REQ-UPG-9).
 2. Load the owners and groups (`governance/owners.yaml`). Generate the code owner file (`onto-gov owners build`).
 3. Register the namespaces and prefixes with the base IRI (PH-01). The test namespace and the `t-` prefixes are reserved (REQ-NS-5).
-4. Charter the council (P-03).
+4. Charter the council (P-03). The charter confirms the ODRs that the interim council accepted in Stage 0.
 5. Generate the governance configuration from the decision file (`onto-gov config build`).
 6. Select the coding agents of the developers (Q36). Run `onto-agent render` and commit the generated skill and agent files.
 
@@ -99,7 +102,7 @@ Do not create or change content until the owners approve the plan.
 
 ### Stage 2: Pipeline and adapters
 
-1. Select the source of the toolkit image: the published image, a mirror in the enterprise registry, or an image built from the recipe (Q22, Governance REQ-DIST-4). Record its digest in the governance configuration.
+1. Confirm or replace the source of the toolkit image: the published image (used since `init`), a mirror in the enterprise registry, or an image built from the recipe (Q22, Governance REQ-DIST-4). Record its digest in the governance configuration.
 2. Run the template self-test in the enterprise CI: the reference fixture passes.
 3. Choose the adapter of each workflow (Q33). Keep the file-based reference adapters where no enterprise system is needed yet.
 4. Set the test time budgets (P-20).

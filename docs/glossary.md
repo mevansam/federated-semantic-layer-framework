@@ -299,6 +299,8 @@ The standards layer is the top set of modules that every domain builds on. The s
 | Source model | The intermediate format that the source extractors of `onto-from-code` write: entities, fields, relations, enums, and endpoints, with source locations. |
 | Coverage report | The list of files that a run of `onto-from-code` read, recognized, and skipped, with the reasons (REQ-SRC-7). |
 | Extractor plug-in | An enterprise extractor for another source type, in `extensions/extractors/`. It writes the source model and passes its contract tests (REQ-SRC-8). |
+| Template self-test | `onto-gov selftest`: copies the repository to a temporary folder, runs `onto-gov init` with each pack and with no pack, and runs the full CI in each copy. CI runs it in a repository that is not initialized (REQ-DIST-5). |
+| Interim council | The people whom the sponsor names to accept the Stage 0 decisions of Phase 0, before the semantic governance council is chartered in Stage 1. The charter confirms their decisions. |
 | Template repository | The separate GitHub template repository, `{template-repository}`, to which each template release copies `bootstrap-build/`. Nobody changes it directly (REQ-DIST-1, REQ-DIST-2). |
 | Template lock file | `governance/template.lock`. It records the template and pack versions and a digest of each template-owned and pack-owned file (REQ-UPG-1). |
 | Module pipeline | The pipeline that runs module checks on each pull request. |

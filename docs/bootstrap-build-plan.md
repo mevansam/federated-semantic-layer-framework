@@ -129,7 +129,7 @@ flowchart LR
 
 1. Create the enterprise repository layout of the Repository Design Specification in `bootstrap-build/`.
 2. Write the recipe of the toolkit image in `source/pipelines/toolkit-image/`, with the components of Governance Table 25-2. Pin every version in its lock file (REQ-CTL-4). Make the CI workflows read the image reference (by digest) from the governance configuration (REQ-DIST-4).
-3. Build `onto-gov`: `init --pack [--base]`, `rebase`, `decisions check`, `phase check`, `config build`, `config validate`, `odr new`, `owners check`, and `owners build`. Store the template files that hold enterprise IRIs with the token `{base}`, and render them at `init` (Governance REQ-UPG-8, REQ-UPG-9).
+3. Build `onto-gov`: `init --pack [--base]`, `rebase`, `decisions check`, `phase check`, `config build`, `config validate`, `odr new`, `owners check`, `owners build`, and `selftest`. Store the template files that hold enterprise IRIs with the token `{base}`, and render them at `init` (Governance REQ-UPG-8, REQ-UPG-9).
 4. Build the file-based registry and the owners file. Generate the code owner file from the owners file with `onto-gov owners build` (Governance Appendix H.2).
 5. Generate the third-party notices file from the lock file of the toolkit image, and add the license allowlist check (Governance REQ-LIC-2).
 6. Add the GitHub Actions workflows for pull requests, integration builds, and releases. Keep the CI-specific part in a thin wrapper around the CLIs, so that other CI services can call the same commands.
@@ -141,6 +141,7 @@ flowchart LR
 - With no decision file, the reference fixture runs in the template CI. A step that needs P-20 runs without its own time limit and reports that the budget is undecided (REQ-CFG-5).
 - `onto-gov init --base https://example.org/` renders the fixture with that base, and `onto-gov rebase` changes it before the Stage 1 gate and refuses after it (REQ-UPG-8, REQ-UPG-9).
 - `onto-gov owners check` runs without access to an enterprise system (REQ-OWN-1).
+- In a repository without `governance/template.lock`, CI runs only `onto-gov selftest`, does not change the repository, and passes. The summary states that the next step is `onto-gov init`. After `init`, CI runs the full pipeline (REQ-DIST-5).
 - `onto-gov config build` refuses an outcome without an ODR.
 - A tool that needs an undecided value stops with exit code 2. A tool does not stop because a parameter of another step is undecided (REQ-CFG-4).
 - The third-party notices file lists every component of the toolkit image with its license. A component with a license outside the allowlist fails the build.
@@ -151,14 +152,15 @@ flowchart LR
 
 **Actions:**
 
-1. Build `onto-check module` with every module-level check of the check catalog (Governance Table 12-1): V-01 to V-09, V-12 to V-20, V-25 to V-32, V-34, V-35, V-37 to V-42. V-10 and V-11 need generated artifacts and belong to Stage A3.
-2. Build the closure builder with the EL closure and the full closure (Ontology REQ-PROF-5) and the datatype transformation of the reasoner input (Ontology REQ-DT-3).
-3. Implement V-13 at module level on the EL closure with the OWL 2 EL profile test, and on the full closure when the EL closure is outside OWL 2 EL.
-4. Implement V-26 with the TLV shape, the digest compare against the recorded tool definition (Q-O15), and the text scan.
-5. Build `onto-map`: convert YARRRML mappings to RML Turtle, put recorded samples in the call envelope (Ontology REQ-TLV-13), run the mappings (V-40), and compute digests (V-26), with the mapping language of D-42. Create the function list with a test for each function (Ontology REQ-TLV-14), and the mapping test suite that an RML processor must pass (REQ-TLV-12).
-6. Build `onto-diff` with the change classes of Governance Section 8.
-7. Build `onto-test` with every test kind of the Test Design Specification except `rule`, the reasoning profile rules of its Section 11, and inherited test collection (V-34).
-8. Build `onto-scaffold` with the templates of Ontology Part E.
+1. Build the JVM runner and its Python wrapper in `source/libs/jvm/` (Governance Appendix I, REQ-JVM-1 to REQ-JVM-7). Every later step that uses ROBOT, ELK, HermiT, or the FEEL and DMN engines calls it. Measure its start time on the reference fixture and record it in the open items.
+2. Build `onto-check module` with every module-level check of the check catalog (Governance Table 12-1): V-01 to V-09, V-12 to V-20, V-25 to V-32, V-34, V-35, V-37 to V-42. V-10 and V-11 need generated artifacts and belong to Stage A3.
+3. Build the closure builder with the EL closure and the full closure (Ontology REQ-PROF-5) and the datatype transformation of the reasoner input (Ontology REQ-DT-3).
+4. Implement V-13 at module level on the EL closure with the OWL 2 EL profile test, and on the full closure when the EL closure is outside OWL 2 EL.
+5. Implement V-26 with the TLV shape, the digest compare against the recorded tool definition (Q-O15), and the text scan.
+6. Build `onto-map`: convert YARRRML mappings to RML Turtle, put recorded samples in the call envelope (Ontology REQ-TLV-13), run the mappings (V-40), and compute digests (V-26), with the mapping language of D-42. Create the function list with a test for each function (Ontology REQ-TLV-14), and the mapping test suite that an RML processor must pass (REQ-TLV-12).
+7. Build `onto-diff` with the change classes of Governance Section 8.
+8. Build `onto-test` with every test kind of the Test Design Specification except `rule`, the reasoning profile rules of its Section 11, and inherited test collection (V-34).
+9. Build `onto-scaffold` with the templates of Ontology Part E.
 
 **Acceptance:** each check fails on a prepared invalid module and passes on the valid version. The prepared defects include:
 
@@ -177,6 +179,8 @@ flowchart LR
 - a mapping that takes provenance from the payload instead of the call envelope, and one that uses a function outside the function list.
 
 The YARRRML form and the RML Turtle form of each fixture mapping give the same triples. Morph-KGC passes the mapping test suite.
+
+The tests of the JVM wrapper start the runner and run one request of each operation. A dead runner is started once more, and a second failure exits with code 2 (REQ-JVM-6, REQ-JVM-7). No CLI starts a JVM tool in another way.
 
 The test framework tests T-TF-1 to T-TF-23 give their expected results.
 
@@ -236,10 +240,10 @@ The test framework tests T-TF-1 to T-TF-23 give their expected results.
 
 **Actions:**
 
-1. Define each adapter interface of Governance Table 25-4.
-2. Build the file-based reference adapter of each interface, and the GitHub source control adapter.
-3. Build the contract test suite of each interface (REQ-CTL-7).
-4. Build the workflows of Governance Table 25-3 on the adapter interfaces.
+1. Define each adapter interface of Governance Table 25-4 in `source/libs/adapters/<interface>/`.
+2. Build the file-based reference adapter of each interface in the same folder, and the GitHub source control adapter.
+3. Build the contract test suite of each interface in the same folder (REQ-CTL-7).
+4. Build the workflows of Governance Table 25-3 in `source/libs/workflows/`, on the adapter interfaces only.
 
 **Acceptance:**
 
@@ -290,7 +294,7 @@ The test framework tests T-TF-1 to T-TF-23 give their expected results.
 
 1. Version the template and each pack (D-44, Governance Table 25-5). Write the release notes, with the supported template versions.
 2. Build `onto-gov upgrade` and `governance/template.lock` (Governance Section 25.7).
-3. Run the template self-test: create one repository with each pack and one with no pack, and run their CI. Run the discovery check and the acceptance cases of the skills (REQ-EVAL-3).
+3. Run the template self-test (`onto-gov selftest`): create one repository with each pack and one with no pack, and run their CI. Run the discovery check and the acceptance cases of the skills (REQ-EVAL-3).
 4. For each pack, confirm and record the license of each pinned external release, for example FIBO and the OMG Commons Ontology Library (Governance REQ-LIC-4). Confirm that no pack contains external ontology files (REQ-LIC-3).
 5. Tag the release in the distribution repository. Build the toolkit image from the recipe and publish it to `{image-registry}` with the template version (REQ-DIST-3).
 6. Copy `bootstrap-build/` at the release tag to `{template-repository}`, commit and tag it with the template version, and mark it as a GitHub template repository, under the Apache License, Version 2.0 (Q32, REQ-DIST-1). At the first release, the framework owner sets `{template-repository}` and `{image-registry}` (D-49).

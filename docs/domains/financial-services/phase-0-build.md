@@ -83,8 +83,8 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 
 ### Stage 0: Decisions
 
-1. Create the repository: `onto-gov init --pack financial-services`.
-2. The council accepts the ODRs of the pack decisions (Section 2.1), or changes them through the decision file.
+1. Create and initialize the repository: select **Use this template** on `{template-repository}` (or clone it at the release tag and push it to your own source control, Q21), then run `onto-gov init --pack financial-services --base <PH-01>` in the published toolkit image (Governance REQ-DIST-4, REQ-DIST-5). Leave out `--base` when PH-01 is not decided yet. Commit.
+2. The sponsor and the interim council accept the ODRs of the pack decisions (Section 2.1), or change them through the decision file. The council charter of Stage 1 confirms them.
 3. Make the enterprise decisions of Stage 0 (Section 2.2).
 
 **Exit:** `onto-gov phase check 0 --stage 0` passes.
@@ -94,7 +94,7 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 1. When `onto-gov init` ran before PH-01 was decided, run `onto-gov rebase --to <PH-01>`. `rebase` is not possible after this stage (Governance REQ-UPG-9).
 2. Load the owners and groups. Generate the code owner file (`onto-gov owners build`).
 3. Register the namespaces and prefixes with the base IRI, including `corefs`.
-4. Charter the council.
+4. Charter the council. The charter confirms the ODRs that the interim council accepted in Stage 0.
 5. Generate the governance configuration (`onto-gov config build`).
 6. Select the coding agents of the developers (Q36). Run `onto-agent render` and commit the generated skill and agent files.
 
@@ -102,7 +102,7 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 
 ### Stage 2: Pipeline and adapters
 
-1. Select the source of the toolkit image (Q22, Governance REQ-DIST-4) and record its digest in the governance configuration.
+1. Confirm or replace the source of the toolkit image, which `init` took from the release notes (Q22, Governance REQ-DIST-4), and record its digest in the governance configuration.
 2. Run the template self-test in the enterprise CI: the reference fixture and the financial-services fixture pass.
 3. Choose the adapter of each workflow (Q33).
 4. Set the test time budgets (P-20).

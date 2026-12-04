@@ -142,7 +142,9 @@ A pack does not contain the files of an external ontology. It contains the pinne
       testing/
       generators/
       release/
-      jvm/
+      jvm/                  JVM runner and its Python wrapper (Governance Appendix I)
+      adapters/             adapter interfaces, reference adapters, contract tests
+      workflows/            workflows of Governance Table 25-3
     examples/
     tests/
       unit/
@@ -309,6 +311,9 @@ Store governance and validation software here.
 | `apps/cli/` | Command-line applications for local checks and controlled repository tasks |
 | `apps/services/` | Governance services, when the approved scope needs them |
 | `libs/` | Reusable code for RDF handling, validation, the registry, taxonomy processing, catalog adapters, generators, and releases |
+| `libs/jvm/` | The JVM runner and its Python wrapper. CLIs start JVM tools only through it (Governance Tooling Design Specification Appendix I, REQ-JVM-7). |
+| `libs/adapters/` | One folder for each adapter interface of Governance Tooling Design Specification Table 25-4: the interface, the file-based reference adapter, the contract tests, and enterprise adapters that the enterprise adds. |
+| `libs/workflows/` | The workflows of Governance Tooling Design Specification Table 25-3. They use adapters only through the interfaces. |
 | `examples/` | Small, non-production examples that explain tool use. The fixtures are in `fixtures/` at the repository root. Their modules use the reserved test namespace `{base}test/`, module prefixes that start with `t-`, and `test_only: true` (Ontology Design Specification REQ-NS-5). |
 | `tests/` | Tests and test fixtures for the software |
 | `pipelines/` | Reusable pipeline definitions and configuration |

@@ -1622,7 +1622,7 @@ The CLIs are one Python package with one entry point for each command group (D-3
 
 | CLI | Purpose | Main commands | Checks and functions | Work package |
 |---|---|---|---|---|
-| `onto-gov` | Repository and decision management | `init --pack <pack> [--base <IRI>]`, `rebase --to <IRI>`, `decisions check`, `phase check <phase> [--stage <n>]`, `config build`, `config validate`, `odr new`, `owners check`, `owners build`, `upgrade --to <version> [--pack-version <version>]` | Instantiation from the template; rendering of template files with the enterprise base (REQ-UPG-8, REQ-UPG-9); the phase gate (Section 25.6); generation of the governance configuration; ODR templates; owner consistency and generation of the code owner file (Appendix H.2); template and pack upgrades (Section 25.7) | WP-G1 |
+| `onto-gov` | Repository and decision management | `init --pack <pack> [--base <IRI>]`, `rebase --to <IRI>`, `decisions check`, `phase check <phase> [--stage <n>]`, `config build`, `config validate`, `odr new`, `owners check`, `owners build`, `selftest`, `upgrade --to <version> [--pack-version <version>]` | Instantiation from the template; rendering of template files with the enterprise base (REQ-UPG-8, REQ-UPG-9); the phase gate (Section 25.6); generation of the governance configuration; ODR templates; owner consistency and generation of the code owner file (Appendix H.2); the template self-test (REQ-DIST-5); template and pack upgrades (Section 25.7) | WP-G1 |
 | `onto-scaffold` | New modules from templates | `module new --type <type>`, `binding new`, `view new`, `fixture new` | The templates of Ontology Design Specification Part E, with the manifest and the requirements record | WP-G1, WP-G3 |
 | `onto-check` | Validation checks | `module <path>`, `integration`, `release <candidate>` | V-01 to V-42 at module level; V-21 to V-24 and V-33 at integration level; V-39 on release candidates | WP-G3, WP-G4, WP-G6 |
 | `onto-diff` | Semantic diff | `diff <base> <head>` | Added, changed, and removed terms; change class (Section 8) | WP-G3 |
@@ -1675,6 +1675,8 @@ The CLIs are one Python package with one entry point for each command group (D-3
 
 ### 25.4 Adapter interfaces
 
+The code of each adapter interface, its file-based reference adapter, and its contract tests is in `source/libs/adapters/<interface>/`. The workflows of Table 25-3 are in `source/libs/workflows/`. They call adapters only through the interfaces (Repository Design Specification, `source/`).
+
 **Table 25-4. Adapters**
 
 | Adapter | Operations | Reference implementation (template) | Typical enterprise system |
@@ -1719,7 +1721,14 @@ A GitHub template repository must be a full repository. The folder `bootstrap-bu
 
 **REQ-DIST-3.** The recipe of the toolkit image SHALL be in `source/pipelines/toolkit-image/` of the template, with the lock file of its components (REQ-CTL-4). Each template release SHALL build the image from the recipe and publish it to the container registry of the distribution (`{image-registry}`), tagged with the template version. The release notes SHALL give the digest of the image. The published image SHALL contain the license texts of its components and a link to the source of each LGPL component (REQ-LIC-2).
 
-**REQ-DIST-4.** An enterprise SHALL refer to the toolkit image by digest. It MAY use the published image, mirror it to its own registry (Q22), or build the image from the recipe. An image that the enterprise builds SHALL pass the template self-test before CI uses it. The governance configuration records the image reference, and the CI workflows read it from there.
+**REQ-DIST-4.** An enterprise SHALL refer to the toolkit image by digest. It MAY use the published image, mirror it to its own registry (Q22), or build the image from the recipe. Until Q22 has an outcome, the enterprise SHALL use the published image with the digest of the release notes. `onto-gov init` and the first CI runs need the image before Phase 0, Stage 2 decides its source. An image that the enterprise builds SHALL pass the template self-test before CI uses it. The governance configuration records the image reference, and the CI workflows read it from there.
+
+**REQ-DIST-5.** The CI workflows of the template SHALL find the state of the repository from the file `governance/template.lock`:
+
+1. **No `template.lock`.** This is the template repository, or a new repository that **Use this template** made and that `onto-gov init` did not initialize yet. CI SHALL run `onto-gov selftest` and nothing else. The self-test copies the repository to a temporary folder, runs `onto-gov init` there with each pack and with `--pack none`, and runs the full CI in each copy. It SHALL NOT change the repository. The CI summary SHALL state that the repository is not initialized and that the next step is `onto-gov init`.
+2. **`template.lock` present.** The repository is initialized. CI SHALL run the full pipeline.
+
+The first commit that **Use this template** makes therefore passes CI, and the template repository tests itself on each release commit (REQ-DIST-2).
 
 **Licensing (Q32)**
 
