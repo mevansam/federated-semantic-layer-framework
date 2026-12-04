@@ -88,8 +88,8 @@ Do not create or change content until the owners approve the plan.
 
 **Work package:** WP-O1; the configuration part of WP-G1.
 
-1. Create the enterprise repository from the template: `onto-gov init --pack none`.
-2. Load the owners and groups (`governance/owners.yaml`). Generate the code owner file.
+1. Create the enterprise repository from the template: `onto-gov init --pack none --base <PH-01>`. When `init` ran before PH-01 was decided, run `onto-gov rebase --to <PH-01>` now. `rebase` is not possible after this stage (REQ-UPG-9).
+2. Load the owners and groups (`governance/owners.yaml`). Generate the code owner file (`onto-gov owners build`).
 3. Register the namespaces and prefixes with the base IRI (PH-01). The test namespace and the `t-` prefixes are reserved (REQ-NS-5).
 4. Charter the council (P-03).
 5. Generate the governance configuration from the decision file (`onto-gov config build`).
@@ -132,7 +132,7 @@ Do not create or change content until the owners approve the plan.
 ### Stage 5: Fixture
 
 1. Run the reference fixture in the enterprise CI on every change.
-2. Decide the first domain (Q24). Optionally, add a small enterprise fixture with synthetic data from it.
+2. Decide the first domain (Q24). When the enterprise has not chosen it yet, record the outcome "deferred to Phase 1" with an ODR. Optionally, add a small enterprise fixture with synthetic data from the first domain.
 3. Run `onto-gov phase check 0 --stage 5`. It passes when every Phase 0 record has an outcome.
 
 **Exit:** all in-scope checks pass on the fixtures. A release candidate with a fixture module fails V-39. `onto-gov phase check 1` lists the decisions that Phase 1 still needs.

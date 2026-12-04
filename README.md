@@ -60,28 +60,28 @@ Select the domain pack of your industry, or select `none` (decision Q29).
    alias onto='docker run --rm -v "$PWD":/work -w /work {image-registry}/{toolkit-image}@{digest}'
    ```
 
-4. Initialize the repository with the pack:
+4. Initialize the repository with the pack and your enterprise base IRI (decision PH-01):
 
    ```bash
-   onto onto-gov init --pack financial-services   # or: --pack none
+   onto onto-gov init --pack financial-services --base https://{your-domain}/   # or: --pack none
    ```
 
-   `init` applies the pack, writes `governance/decisions.yaml` with the pack outcomes, writes `governance/template.lock`, gets the pinned external ontology releases into `vendor/`, and removes the `packs/` folder.
+   If PH-01 is not decided yet, leave out `--base`. `init` then uses the illustrative base `https://onto.example/`, and you run `onto-gov rebase --to <PH-01>` in Stage 1. `init` renders the template files with the base, applies the pack, writes `governance/decisions.yaml` with the pack outcomes, writes `governance/template.lock`, gets the pinned external ontology releases into `vendor/`, and removes the `packs/` folder.
 
 5. Commit and push. The CI of the new repository must pass on the empty model.
 
 ### Step 3: Run Phase 0
 
-Phase 0 has six stages. Each stage ends at a gate: `onto-gov phase check` fails until each Critical decision of the stage has an outcome with an ODR.
+Phase 0 has six stages, 0 to 5. Each stage ends at a gate: `onto-gov phase check 0 --stage <n>` fails until every Phase 0 record of stages 0 to `n` has an outcome, a decision date, and an ODR in `governance/decisions.yaml`. Every criticality counts. Criticality only sets the order of the work items.
 
-| Stage | Work | Main commands | Exit |
-|---|---|---|---|
-| 0. Decisions | Make the Phase 0 decisions of Stage 0. With a pack, review the pack outcomes and make the enterprise decisions only. Record each outcome in `governance/decisions.yaml` with an ODR. | `onto-gov odr new`, `onto-gov decisions check` | `onto-gov phase check 0 --stage 1` passes |
-| 1. Repository and governance foundation | Load the owners and groups, generate the code owners, register the namespaces, charter the council, generate the governance configuration. Select the coding agents of your developers (Q36) and render the skills. | `onto-gov owners check`, `onto-gov config build`, `onto-agent render` | CI passes; `owners check` passes |
-| 2. Pipeline and adapters | Run the template self-test in your CI. Select the adapter of each workflow (Q33), the test time budgets (P-20), and the sources that agent skills may read (Q35). | `onto-gov config validate` | Each selected enterprise adapter passes its contract tests |
-| 3. Standards layer | Confirm the neutral core, pin the external releases, build the extraction and alignment modules. | `onto-check`, `onto-diff` | V-13 passes; no domain module uses an external IRI |
-| 4. Taxonomy hub | Register and ingest the partitioning taxonomy and the first lens schemes. | `onto-tax` | V-19 and V-20 pass |
-| 5. Fixture | Run the reference fixture (and the pack fixture) in CI on every change. | `onto-test`, `onto-check release` | All in-scope checks pass; `onto-gov phase check 1` lists the decisions that Phase 1 needs |
+| Stage | Work | Decisions of the stage | Main commands | Exit |
+|---|---|---|---|---|
+| 0. Decisions | Make the Phase 0 decisions of Stage 0. With a pack, review the pack outcomes and make the enterprise decisions. Record each outcome with an ODR. | Q29, Q27 (decided by a pack), PH-01, Q21 | `onto-gov odr new`, `onto-gov decisions check` | `onto-gov phase check 0 --stage 0` passes |
+| 1. Repository and governance foundation | If `init` ran before PH-01 was decided, re-render with `rebase`. Load the owners and groups, generate the code owner file, register the namespaces, charter the council, generate the governance configuration. Select the coding agents of your developers and render the skills. | Q23, P-03, Q17, Q36 | `onto-gov rebase`, `onto-gov owners build`, `onto-gov owners check`, `onto-gov config build`, `onto-agent render` | CI passes; `owners check` passes; `onto-gov phase check 0 --stage 1` passes |
+| 2. Pipeline and adapters | Select the source of the toolkit image. Run the template self-test in your CI. Select the adapter of each workflow, the test time budgets, and the sources that agent skills may read. | Q22, Q33, P-20, Q35 | `onto-gov config validate` | Each selected enterprise adapter passes its contract tests; `onto-gov phase check 0 --stage 2` passes |
+| 3. Standards layer | Confirm the neutral core. Without a pack, choose the industry ontologies and decide on a core extension. Pin the external releases, decide the instance IRI policy, and build the extraction and alignment modules. | PH-02, PH-03, PH-08, PH-10, Q28, Q30 | `onto-check`, `onto-diff` | V-13 passes; no domain module uses an external IRI; `onto-gov phase check 0 --stage 3` passes |
+| 4. Taxonomy hub | Register and ingest the partitioning taxonomy and the first lens schemes. Create the reference scheme areas (their owners and content come in Phase 1). | PH-04, PH-17 | `onto-tax` | V-19 and V-20 pass; `onto-gov phase check 0 --stage 4` passes |
+| 5. Fixture | Run the reference fixture (and the pack fixture) in CI on every change. Decide the first domain, or record "deferred to Phase 1". | Q24 | `onto-test`, `onto-check release` | All in-scope checks pass; `onto-gov phase check 0 --stage 5` passes; `onto-gov phase check 1` lists the decisions that Phase 1 needs |
 
 The [adopter phase guide](./docs/adopter-phase-guide.md), Section 3, gives each stage in full. With the financial-services pack, use the [financial-services Phase 0 build](./docs/domains/financial-services/phase-0-build.md). The [decision register](./docs/decisions.md), Section 4, lists every enterprise decision by phase and stage.
 
@@ -104,12 +104,14 @@ Phase 1 and later builds are specific to your enterprise. They do not go back in
 
 | Task | Command |
 |---|---|
-| Create the repository content from the template | `onto-gov init --pack <pack>` |
+| Create the repository content from the template | `onto-gov init --pack <pack> [--base <IRI>]` |
 | Check the decision file | `onto-gov decisions check` |
 | Check a phase gate | `onto-gov phase check <phase> [--stage <n>]` |
 | Make a draft ODR | `onto-gov odr new` |
 | Generate the governance configuration | `onto-gov config build` |
 | Check the owners | `onto-gov owners check` |
+| Generate the code owner file | `onto-gov owners build` |
+| Re-render with the decided base IRI (until the Stage 1 gate) | `onto-gov rebase --to <IRI>` |
 | Generate the skill and agent files of your coding agents | `onto-agent render` |
 | Upgrade the template or the pack | `onto-gov upgrade --to <version> [--pack-version <version>]` |
 

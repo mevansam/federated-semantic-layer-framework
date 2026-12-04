@@ -4,7 +4,7 @@
 # and creates an ODR draft for each one. The council accepts the ODRs in
 # Phase 0, Stage 0 (phase-0-build.md).
 pack: financial-services
-pack_version: "4.0.0"
+pack_version: "1.0.0"
 framework_version: "4.2"
 supports_template_versions: ">=1.0.0 <2.0.0"
 decisions:

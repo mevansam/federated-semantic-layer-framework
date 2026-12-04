@@ -129,15 +129,18 @@ flowchart LR
 
 1. Create the enterprise repository layout of the Repository Design Specification in `bootstrap-build/`.
 2. Write the recipe of the toolkit image in `source/pipelines/toolkit-image/`, with the components of Governance Table 25-2. Pin every version in its lock file (REQ-CTL-4). Make the CI workflows read the image reference (by digest) from the governance configuration (REQ-DIST-4).
-3. Build `onto-gov`: `init --pack`, `decisions check`, `phase check`, `config build`, `config validate`, `odr new`, and `owners check`.
-4. Build the file-based registry and the owners file. Generate the code owner file from the owners file.
+3. Build `onto-gov`: `init --pack [--base]`, `rebase`, `decisions check`, `phase check`, `config build`, `config validate`, `odr new`, `owners check`, and `owners build`. Store the template files that hold enterprise IRIs with the token `{base}`, and render them at `init` (Governance REQ-UPG-8, REQ-UPG-9).
+4. Build the file-based registry and the owners file. Generate the code owner file from the owners file with `onto-gov owners build` (Governance Appendix H.2).
 5. Generate the third-party notices file from the lock file of the toolkit image, and add the license allowlist check (Governance REQ-LIC-2).
 6. Add the GitHub Actions workflows for pull requests, integration builds, and releases. Keep the CI-specific part in a thin wrapper around the CLIs, so that other CI services can call the same commands.
 
 **Acceptance:**
 
 - `onto-gov init --pack none` creates a repository whose CI passes on an empty model.
-- `onto-gov phase check 0` fails closed on an empty decision file and lists the missing Critical records.
+- `onto-gov phase check 0` fails closed on an empty decision file and lists every missing record, Critical records first (REQ-GATE-1).
+- With no decision file, the reference fixture runs in the template CI. A step that needs P-20 runs without its own time limit and reports that the budget is undecided (REQ-CFG-5).
+- `onto-gov init --base https://example.org/` renders the fixture with that base, and `onto-gov rebase` changes it before the Stage 1 gate and refuses after it (REQ-UPG-8, REQ-UPG-9).
+- `onto-gov owners check` runs without access to an enterprise system (REQ-OWN-1).
 - `onto-gov config build` refuses an outcome without an ODR.
 - A tool that needs an undecided value stops with exit code 2. A tool does not stop because a parameter of another step is undecided (REQ-CFG-4).
 - The third-party notices file lists every component of the toolkit image with its license. A component with a license outside the allowlist fails the build.
@@ -300,6 +303,7 @@ The test framework tests T-TF-1 to T-TF-23 give their expected results.
 - A repository made with **Use this template** from `{template-repository}`, then `onto-gov init`, passes its CI with the published image.
 - The release notes list the framework version, the template version, the toolkit image digest, the tool versions, the packs and their versions, the supported template versions, and the coding agents and versions that ran the skill acceptance cases.
 - Upgrade test: a repository made from the previous template version (for the first release, from a pre-release build), with enterprise content and decisions added, is upgraded to the new version. It keeps all enterprise-owned content and passes CI. A local change to a template-owned file stops the upgrade for that file and is reported (REQ-UPG-4). A new check is advisory (REQ-UPG-6).
+- Rendering test: the upgrade test repository has a base other than `https://onto.example/`. The upgrade renders the new template files with that base and reports no false local change (REQ-UPG-8).
 
 ## 5. Out of scope
 

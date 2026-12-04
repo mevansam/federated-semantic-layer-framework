@@ -217,6 +217,7 @@ The standards layer is the top set of modules that every domain builds on. The s
 | Call graph | The named graph that holds the triples of one tool call. PROV-O triples about the graph, inside it, record the tool, tool version, call identifier, retrieval time, and as-of time (D-51, REQ-TLV-16). |
 | JVM runner | The `onto-jvm` program of the toolkit image. Python CLIs call every JVM tool through it (REQ-TK-2, Governance Appendix I). |
 | Output envelope | The JSON structure that every headless skill output follows (Agent skills and agents design specification, Section 7.5). |
+| Base rendering | The step of `onto-gov init`, `upgrade`, and `rebase` that replaces the token `{base}` in template-owned and pack-owned files with the enterprise base, before digests are compared (REQ-UPG-8, REQ-UPG-9). |
 | Stage gate | The check at the end of a Phase 0 stage: `onto-gov phase check 0 --stage n` (REQ-GATE-4). |
 | Call envelope | The JSON object that holds a tool payload and the call values (tool, tool version, call identifier, retrieval time, as-of time). The payload mapping reads provenance from it (REQ-TLV-13). |
 | Mapping function list | The functions that a released payload mapping may use. The template keeps the list, with tests for each function (REQ-TLV-14). |

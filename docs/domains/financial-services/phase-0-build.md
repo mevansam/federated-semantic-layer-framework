@@ -91,11 +91,12 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 
 ### Stage 1: Repository and governance foundation
 
-1. Load the owners and groups. Generate the code owner file.
-2. Register the namespaces and prefixes with the base IRI, including `corefs`.
-3. Charter the council.
-4. Generate the governance configuration (`onto-gov config build`).
-5. Select the coding agents of the developers (Q36). Run `onto-agent render` and commit the generated skill and agent files.
+1. When `onto-gov init` ran before PH-01 was decided, run `onto-gov rebase --to <PH-01>`. `rebase` is not possible after this stage (Governance REQ-UPG-9).
+2. Load the owners and groups. Generate the code owner file (`onto-gov owners build`).
+3. Register the namespaces and prefixes with the base IRI, including `corefs`.
+4. Charter the council.
+5. Generate the governance configuration (`onto-gov config build`).
+6. Select the coding agents of the developers (Q36). Run `onto-agent render` and commit the generated skill and agent files.
 
 **Exit:** the CI of the repository passes. `onto-gov owners check` passes. `onto-gov phase check 0 --stage 1` passes.
 
@@ -133,7 +134,7 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 The worked example of the pack (Section 9) is the fixture. The template ships it in `fixtures/financial-services/`.
 
 1. Run the fixture in the enterprise CI on every change.
-2. Decide the first domain (Q24), if the enterprise has chosen one. Q24 belongs to this stage.
+2. Decide the first domain (Q24). When the enterprise has not chosen it yet, record the outcome "deferred to Phase 1" with an ODR. The gate of this stage needs an outcome for Q24.
 3. Confirm that its modules are in the reserved test namespace, with `t-` prefixes and `test_only: true` (D-23), and that `hh` and `hld` have characteristics parts.
 
 **Acceptance:**

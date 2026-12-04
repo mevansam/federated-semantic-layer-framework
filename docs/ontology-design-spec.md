@@ -318,7 +318,7 @@ flowchart TB
 
 ### 5.1 Base IRI
 
-All enterprise IRIs start with the base `{{PH-01}}`, with one exception: the IRIs of the framework vocabularies (RTV, CRV, TLV, `ent`, and `nav`) start with `{framework-base}` (D-50, REQ-NS-7). This document uses `https://onto.example/` as the illustrative base and as the value of `{framework-base}`. The framework owner sets the final value of `{framework-base}` at the first release (D-49).
+All enterprise IRIs start with the base `{{PH-01}}`, with one exception: the IRIs of the framework vocabularies (RTV, CRV, TLV, `ent`, and `nav`) start with `{framework-base}` (D-50, REQ-NS-7). This document uses `https://onto.example/` as the illustrative base and as the value of `{framework-base}`. The framework owner sets the final value of `{framework-base}` at the first release (D-50).
 
 ### 5.2 Module types
 
@@ -362,7 +362,7 @@ All enterprise IRIs start with the base `{{PH-01}}`, with one exception: the IRI
 
 **REQ-NS-6.** The IRI of a provider binding module and of its output variants SHALL use the binding IRI space of Table 5-1 (D-25). The sub-domain scope is stated by `tlv:boundToSubdomain`, not by the IRI. The storage folder does not change the IRI.
 
-**REQ-NS-7.** The IRIs of the framework vocabularies (RTV, CRV, TLV, `ent`, and `nav`) SHALL start with `{framework-base}`, not with the enterprise base `{{PH-01}}`. Every enterprise that uses a template version has the same IRIs and the same files for these vocabularies. `onto-gov upgrade` replaces them as template-owned files (Governance and Tooling Specification Table 25-6). The core and the core extension of a pack stay under the enterprise base, because the enterprise confirms their definitions (PH-08). The reserved test namespace `{base}test/` stays under the enterprise base. The reference fixture uses `https://onto.example/test/` until PH-01 is decided.
+**REQ-NS-7.** The IRIs of the framework vocabularies (RTV, CRV, TLV, `ent`, and `nav`) SHALL start with `{framework-base}`, not with the enterprise base `{{PH-01}}`. Every enterprise that uses a template version has the same IRIs and the same files for these vocabularies. `onto-gov upgrade` replaces them as template-owned files (Governance and Tooling Specification Table 25-6). The core and the core extension of a pack stay under the enterprise base, because the enterprise confirms their definitions (PH-08). The reserved test namespace `{base}test/` stays under the enterprise base. The template stores the reference fixture with the token `{base}`, and `onto-gov init` renders it with the enterprise base (Governance and Tooling Specification REQ-UPG-8). Until PH-01 is decided, the base is the illustrative `https://onto.example/`, and `onto-gov rebase` renders the fixture again when PH-01 is decided (REQ-UPG-9).
 
 ### 5.3 Module manifest
 
@@ -3972,7 +3972,7 @@ The language identifier is `enterprise-feel/1`. The FEEL engine (D-43) runs it. 
 
 ### H.5 Function list of payload mappings, version 1
 
-REQ-TLV-14 limits a released payload mapping to the functions of the function list of the template. The template function list is version 1 as follows. Stage A2 binds each function to an implementation that Morph-KGC runs, and gives each function tests. A function with no value for an input gives no value, so the mapping writes no triple for it.
+The prefix `fn:` is the namespace `{framework-base}std/fn/` of the template function list. REQ-TLV-14 limits a released payload mapping to the functions of the function list of the template. The template function list is version 1 as follows. Stage A2 binds each function to an implementation that Morph-KGC runs, and gives each function tests. A function with no value for an input gives no value, so the mapping writes no triple for it.
 
 | Function | Input | Result |
 |---|---|---|

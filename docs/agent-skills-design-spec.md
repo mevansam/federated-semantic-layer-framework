@@ -659,7 +659,7 @@ Every headless skill writes one JSON file, `run-output.json`. The file follows t
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://onto.example/std/schemas/headless-output-1.json",
+  "$id": "urn:onto:schema:headless-output:1",
   "title": "Headless skill output envelope, version 1",
   "type": "object",
   "required": ["format", "run", "status", "summary", "actions"],
@@ -723,7 +723,7 @@ Every headless skill writes one JSON file, `run-output.json`. The file follows t
 
 **REQ-HL-12.** The model proposes actions. It does not perform them (Section 7.1, step 4). A `pull-request` action lists each file with its digest. CI checks each digest against the working tree before it opens the draft pull request. A `work-item` action holds a work item of Governance Appendix H.5, and its `key` makes the action idempotent (REQ-CTL-6).
 
-**REQ-HL-13.** A skill that cannot finish SHALL write `status: stopped` with a `stop_reason`, and it SHALL NOT write partial files. CI writes a work item from the stop reason (REQ-SKL-2).
+**REQ-HL-13.** The `status` values have these meanings. `complete`: the skill did all its steps. `partial`: the skill did some of its steps and stopped before the others; each action and each file that it lists is complete, and `summary` names the steps that it did not do. `stopped`: the skill did no action; `stop_reason` gives the reason. A skill SHALL NOT write an incomplete file in any status. CI writes a work item from `stop_reason`, and from the `summary` of a `partial` output (REQ-SKL-2).
 
 ## 8. Evaluation and acceptance
 

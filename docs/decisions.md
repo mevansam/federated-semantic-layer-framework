@@ -1590,6 +1590,7 @@ The stage of a record is the stage in which the enterprise decides it. The exit 
 | Needed by | Phase 0, Stage 5 |
 | Owner | Council; domain owners |
 | Question | Which domain comes first, and which sources give its first lens taxonomies? |
+| Guidance | The gate of Stage 5 needs an outcome (REQ-GATE-1). When the enterprise has not chosen the first domain yet, record the outcome "deferred to Phase 1" with an ODR. Phase 1 planning then decides it. |
 | Used in | [Adopter guide Stage 5: Fixture](./adopter-phase-guide.md#stage-5-fixture) |
 | Source | Repository Design Specification, Build Phase 0, and Governance 24.1 (unnumbered open items in version 3.0) |
 
@@ -2204,3 +2205,4 @@ The stage of a record is the stage in which the enterprise decides it. The exit 
 | 4.1 (framework decision review) | D-46 decided: neutral sources of skills and agents, generated for each selected coding agent with exactly one copy each; `AGENTS.md` only. New enterprise record Q36. | D-47 decided: headless runs, with an enterprise-built runner image, reuse of completed runs, and draft pull requests through a bot identity. | D-48 decided: extractor components, coverage report, and extractor plug-in interface. No framework record is open. |
 | 4.1 (publication) | D-49 decided: publication of the template repository and the toolkit image (REQ-DIST-1 to REQ-DIST-4); the framework owner sets the repository and registry names at the first release. Q22 guidance covers the toolkit image source. No framework record is open. |
 | 4.2 | Peer review corrections. D-50 decided: one IRI space for the framework vocabularies. D-51 decided: provenance of payload mapping output on the call graph. Stage gate meaning fixed (REQ-GATE-1, REQ-GATE-4); stage of each Phase 0 record has one source (REQ-CAT-1, REQ-CAT-2). Q28 guidance and PH-02 guidance changed. Q36 criticality raised from Medium to High. See `v4.2-change-log.md` of set 12032026-2207. |
+| 4.2 (review of the corrections) | Root README gates aligned with REQ-GATE-1 and REQ-GATE-4. P-20 undecided no longer stops a step (REQ-CFG-5). Template files with enterprise IRIs are rendered with the enterprise base (REQ-UPG-8, REQ-UPG-9; `init --base`, `rebase`). `owners check` runs without enterprise systems; `owners build` generates the code owner file (REQ-OWN-1, REQ-OWN-2). V-29 query uses `{base}` and `{framework-base}`. Q24 guidance added. Identifier fixes. |

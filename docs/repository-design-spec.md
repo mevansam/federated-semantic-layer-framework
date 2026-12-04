@@ -90,7 +90,7 @@ A pack does not contain the files of an external ontology. It contains the pinne
     workflows/            CI workflows of the template (pull request, integration, release, agents)
   ci/
     jenkins/              Jenkins pipelines of the template, for example Jenkinsfile.agents
-    CODEOWNERS            generated from governance/owners.yaml
+    CODEOWNERS            generated from governance/owners.yaml by onto-gov owners build
 
   docs/
     {enterprise documents and phase plans}

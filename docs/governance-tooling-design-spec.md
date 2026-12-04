@@ -1257,6 +1257,8 @@ The documentation portal is generated from the release. Each page shows the defi
 
 **REQ-CFG-4.** A tool SHALL read a parameter only when the step that needs it runs. A tool SHALL NOT stop at start because a parameter of another step is undecided. This lets Phase 0 run while most parameters are undecided.
 
+**REQ-CFG-5.** P-20 (test time budgets) is the one exception to the stop of REQ-CFG-3. When P-20 has no outcome, a tool runs without its own time limit, the time limit of the CI job applies, and the report states that the budget is undecided. A time limit only stops work. It does not change a result, so running without it is safe. The template CI and the reference fixture therefore run before any enterprise decision. Every other undecided parameter still stops the step that needs it.
+
 ### 20.5 Use-case register and maturity self-assessment
 
 Industry guidance for enterprise knowledge graphs starts each increment from a named business use case. The ontology grows by use cases, not by a complete model of the enterprise.
@@ -1620,7 +1622,7 @@ The CLIs are one Python package with one entry point for each command group (D-3
 
 | CLI | Purpose | Main commands | Checks and functions | Work package |
 |---|---|---|---|---|
-| `onto-gov` | Repository and decision management | `init --pack <pack>`, `decisions check`, `phase check <phase> [--stage <n>]`, `config build`, `config validate`, `odr new`, `owners check`, `upgrade --to <version> [--pack-version <version>]` | Instantiation from the template; the phase gate (Section 25.6); generation of the governance configuration; ODR templates; owner and code-owner consistency; template and pack upgrades (Section 25.7) | WP-G1 |
+| `onto-gov` | Repository and decision management | `init --pack <pack> [--base <IRI>]`, `rebase --to <IRI>`, `decisions check`, `phase check <phase> [--stage <n>]`, `config build`, `config validate`, `odr new`, `owners check`, `owners build`, `upgrade --to <version> [--pack-version <version>]` | Instantiation from the template; rendering of template files with the enterprise base (REQ-UPG-8, REQ-UPG-9); the phase gate (Section 25.6); generation of the governance configuration; ODR templates; owner consistency and generation of the code owner file (Appendix H.2); template and pack upgrades (Section 25.7) | WP-G1 |
 | `onto-scaffold` | New modules from templates | `module new --type <type>`, `binding new`, `view new`, `fixture new` | The templates of Ontology Design Specification Part E, with the manifest and the requirements record | WP-G1, WP-G3 |
 | `onto-check` | Validation checks | `module <path>`, `integration`, `release <candidate>` | V-01 to V-42 at module level; V-21 to V-24 and V-33 at integration level; V-39 on release candidates | WP-G3, WP-G4, WP-G6 |
 | `onto-diff` | Semantic diff | `diff <base> <head>` | Added, changed, and removed terms; change class (Section 8) | WP-G3 |
@@ -1779,6 +1781,10 @@ The skill and agent folders of the coding agents (`.claude/`, `.cursor/`, `.agen
 **REQ-UPG-6.** A new check SHALL enter as advisory in a minor template release. It SHALL become blocking only in a major template release. An enterprise MAY make it blocking earlier in its governance configuration.
 
 **REQ-UPG-7.** A new catalog record for a phase that already passed its gate SHALL NOT block CI. `onto-gov upgrade` SHALL list it in the pull request and open a work item for it. The next phase gate requires it (REQ-GATE-1).
+
+**REQ-UPG-8.** A template-owned or pack-owned file that holds enterprise IRIs SHALL hold the token `{base}` in the template, not a base value. Examples are the reference fixture, the pack fixture, and the pack core extension. `onto-gov init` and `onto-gov upgrade` SHALL render each such file with the base of the enterprise. `template.lock` SHALL record that base and the digest of each rendered file. `onto-gov upgrade` SHALL render the new template version with the base of the lock before it compares digests (REQ-UPG-4). The draft core is rendered in the same way at `init`, and it is enterprise-owned after that (Table 25-6).
+
+**REQ-UPG-9.** `onto-gov init --base <IRI>` SHALL use the given base, and record it as the proposed outcome of PH-01 with a draft ODR. Without `--base`, `init` SHALL use the illustrative base `https://onto.example/`. `onto-gov rebase --to <IRI>` SHALL render the template-owned and pack-owned files again with the decided PH-01, rewrite the illustrative base in the enterprise-owned files, and update `template.lock`. It SHALL run only until the gate `onto-gov phase check 0 --stage 1` has passed, because later content can hold the base in ways that a rewrite does not find.
 
 The enterprise chooses when it upgrades. The release notes state which template versions are supported. This specification does not set a support period.
 
@@ -1947,7 +1953,7 @@ The confidence values, authors, and dates are examples.
 
 ## Appendix D. Check implementation notes
 
-These SPARQL queries are starting points for checks that compare modules. Each returns the violations. The pipeline runs them on the merged graph of the module and its imports, after the OWL 2 RL projection.
+These SPARQL queries are starting points for checks that compare modules. Each returns the violations. The pipeline runs them on the merged graph of the module and its imports, after the OWL 2 RL projection. Some queries show the illustrative IRIs of `https://onto.example/`. A check fills in `{framework-base}` for the namespaces of RTV, CRV, TLV, `ent`, and `nav`, and `{base}` (PH-01) for the core and the enterprise modules (Ontology Design Specification REQ-NS-7).
 
 **V-07: rule type or hint type without exactly one CRV kind**
 
@@ -2005,9 +2011,9 @@ The input dependency cycle check of V-27 is a graph algorithm. Build a directed 
 **V-29, part 2: formula input property that no tool provides**
 
 ```sparql
-PREFIX crv: <https://onto.example/std/crv/>
-PREFIX tlv: <https://onto.example/std/tlv/>
-PREFIX core: <https://onto.example/std/core/>
+PREFIX crv: <{framework-base}std/crv/>
+PREFIX tlv: <{framework-base}std/tlv/>
+PREFIX core: <{base}std/core/>
 SELECT ?rule ?prop WHERE {
   ?rule crv:hasInputBinding ?b .
   ?b crv:bindingScope ?scope ; crv:boundTo ?prop .
@@ -2455,7 +2461,7 @@ SELECT ?narrower WHERE { <{intent-iri}> ^skos:broader+ ?narrower }
 **Pattern 4. From a canonical term to the tools that provide it**
 
 ```sparql
-PREFIX tlv: <{base}std/tlv/>
+PREFIX tlv: <{framework-base}std/tlv/>
 
 SELECT ?tool ?subdomain
 WHERE {
@@ -2479,7 +2485,7 @@ WHERE { GRAPH ?meta { ?graph prov:wasDerivedFrom ?source ; prov:wasGeneratedBy ?
 **Pattern 6. Candidate output variants of a tool for a request context**
 
 ```sparql
-PREFIX tlv:  <{base}std/tlv/>
+PREFIX tlv:  <{framework-base}std/tlv/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 
 SELECT ?variant (COUNT(?context) AS ?contexts)
@@ -2681,9 +2687,9 @@ paths:                             # input of the code owner file
     required_approvals: ["standards-governance-team", "council"]   # every group must approve
 ```
 
-**REQ-OWN-1.** `onto-gov owners check` SHALL verify that every owner in a manifest resolves to a person or group, and that each pull request has an approval from every group of `required_approvals` for each changed path. A code owner file cannot state "all of these groups". The generated code owner file lists all `owners` of a path on one line, and the check enforces the joint rule.
+**REQ-OWN-1.** `onto-gov owners check` SHALL verify, without access to an enterprise system, that every owner in a manifest resolves to a person or group of `governance/owners.yaml`, that every group in `paths` exists, and that every path pattern matches at least one folder. The change review and approval workflow (Table 25-3) SHALL verify, through the source control adapter, that each pull request has an approval from every group of `required_approvals` for each changed path. A code owner file cannot state "all of these groups". The generated code owner file lists all `owners` of a path on one line, and the check enforces the joint rule.
 
-**REQ-OWN-2.** `onto-gov owners check` SHALL write the code owner file to `.github/CODEOWNERS` (Repository Design Specification).
+**REQ-OWN-2.** `onto-gov owners build` SHALL generate the code owner file `.github/CODEOWNERS` from `governance/owners.yaml` (Repository Design Specification). `onto-gov owners check` SHALL fail when the code owner file differs from the generated one.
 
 ### H.3 Adapter selection
 
@@ -2774,6 +2780,7 @@ template_version: "1.0.0"
 framework_version: "4.2"
 pack: financial-services
 pack_version: "1.0.0"
+base: "https://onto.example/"        # the enterprise base used to render the files (REQ-UPG-8)
 files:
   - { path: "source/apps/cli/onto_gov/cli.py", class: template-owned, sha256: "<64 hex digits>" }
   - { path: "fixtures/financial-services/README.md", class: pack-owned, sha256: "<64 hex digits>" }
@@ -2782,12 +2789,12 @@ files:
 ```yaml
 # governance/agents.lock
 format: agents-lock/1
-targets: [claude-code, cursor, github-copilot]
+targets: [claude-code, cursor, copilot]   # the keys of source/agents/targets.yaml
 files:
   - { path: ".claude/skills/onto-review/SKILL.md", source: "source/skills/onto-review/SKILL.md", sha256: "<64 hex digits>" }
 ```
 
-`class` is `template-owned` or `pack-owned` (REQ-UPG-1). The digest is SHA-256 over the file bytes.
+`class` is `template-owned` or `pack-owned` (REQ-UPG-1). The digest is SHA-256 over the bytes of the file as rendered with `base` (REQ-UPG-8).
 
 ### H.7 Pack decision file
 
@@ -2843,6 +2850,6 @@ FEEL-Scala, DMN-Scala, ROBOT, ELK, and HermiT are JVM libraries. The Python CLIs
 
 **REQ-JVM-5.** The runner SHALL be deterministic. It sorts every list in a result, and it sets no clock-dependent value in a result.
 
-**REQ-JVM-6.** A request has a time limit from the parameter P-20 (test time budgets). The runner answers `TIMEOUT` and keeps serving. When the runner dies, the CLI starts it once more and repeats the request. When it dies again, the CLI exits with code 2.
+**REQ-JVM-6.** A request has a time limit from the parameter P-20 (test time budgets). When P-20 has no outcome, for example in the template CI of Track A or before Phase 0, Stage 2, the request has no time limit of its own. The time limit of the CI job then applies, and the report states that the budget is undecided (REQ-CFG-5). On a time limit, the runner answers `TIMEOUT` and keeps serving. When the runner dies, the CLI starts it once more and repeats the request. When it dies again, the CLI exits with code 2.
 
 **REQ-JVM-7.** The Python wrapper is `source/libs/jvm/`. It offers one context manager. CLIs SHALL NOT start JVM tools in any other way (REQ-TK-2). The tests of the wrapper start the runner and run one request of each operation.
