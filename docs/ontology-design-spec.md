@@ -4,7 +4,7 @@
 | Item | Value |
 |---|---|
 | Document | Enterprise Ontology Design Specification |
-| Version | 4.1 |
+| Version | 4.2 |
 | Status | Draft for review. Version 4.0 makes the framework domain-neutral. The financial-services content of version 3.2 is in the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md). |
 | Scope | The structure of the enterprise ontology and the common vocabularies that all teams use |
 | Companion documents | Decision register (`decisions.md`); Enterprise Ontology Governance and Tooling Design Specification v4.1 (the "Governance and Tooling Specification"); [Bootstrap build plan](./bootstrap-build-plan.md); [Adopter phase guide](./adopter-phase-guide.md); domain packs, for example the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) |
@@ -129,10 +129,13 @@
 - [Appendices](#appendices)
   - [Appendix A. Common Rule Vocabulary 1.2 (Turtle)](#appendix-a-common-rule-vocabulary-12-turtle)
   - [Appendix B. Relationship-Type Vocabulary 1.2 (Turtle)](#appendix-b-relationship-type-vocabulary-12-turtle)
-  - [Appendix C. Tool Vocabulary 1.1 (Turtle and SHACL)](#appendix-c-tool-vocabulary-11-turtle-and-shacl)
+  - [Appendix C. Tool Vocabulary 1.2 (Turtle and SHACL)](#appendix-c-tool-vocabulary-12-turtle-and-shacl)
   - [Appendix D. Annotation and governance vocabulary (Turtle)](#appendix-d-annotation-and-governance-vocabulary-turtle)
   - [Appendix E. Module manifest templates](#appendix-e-module-manifest-templates)
   - [Appendix F. Portability sample: retail order fulfillment](#appendix-f-portability-sample-retail-order-fulfillment)
+  - [Appendix G. Labels and definitions of the standards vocabularies](#appendix-g-labels-and-definitions-of-the-standards-vocabularies)
+  - [Appendix H. Machine formats of the template](#appendix-h-machine-formats-of-the-template)
+  - [Appendix I. Taxonomy navigation vocabulary (Turtle and SHACL)](#appendix-i-taxonomy-navigation-vocabulary-turtle-and-shacl)
 
 ---
 
@@ -315,7 +318,7 @@ flowchart TB
 
 ### 5.1 Base IRI
 
-All enterprise IRIs start with the base `{{PH-01}}`. This document uses `https://onto.example/` as the illustrative base.
+All enterprise IRIs start with the base `{{PH-01}}`, with one exception: the IRIs of the framework vocabularies (RTV, CRV, TLV, `ent`, and `nav`) start with `{framework-base}` (D-50, REQ-NS-7). This document uses `https://onto.example/` as the illustrative base and as the value of `{framework-base}`. The framework owner sets the final value of `{framework-base}` at the first release (D-49).
 
 ### 5.2 Module types
 
@@ -325,11 +328,11 @@ All enterprise IRIs start with the base `{{PH-01}}`. This document uses `https:/
 |---|---|---|---|
 | Enterprise core | Standards | `{base}std/core/` | `core:` |
 | Core extension of a domain pack | Standards | `{base}std/core{pack}/` | `core{pack}:` |
-| Relationship-Type Vocabulary | Standards | `{base}std/rtv/` | `rt:` |
-| Common Rule Vocabulary | Standards | `{base}std/crv/` | `crv:` |
-| Tool Vocabulary | Standards | `{base}std/tlv/` | `tlv:` |
-| Annotation and governance vocabulary | Standards | `{base}std/ent/` | `ent:` |
-| Taxonomy navigation vocabulary | Taxonomy hub | `{base}tax/nav/` | `nav:` |
+| Relationship-Type Vocabulary | Standards (framework-owned) | `{framework-base}std/rtv/` | `rt:` |
+| Common Rule Vocabulary | Standards (framework-owned) | `{framework-base}std/crv/` | `crv:` |
+| Tool Vocabulary | Standards (framework-owned) | `{framework-base}std/tlv/` | `tlv:` |
+| Annotation and governance vocabulary | Standards (framework-owned) | `{framework-base}std/ent/` | `ent:` |
+| Taxonomy navigation vocabulary | Taxonomy hub (framework-owned) | `{framework-base}tax/nav/` | `nav:` |
 | Intent navigation profile | Taxonomy hub | `{base}tax/profile/{product-domain}/{profile}/` | `navp-{profile}:` |
 | Context scheme | Taxonomy hub | `{base}tax/ctx-{dimension}/` | `ctx-{dimension}:` |
 | External extraction module | Standards | `{base}std/ext/{name}/` | `ext-{name}:` |
@@ -358,6 +361,8 @@ All enterprise IRIs start with the base `{{PH-01}}`. This document uses `https:/
 **REQ-NS-5.** The namespace `{base}test/` and module prefixes that start with `t-` are reserved for test fixtures (D-23). A production module SHALL NOT use them. A fixture module SHALL use them and SHALL have `test_only: true` in its manifest. The release publisher and the graph loader reject any module that has `test_only: true` or an IRI in `{base}test/` (checks V-39 and GL-17).
 
 **REQ-NS-6.** The IRI of a provider binding module and of its output variants SHALL use the binding IRI space of Table 5-1 (D-25). The sub-domain scope is stated by `tlv:boundToSubdomain`, not by the IRI. The storage folder does not change the IRI.
+
+**REQ-NS-7.** The IRIs of the framework vocabularies (RTV, CRV, TLV, `ent`, and `nav`) SHALL start with `{framework-base}`, not with the enterprise base `{{PH-01}}`. Every enterprise that uses a template version has the same IRIs and the same files for these vocabularies. `onto-gov upgrade` replaces them as template-owned files (Governance and Tooling Specification Table 25-6). The core and the core extension of a pack stay under the enterprise base, because the enterprise confirms their definitions (PH-08). The reserved test namespace `{base}test/` stays under the enterprise base. The reference fixture uses `https://onto.example/test/` until PH-01 is decided.
 
 ### 5.3 Module manifest
 
@@ -764,7 +769,7 @@ classDiagram
 
 ### 10.4 Reasoning hint kinds
 
-**Table 10-2. Reasoning hint kinds (proposed, D-11)**
+**Table 10-2. Reasoning hint kinds (D-11)**
 
 | Kind | Meaning | Key properties | Passed to the language model |
 |---|---|---|---|
@@ -854,7 +859,7 @@ classDiagram
 
 | Scope | Where the value comes from | Required properties |
 |---|---|---|
-| `crv:SubjectScope` | A literal on the formula subject. The subjects are the retrieved nodes that carry every required subject operand. | `crv:boundTo` |
+| `crv:SubjectScope` | A literal on the formula subject. The subjects are the retrieved individuals of the class of `crv:appliesTo` that carry every required subject operand (REQ-FRM-9). | `crv:boundTo` |
 | `crv:LinkedScope` | A literal on a retrieved node that links to the subject. The value node is the subject of the `crv:linkedVia` property, and the formula subject is its object. | `crv:boundTo`, `crv:linkedVia` |
 | `crv:NeighborhoodScope` | The literal of the property anywhere in the retrieved neighborhood, for example a rate that applies to the whole question, or the as-of date. Exactly one value SHALL exist. | `crv:boundTo` |
 | `crv:QuestionSlotScope` | A number in the question that fills a question slot | `crv:fromSlot` |
@@ -889,6 +894,8 @@ Values in different units are not added. When the values of a `crv:Sum`, `crv:Mi
 **REQ-FRM-7.** A `crv:LinkedScope` input without `crv:aggregation` SHALL have at most one value for each formula subject. More than one value is an error, as in REQ-FRM-6. An input of any other scope SHALL NOT have `crv:aggregation`.
 
 **REQ-FRM-8.** Rules that read the outputs of other rules (`crv:RuleOutputScope`) SHALL run in the order of these dependencies. The dependencies SHALL NOT form a cycle. Check V-29 rejects a cycle (D-29).
+
+**REQ-FRM-9.** The formula subjects of a derivation rule SHALL be the individuals in the working ABox of the class that the rule type states with `crv:appliesTo`. When the rule has `crv:SubjectScope` inputs, a formula subject SHALL also carry every required subject operand. A rule type of a derivation rule or a decision rule SHALL state `crv:appliesTo`. A subject with no value for a `crv:LinkedScope` input that has `crv:aggregation` gets the empty result of the aggregation function (Table 10-3). Example: `agrri:TotalMonthlyFees-v1` has no `crv:SubjectScope` input. Its subjects are the `pty:CustomerRole` individuals. A customer with no agreement gets `totalFee` = 0.
 
 **Question slots and value kinds.** A question slot is a value that a formula reads from the question, for example "the amount of cash to raise". The standards layer defines the value kinds (money, year, date, percent, number). A domain defines its slots with cue words. The runtime query parser decides the kind of each number from its form and the words next to it, and fills the slots. Slot cues are language-tagged.
 
@@ -1010,7 +1017,9 @@ classDiagram
   DataSourceTool --> SubDomainOntology : boundToSubdomain
 ```
 
-**Punning.** The values of `tlv:providesInstancesOf` are class IRIs. The values of `tlv:providesProperty` are property IRIs. The class or property IRI is also used as an individual. OWL 2 permits this ("punning"). The OWL 2 RL reasoner derives the inverse `tlv:providedByTool` triples, so a graph walk goes from a grounded class to its tools in one step.
+**Punning.** The values of `tlv:providesInstancesOf` are class IRIs. The values of `tlv:providesProperty` are property IRIs. The class or property IRI is also used as an individual. OWL 2 permits this ("punning"). The TLV declares `tlv:providedByTool` as the inverse of `tlv:providesInstancesOf` in its characteristics part (`tlv-characteristics.ttl`). The graph builder does not give the binding graphs to the reasoner (Governance and Tooling Specification Appendix F.4, REQ-GL-13). Therefore the stored graph never holds a derived `tlv:providedByTool` triple. A walk from a grounded class to its tools follows `tlv:providesInstancesOf` in reverse: `?tool tlv:providesInstancesOf ?class`.
+
+**REQ-TLV-17.** No query, check, or runtime step SHALL depend on a derived `tlv:providedByTool`, `tlv:propertyProvidedByTool`, or `tlv:hasOutputVariant` triple. They SHALL follow the forward properties `tlv:providesInstancesOf`, `tlv:providesProperty`, and `tlv:variantOfTool` in reverse.
 
 ### 11.3 Properties
 
@@ -1034,7 +1043,7 @@ classDiagram
 | `tlv:fromSlot` | `tlv:ToolInput` | `crv:QuestionSlot` | 0..1 | For `tlv:QuestionSlotSource`: the slot. |
 | `tlv:isRequired` | `tlv:ToolInput` | `xsd:boolean` | 1 | The tool cannot run without this input. |
 | `tlv:providesInstancesOf` | `tlv:DataSourceTool` | `rdfs:Class` | 1..* | A schema class whose individuals the tool returns. |
-| `tlv:providedByTool` | `rdfs:Class` | `tlv:DataSourceTool` | inverse | From a grounded class, the tool that returns its instances. |
+| `tlv:providedByTool` | `rdfs:Class` | `tlv:DataSourceTool` | inverse (characteristics part; not materialized, REQ-TLV-17) | From a grounded class, the tool that returns its instances. |
 | `tlv:providesProperty` | `tlv:DataSourceTool` | `rdf:Property` | 1..* | A schema property whose values the tool returns. |
 | `tlv:hasPayloadMapping` | `tlv:DataSourceTool` | `tlv:PayloadMapping` | 1 | How the payload becomes triples. |
 | `tlv:mappingLanguage` | `tlv:PayloadMapping` | `xsd:string` | 1 | The payload mapping language. The value is `"RML"`: the RML modules of REQ-TLV-12 (D-42). |
@@ -1077,7 +1086,7 @@ Each tool descriptor also has `ent:owner` (the data provider), `ent:maturity`, `
 
 **REQ-TLV-5.** The payload mapping SHALL mint instance IRIs by the enterprise instance IRI policy `{{PH-10}}`. Two tools that return the same real-world thing SHALL produce the same IRI, so that their facts join on one node. Sources often do not share a natural key. The policy then needs a shared enterprise identifier. One pattern is an identity resolution tool: a tool that returns the enterprise identifier for a source key. Other tools take the enterprise identifier as a `tlv:PriorToolOutput` input, and their mappings mint IRIs from it. PH-10 decides the pattern.
 
-**REQ-TLV-6.** The payload mapping SHALL attach provenance to every triple: the tool, the tool version, the call identifier, the retrieval time, and the as-of time (PROV-O).
+**REQ-TLV-6.** The payload mapping SHALL record provenance for the whole call: the tool, the tool version, the call identifier, the retrieval time, and the as-of time (PROV-O). It records the provenance on the named graph of the call (REQ-TLV-13, REQ-TLV-16). It SHALL NOT use RDF reification or RDF-star for each triple (D-51). Each triple has the provenance of the graph that holds it.
 
 **REQ-TLV-12.** Payload mappings SHALL use RML: RML-Core, RML-IO for the JSON source, and RML-FNML for functions, as the W3C Knowledge Graph Construction Community Group final reports define them (D-42). RML is a community specification. It is not a W3C Recommendation. The author writes and reviews a mapping in YARRRML. `onto-map` converts it to RML in Turtle, and the release contains the Turtle form. The template runs mappings with Morph-KGC. The runtime MAY use another RML processor, but only one that passes the mapping test suite of the template.
 
@@ -1090,11 +1099,32 @@ Each tool descriptor also has `ent:owner` (the data provider), `ent:maturity`, `
 }
 ```
 
-`payload` holds the response of the tool without change. The mapping SHALL take the provenance of REQ-TLV-6 from `call` only. It SHALL write the triples of each call in one named graph, whose IRI it mints from `callId`.
+`payload` holds the response of the tool without change. The mapping SHALL take the provenance of REQ-TLV-6 from `call` only. It SHALL write the triples of each call, including the provenance triples of REQ-TLV-16, in one named graph, whose IRI it mints from `callId`.
 
 **REQ-TLV-14.** A released payload mapping SHALL use only the functions of the function list of the template. Each function in the list has tests. A mapping that uses another function, for example a processor-specific user-defined function, is a finding of check V-40. The standards governance team owns the function list. A new function is a change to the template (D-44).
 
 **REQ-TLV-15.** The runtime SHALL add exactly one `core:asOfDate` to the working ABox: the as-of time of the question (`tlv:AsOfTime`). A payload mapping SHALL NOT produce `core:asOfDate`. The as-of time that a tool reports is provenance, in the call envelope (REQ-TLV-13). Check V-40 reports a mapping that produces `core:asOfDate`.
+
+**REQ-TLV-16.** The payload mapping SHALL write the provenance of a call as PROV-O triples about the call graph, inside the call graph. It SHALL take every value from the `call` object of the envelope. The graph IRI is `{base}graph/call/{callId}`. The activity IRI is `{base}graph/call/{callId}/activity`. The pattern is:
+
+```turtle
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix tlv:  <https://onto.example/std/tlv/> .
+
+# All triples below are in the named graph <{base}graph/call/{callId}>
+<{base}graph/call/{callId}> a prov:Entity ;
+  prov:wasGeneratedBy <{base}graph/call/{callId}/activity> ;
+  prov:generatedAtTime "{call.retrievedAt}"^^xsd:dateTime .
+
+<{base}graph/call/{callId}/activity> a prov:Activity ;
+  tlv:callId "{call.callId}" ;
+  tlv:calledTool "{call.tool}" ;
+  tlv:calledToolVersion "{call.toolVersion}" ;
+  tlv:asOf "{call.asOf}"^^xsd:dateTime .
+```
+
+The mapping has one triples map for the `$.call` object and one or more triples maps for the `$.payload` objects. All triples maps use the same graph map. The runtime keeps the call graph as part of the working ABox. A query finds the provenance of a fact with `GRAPH ?g { ?s ?p ?o } ?g prov:wasGeneratedBy ?activity`. Check V-40 step 6 tests this pattern (Governance and Tooling Specification Section 12.6).
 
 **REQ-TLV-7.** When two tools in one sub-domain scope provide the same property, a system-of-record claim (`tlv:SystemOfRecordClaim`) SHALL state which source has precedence for that scope.
 
@@ -1163,7 +1193,7 @@ sequenceDiagram
   A->>R: Ground terms to classes and properties (lexicon)
   A->>R: Resolve sub-domain scope
   A->>R: Add context seeds and the classes needed by retrieved rule inputs
-  A->>R: For each needed class, follow tlv:providedByTool
+  A->>R: For each needed class, find the tools that have tlv:providesInstancesOf for it
   R-->>A: Candidate tools in scope
   A->>A: Filter by scope, maturity, and authorization
   A->>R: Select the output variant of each tool by request context
@@ -1274,7 +1304,7 @@ classDiagram
 | Property | Domain | Range | Cardinality | Meaning |
 |---|---|---|---|---|
 | `tlv:variantOfTool` | `tlv:OutputVariant` | `tlv:DataSourceTool` | 1 | The tool that the variant describes. |
-| `tlv:hasOutputVariant` | `tlv:DataSourceTool` | `tlv:OutputVariant` | inverse | From a tool, its output variants. |
+| `tlv:hasOutputVariant` | `tlv:DataSourceTool` | `tlv:OutputVariant` | inverse (characteristics part; not materialized, REQ-TLV-17) | From a tool, its output variants. |
 | `tlv:forContext` | `tlv:OutputVariant` | `skos:Concept` | 0..* | A context concept that the request context must match. At most one value for each context scheme. |
 | `tlv:responseShape` | `tlv:OutputVariant` | `sh:NodeShape` | 1..* | A response shape of the variant. One shape for each class that the variant covers. |
 
@@ -1899,7 +1929,8 @@ Copy this template. Replace every `{{...}}` token. The pipeline rejects a module
   skos:prefLabel "{{label}}"@en ;
   skos:definition "{{definition}}"@en ;
   ent:owner <{{domain owner IRI}}> ;
-  ent:maturity ent:Provisional .
+  ent:maturity ent:Provisional ;
+  ent:classifiedUnder <{{partitioning node IRI}}> .
 
 # One block per attribute. Instruction: add ent:dataClassification for client data.
 {{prefix}}:{{attributeName}} a owl:DatatypeProperty ;
@@ -1909,7 +1940,8 @@ Copy this template. Replace every `{{...}}` token. The pipeline rejects a module
   skos:definition "{{definition}}"@en ;
   ent:dataClassification ent:{{classification}} ;
   ent:owner <{{domain owner IRI}}> ;
-  ent:maturity ent:Provisional .
+  ent:maturity ent:Provisional ;
+  ent:classifiedUnder <{{partitioning node IRI}}> .
 ```
 
 **Characteristics part template.** Put inverse, symmetric, and functional object property axioms here, not in the main part (Section 9.3).
@@ -1954,7 +1986,8 @@ Copy this template. Replace every `{{...}}` token. The pipeline rejects a module
   skos:definition "{{definition}}"@en ;
   crv:appliesTo {{prefix}}:{{SubjectClass}} ;
   ent:owner <{{domain owner IRI}}> ;
-  ent:maturity ent:Provisional .
+  ent:maturity ent:Provisional ;
+  ent:classifiedUnder <{{partitioning node IRI}}> .
 
 # Rule template. Instruction: set sh:minCount on crv:hasTestCase to parameter P-10.
 {{prefix}}r:{{RuleTypeName}}Template a sh:NodeShape ;
@@ -1972,7 +2005,8 @@ Copy this template. Replace every `{{...}}` token. The pipeline rejects a module
   skos:prefLabel "{{hint type label}}"@en ;
   skos:definition "{{definition}}"@en ;
   ent:owner <{{domain owner IRI}}> ;
-  ent:maturity ent:Provisional .
+  ent:maturity ent:Provisional ;
+  ent:classifiedUnder <{{partitioning node IRI}}> .
 
 # Question slot. Instruction: add cue words in each supported language.
 {{prefix}}r:{{slotName}} a crv:QuestionSlot ;
@@ -2001,7 +2035,7 @@ A sub-domain ontology specializes canonical meaning for a narrower scope. Each s
 
 The sub-domain list of each domain is placeholder `{{PH-07}}`.
 
-A sub-domain has an Entity Schema partition, a Rule Schema partition, a rule catalog, and a provider binding module in the ontology model. Any of them MAY be empty, but a sub-domain with data providers has a provider binding module. Under proposed decision D-14, the repository may store the provider binding module in the product-domain folder that uses it.
+A sub-domain has an Entity Schema partition, a Rule Schema partition, a rule catalog, and a provider binding module in the ontology model. Any of them MAY be empty, but a sub-domain with data providers has a provider binding module. Under decision D-14, the repository may store the provider binding module in the product-domain folder that uses it.
 
 ### 16.2 Extension contract
 
@@ -2072,7 +2106,7 @@ Use the template of Section 15.4 with these changes:
 
 Canonical ontologies define enterprise meaning and stay independent of any source system. A sub-domain ontology defines the scope that connects canonical meaning to data providers. A provider binding module describes tools and mappings for one or more approved sub-domain scopes.
 
-The proposed repository layout stores product- or service-specific provider binding modules under the product-domain folder that uses the service. This is a storage grouping only. It does not make a product-domain view an ontology or change the binding scope. The registry records the product-domain location and each tool descriptor's sub-domain scope or scopes. The data provider owns the binding content. Product and service owners manage their views and integration context.
+The repository layout stores product- or service-specific provider binding modules under the product-domain folder that uses the service. This is a storage grouping only. It does not make a product-domain view an ontology or change the binding scope. The registry records the product-domain location and each tool descriptor's sub-domain scope or scopes. The data provider owns the binding content. Product and service owners manage their views and integration context.
 
 The provider binding module holds:
 
@@ -2351,7 +2385,7 @@ agr:monthlyFee a owl:DatatypeProperty ;
   rdfs:range xsd:decimal ;
   skos:prefLabel "monthly fee"@en ;
   skos:definition "The fee for one month of service."@en ;
-  ent:unit "{{currency code}}" .
+  ent:unit "USD" .
 ```
 
 ```turtle
@@ -2406,6 +2440,8 @@ svct:AgreementIdClaim a tlv:SystemOfRecordClaim ;
 ```
 
 ```turtle
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
 @prefix crv:   <https://onto.example/std/crv/> .
@@ -2415,8 +2451,15 @@ svct:AgreementIdClaim a tlv:SystemOfRecordClaim ;
 @prefix agrr:  <https://onto.example/test/dom/agreement/agrr/> .
 @prefix agrri: <https://onto.example/test/rules/agreement/> .
 
+# t-agrr rule type. The rule type states the class of its formula subjects (REQ-FRM-9).
+agrr:TotalMonthlyFeesRule a owl:Class ;
+  rdfs:subClassOf crv:DerivationRule ;
+  crv:appliesTo pty:CustomerRole .
+
 agrri:TotalMonthlyFees-v1 a agrr:TotalMonthlyFeesRule ;
   skos:prefLabel "total monthly fees"@en ;
+  crv:retrievalCue "total monthly fee"@en ;
+  crv:governsProperty agr:monthlyFee ;
   crv:ruleText "The total monthly fee of a customer is the sum of the monthly fees of the agreements of that customer."@en ;
   crv:authority agrri:FixturePolicy ;
   crv:effectiveFrom "2026-01-01"^^xsd:date ;
@@ -2530,14 +2573,14 @@ The [decision register](./decisions.md) holds all questions of the specification
 
 ## 22. Repository layout
 
-The Governance and Tooling Specification decided the physical repository model (Q10): one monorepository, `federated-semantic-layer-framework`, with folder-level code owners. This layout shows logical content areas. The names `onto-*` are logical area names, not repository names. In the `federated-semantic-layer-framework` repository, they map to `semantic-model/shared/`, `semantic-model/federated/domains/`, and `semantic-model/federated/product-domains/`. A repository split does not change module ownership or dependency rules. The [Test Design Specification](./test-design-spec.md) defines the content of every `tests/` folder. Product-domain folders group product views and their provider binding modules. Each binding remains linked to its approved sub-domain scope or scopes.
+The Governance and Tooling Specification decided the physical repository model (Q10): one monorepository, `{enterprise-repository}`, with folder-level code owners. This layout shows logical content areas. The names `onto-*` are logical area names, not repository names. In the `{enterprise-repository}` repository, they map to `semantic-model/shared/`, `semantic-model/federated/domains/`, and `semantic-model/federated/product-domains/`. A repository split does not change module ownership or dependency rules. The [Test Design Specification](./test-design-spec.md) defines the content of every `tests/` folder. Product-domain folders group product views and their provider binding modules. Each binding remains linked to its approved sub-domain scope or scopes.
 
 ```text
 onto-standards/
   core/          core.ttl  manifest.yaml
   rtv/           rtv.ttl  rtv-characteristics.ttl  manifest.yaml
   crv/           crv.ttl  crv-shapes.ttl  manifest.yaml
-  tlv/           tlv.ttl  tlv-shapes.ttl  manifest.yaml
+  tlv/           tlv.ttl  tlv-characteristics.ttl  tlv-shapes.ttl  manifest.yaml
   ent/           ent.ttl  manifest.yaml
   core-{pack}/   core{pack}.ttl  manifest.yaml   (core extension of the domain pack, if any)
   ext/           {foundation-module}/  {industry-module}/  ...   (extraction modules)
@@ -2560,11 +2603,10 @@ onto-domain-{domain}/
       entity-schema/    {prefix}.ttl  {prefix}-characteristics.ttl  manifest.yaml
       rule-schema/      {prefix}r.ttl  templates.ttl  manifest.yaml
       rule-catalog/     rules/*.ttl  hints/*.ttl  linked/*  generated/ (pipeline output)
-      tests/            cq/*.rq  data/*.ttl  rule-tests/*.ttl  hint-tests/*.yaml
+      tests/            layout of the Test Design Specification Section 6 (cq/, data/, rules/, routes/, ...)
   subdomains/
     {subdomain}/
       entity-schema/    rule-schema/    rule-catalog/    tests/
-  CODEOWNERS
 
 onto-product-{product}/
   manifest.yaml
@@ -2575,7 +2617,7 @@ onto-product-{product}/
   taxonomies/
     schemes/{scheme}/{version}/scheme.ttl  manifest.yaml  tests/
   provider-bindings/
-    {binding}/          {prefix}t.ttl  mappings/*  sor-claims.ttl  profiles/*.ttl  manifest.yaml
+    {binding}/          provider-binding.ttl  mappings/*  sor-claims.ttl  profiles/*.ttl  manifest.yaml
                         samples/*.json  definitions/*.json      (recorded samples and tool definitions)
       response-shapes/{variant}/   shape.ttl  manifest.yaml  tests/      (output variants, one folder for each variant)
   tests/
@@ -2627,8 +2669,8 @@ Each work package belongs to one track (D-33). **Track A** builds the bootstrap-
 |---|---|
 | Depends on | WP-O1 |
 | Inputs | Appendices A to D; Tables 7-1, 9-1, 10-1 to 10-4, 11-1, 11-2, 12-1 |
-| Steps | 1. Create `rtv.ttl` and `rtv-characteristics.ttl` from Appendix B (Section 9.3). 2. Create `crv.ttl` from Appendix A. 3. Create `tlv.ttl` and `tlv-shapes.ttl` from Appendix C. 4. Create `ent.ttl` from Appendix D. 5. Create `core.ttl` with the classes of Table 7-1. Use definitions from PH-08 when they are decided. Otherwise keep the class with maturity Provisional and open a work item. 6. The appendices leave out labels and some definitions to save space. Add a `skos:prefLabel` and a `skos:definition` to each class and property, from Tables 9-1, 10-1 to 10-4, 11-1, and 12-1. Add `ent:owner` and `ent:maturity` to each module header. 7. Write a manifest for each module (Appendix E). |
-| Outputs | Five standards modules: core, RTV, and `ent` as version 1.0.0 candidates; CRV 1.2.0 and TLV 1.1.0 candidates (the versions of Appendices A and C) |
+| Steps | 1. Create `rtv.ttl` and `rtv-characteristics.ttl` from Appendix B (Section 9.3). 2. Create `crv.ttl` from Appendix A. 3. Create `tlv.ttl`, `tlv-characteristics.ttl`, and `tlv-shapes.ttl` from Appendix C. 4. Create `ent.ttl` from Appendix D. 5. Create `core.ttl` with the classes of Table 7-1. Use definitions from PH-08 when they are decided. Otherwise keep the class with maturity Provisional and open a work item. 6. Merge the labels and definitions of Appendix G into the modules. Appendices A to D leave them out to save space. Do not write other definitions. Add `ent:owner` and `ent:maturity` to each module header. 7. Write a manifest for each module (Appendix E). 8. Create `nav.ttl` and `nav-shapes.ttl` from Appendix I. 9. Create the function library `functions/function-library.yaml` from Appendix H.1. |
+| Outputs | Five standards modules and the `nav:` vocabulary: core and RTV as version 1.0.0 candidates; `ent` 1.1.0 (the version of Appendix D); CRV 1.2.0 and TLV 1.2.0 candidates (the versions of Appendices A and C); `nav` 1.0.0 |
 | Acceptance | V-01, V-02 (standards shape set), V-07, V-13, V-14, V-41 pass. The main parts of the core and the RTV are in OWL 2 EL. The TLV shape passes its valid samples and rejects its invalid samples. WP-O8 checks the tool descriptors of the reference fixture. Each manifest has the requirements record of Section 5.3. |
 
 ### WP-O3 Build the foundation and industry extraction modules
@@ -3009,9 +3051,9 @@ rt:isPartyTo owl:inverseOf rt:hasParty .
 rt:triggers owl:inverseOf rt:triggeredBy .
 ```
 
-## Appendix C. Tool Vocabulary 1.1 (Turtle and SHACL)
+## Appendix C. Tool Vocabulary 1.2 (Turtle and SHACL)
 
-This appendix includes the output variant terms of Section 11.8, the schema digest of Section 11.3, and the system-of-record claim terms of Section 11.3.
+Version 1.2 moves the inverse axioms to a characteristics part (Section 9.3, D-30), and adds the call provenance terms of REQ-TLV-16. This appendix includes the output variant terms of Section 11.8, the schema digest of Section 11.3, and the system-of-record claim terms of Section 11.3.
 
 ```turtle
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -3024,7 +3066,7 @@ This appendix includes the output variant terms of Section 11.8, the schema dige
 @prefix tlv:  <https://onto.example/std/tlv/> .
 
 tlv: a owl:Ontology ;
-  owl:versionIRI <https://onto.example/std/tlv/1.1.0/> ;
+  owl:versionIRI <https://onto.example/std/tlv/1.2.0/> ;
   rdfs:label "Tool Vocabulary"@en .
 
 # ---------- Classes ----------
@@ -3060,10 +3102,10 @@ tlv:authorizationScope a owl:DatatypeProperty ; rdfs:domain tlv:DataSourceTool ;
 tlv:boundToSubdomain a owl:ObjectProperty ; rdfs:domain tlv:DataSourceTool ; rdfs:range owl:Ontology .
 tlv:providesInstancesOf a owl:ObjectProperty ; rdfs:domain tlv:DataSourceTool ; rdfs:range rdfs:Class ;
   skos:definition "A schema class whose individuals the tool returns. The value is a class IRI used as an individual (punning)."@en .
-tlv:providedByTool a owl:ObjectProperty ; owl:inverseOf tlv:providesInstancesOf ;
+tlv:providedByTool a owl:ObjectProperty ;
   skos:definition "From a grounded class, the tool that returns its instances."@en .
 tlv:providesProperty a owl:ObjectProperty ; rdfs:domain tlv:DataSourceTool ; rdfs:range rdf:Property .
-tlv:propertyProvidedByTool a owl:ObjectProperty ; owl:inverseOf tlv:providesProperty .
+tlv:propertyProvidedByTool a owl:ObjectProperty .
 tlv:hasInvocation a owl:ObjectProperty ; rdfs:domain tlv:DataSourceTool ; rdfs:range tlv:Invocation .
 tlv:hasInput a owl:ObjectProperty ; rdfs:domain tlv:DataSourceTool ; rdfs:range tlv:ToolInput .
 tlv:hasPayloadMapping a owl:ObjectProperty ; rdfs:domain tlv:DataSourceTool ; rdfs:range tlv:PayloadMapping .
@@ -3072,10 +3114,16 @@ tlv:hasPayloadMapping a owl:ObjectProperty ; rdfs:domain tlv:DataSourceTool ; rd
 tlv:schemaDigest a owl:DatatypeProperty ; rdfs:domain tlv:DataSourceTool ; rdfs:range xsd:string ;
   skos:definition "The SHA-256 digest of the approved tool definition, written as sha256: followed by 64 lowercase hexadecimal digits."@en .
 tlv:variantOfTool a owl:ObjectProperty ; rdfs:domain tlv:OutputVariant ; rdfs:range tlv:DataSourceTool .
-tlv:hasOutputVariant a owl:ObjectProperty ; owl:inverseOf tlv:variantOfTool .
+tlv:hasOutputVariant a owl:ObjectProperty .
 tlv:forContext a owl:ObjectProperty ; rdfs:domain tlv:OutputVariant ; rdfs:range skos:Concept ;
   skos:definition "A context concept that the request context must match for the variant to apply."@en .
 tlv:responseShape a owl:ObjectProperty ; rdfs:domain tlv:OutputVariant ; rdfs:range sh:NodeShape .
+
+# ---------- Call provenance (REQ-TLV-16) ----------
+tlv:callId a owl:DatatypeProperty ; rdfs:range xsd:string .
+tlv:calledTool a owl:DatatypeProperty ; rdfs:range xsd:string .
+tlv:calledToolVersion a owl:DatatypeProperty ; rdfs:range xsd:string .
+tlv:asOf a owl:DatatypeProperty ; rdfs:range xsd:dateTime .
 
 # ---------- System-of-record claims ----------
 tlv:claimsProperty a owl:ObjectProperty ; rdfs:domain tlv:SystemOfRecordClaim ; rdfs:range rdf:Property .
@@ -3151,6 +3199,20 @@ tlv:HttpInvocationShape a sh:NodeShape ;
   sh:targetClass tlv:HttpInvocation ;
   sh:property [ sh:path tlv:httpMethod ; sh:minCount 1 ; sh:in ( "GET" "POST" ) ] ;
   sh:property [ sh:path tlv:endpointPath ; sh:minCount 1 ] .
+```
+
+**Characteristics part** (`tlv-characteristics.ttl`, Section 9.3). The full closure adds it. The fast profile does not use it. Every provider binding module imports `tlv.ttl` only, so the EL closure of a binding stays in OWL 2 EL.
+
+```turtle
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix tlv:  <https://onto.example/std/tlv/> .
+
+<https://onto.example/std/tlv/characteristics/> a owl:Ontology ;
+  owl:versionIRI <https://onto.example/std/tlv/characteristics/1.2.0/> .
+
+tlv:providedByTool owl:inverseOf tlv:providesInstancesOf .
+tlv:propertyProvidedByTool owl:inverseOf tlv:providesProperty .
+tlv:hasOutputVariant owl:inverseOf tlv:variantOfTool .
 ```
 
 Some rules need SPARQL because they compare modules: an input with `tlv:PriorToolOutput` needs a `tlv:inputBoundTo` value, a question-slot input needs `tlv:fromSlot`, and every provided term is in a bound sub-domain. These are checks V-25 and V-27. The rules that compare variants with each other and with the tool contract need SPARQL. They are: one default variant for each tool, at most one context concept for each scheme in a variant, no two variants with the same context set, no ambiguous variant for a request context, and every path and target class of a response shape in the tool contract. These are checks V-37 and V-38.
@@ -3244,14 +3306,18 @@ question_slots: []
 module: t-svc
 test_only: true
 partition: entity-schema
-kind: FINER_SUBJECT_AREA
+kind: subdomain
+subdomain_kind: FINER_SUBJECT_AREA
+depth: 1
 iri: "https://onto.example/test/sub/service-subscriptions/svc/"
 version: "0.1.0"
+primary_domain: agreement
 parents:
   primary: "https://onto.example/test/dom/agreement/agr/0.1.0/"
   secondary:
     - "https://onto.example/test/dom/party/pty/0.1.0/"
-owner: "{{sub-domain steward}}"
+owner: "fixture-owner"
+steward: "fixture-steward"
 maturity: Provisional
 ```
 
@@ -3303,13 +3369,13 @@ iri: "https://onto.example/test/bind/reference-provider/service-subscriptions/"
 version: "0.1.0"
 subdomains:
   - "https://onto.example/test/sub/service-subscriptions/svc/"
-owner: "{{data provider}}"
+owner: "fixture-data-provider"
 imports:
   - "https://onto.example/test/sub/service-subscriptions/svc/0.1.0/"
-  - "https://onto.example/std/tlv/1.1.0/"
+  - "https://onto.example/std/tlv/1.2.0/"
 maturity: Provisional
 mapping_language: "RML"     # framework default D-42; mappings in YARRRML, released as RML Turtle
-instance_iri_policy: "{{PH-10}}"
+instance_iri_policy: "fixture: IRI = {binding IRI}/{class}/{source key}"   # a fixture value. PH-10 decides it for an enterprise.
 recorded_samples:            # synthetic values only; used by check V-40
   - samples/party-profile/*.json
   - samples/agreement-list/*.json
@@ -3350,3 +3416,667 @@ This short sample shows that the framework patterns work in an industry other th
 | Output variants (Section 11.8) | `OrderDetail` gives the payment method only to the assisted channel. |
 | Sub-domain (Section 16) | `ret-click-and-collect` (PRODUCT_FAMILY) specializes the order domain with a collection store and a collection time. |
 | Request context (Section 14.9) | Segment: loyalty tier. Channel: store, web, assisted. Jurisdiction: the country of the store. |
+
+## Appendix G. Labels and definitions of the standards vocabularies
+
+Appendices A to D leave out labels and definitions to save space. Without them, check V-02 rejects the modules, because `ent:TermLabelShape` requires one `skos:prefLabel` and one `skos:definition` for each class and property (Governance and Tooling Specification Appendix B). This appendix gives the missing statements. Stage A4 and WP-O2 merge them into the modules without change. An agent SHALL NOT write other definitions for these terms. A change to a definition is a change to the standards vocabulary (D-44).
+
+The label of a term is its local name in lowercase words, with the exceptions that the Turtle shows. The definitions of `crv:path`, `crv:trigger`, `crv:severity`, `crv:effect`, and `crv:OutputBinding` are drafts that the framework owner confirms at the first review of version 4.2.
+
+**Common Rule Vocabulary 1.2 (`crv.ttl`)**
+
+```turtle
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix crv: <https://onto.example/std/crv/> .
+
+crv:AggregationFunction skos:prefLabel "aggregation function"@en .
+crv:AnswerGuideline skos:prefLabel "answer guideline"@en .
+crv:Authority skos:prefLabel "authority"@en ;
+  skos:definition "The source that gives a business rule its force, such as a regulation, a contract, a policy, or a product terms document."@en .
+crv:BindingMode skos:prefLabel "binding mode"@en ;
+  skos:definition "A class of individuals that state whether an executable artifact is generated from the rule instance or linked as hand-written code."@en .
+crv:BusinessRule skos:prefLabel "business rule"@en .
+crv:ConstraintRule skos:prefLabel "constraint rule"@en .
+crv:ContextGap skos:prefLabel "context gap"@en .
+crv:ContextSeedHint skos:prefLabel "context seed hint"@en .
+crv:DecisionRow skos:prefLabel "decision row"@en ;
+  skos:definition "One row of a decision table, with a row number, a condition, and an outcome."@en .
+crv:DecisionRule skos:prefLabel "decision rule"@en .
+crv:DecisionTable skos:prefLabel "decision table"@en ;
+  skos:definition "An ordered set of decision rows with a hit policy."@en .
+crv:DerivationRule skos:prefLabel "derivation rule"@en .
+crv:DmnArtifact skos:prefLabel "DMN artifact"@en ;
+  skos:definition "An executable artifact that is a DMN decision table or decision model."@en .
+crv:ExecutableArtifact skos:prefLabel "executable artifact"@en ;
+  skos:definition "A file that a rule engine runs to apply a business rule."@en .
+crv:ExpansionHint skos:prefLabel "expansion hint"@en .
+crv:ExpressionLanguage skos:prefLabel "expression language"@en ;
+  skos:definition "A class of individuals that name the language of an expression."@en .
+crv:FactSummary skos:prefLabel "fact summary"@en .
+crv:Formula skos:prefLabel "formula"@en ;
+  skos:definition "The calculation of a derivation rule: an ordered list of outputs, each with an expression over the inputs and the parameters."@en .
+crv:FormulaContractArtifact skos:prefLabel "formula contract artifact"@en ;
+  skos:definition "An executable artifact that holds the inputs, the parameters, and the ordered output expressions of a formula in the machine format of Appendix H.2."@en .
+crv:FormulaOutput skos:prefLabel "formula output"@en ;
+  skos:definition "One named result of a formula, with the expression that calculates it."@en .
+crv:HitPolicy skos:prefLabel "hit policy"@en ;
+  skos:definition "A class of individuals that state how a decision table selects its rows."@en .
+crv:InferenceHint skos:prefLabel "inference hint"@en .
+crv:InputBinding skos:prefLabel "input binding"@en ;
+  skos:definition "The statement of where one input of a rule gets its value, with its operand scope."@en .
+crv:KnowledgeRule skos:prefLabel "knowledge rule"@en .
+crv:OperandScope skos:prefLabel "operand scope"@en ;
+  skos:definition "A class of individuals that state where the value of a rule input comes from."@en .
+crv:OutputBinding skos:prefLabel "output binding"@en ;
+  skos:definition "The statement of the property or the name where a rule writes one of its results."@en .
+crv:Parameter skos:prefLabel "parameter"@en ;
+  skos:definition "A governed constant of a rule, with a name, a value, a unit, and the authority of the rule."@en .
+crv:PolicyCodeArtifact skos:prefLabel "policy code artifact"@en ;
+  skos:definition "An executable artifact that is policy decision code or an ODRL policy."@en .
+crv:PolicyRule skos:prefLabel "policy rule"@en .
+crv:PolicyStatement skos:prefLabel "policy statement"@en ;
+  skos:definition "One permission or prohibition of a policy rule, for a role, an action, a resource, and a purpose."@en .
+crv:QuestionSlot skos:prefLabel "question slot"@en ;
+  skos:definition "A value that a rule reads from the question, for example an amount of cash."@en .
+crv:QuestionValueKind skos:prefLabel "question value kind"@en ;
+  skos:definition "A class of individuals that state the kind of value that a question slot holds."@en .
+crv:ReasoningHint skos:prefLabel "reasoning hint"@en .
+crv:ShaclArtifact skos:prefLabel "SHACL artifact"@en ;
+  skos:definition "An executable artifact that is a SHACL shape."@en .
+crv:StateTransitionRule skos:prefLabel "state transition rule"@en .
+crv:TestCase skos:prefLabel "test case"@en ;
+  skos:definition "A set of input values and the expected outputs of one rule instance."@en .
+crv:Transition skos:prefLabel "transition"@en ;
+  skos:definition "One allowed change of lifecycle state, with a source state, a target state, a trigger, and a guard."@en .
+crv:TransitionTableArtifact skos:prefLabel "transition table artifact"@en ;
+  skos:definition "An executable artifact that lists the allowed state transitions in the machine format of Appendix H.3."@en .
+crv:aggregation skos:prefLabel "aggregation"@en ;
+  skos:definition "The aggregation function that turns the several values of a linked or neighborhood input into one value."@en .
+crv:answerTemplate skos:prefLabel "answer template"@en ;
+  skos:definition "A text template of the answer, with the names of rule outputs in braces."@en .
+crv:applicabilityCondition skos:prefLabel "applicability condition"@en ;
+  skos:definition "A FEEL condition. The formula runs only when the condition is true."@en .
+crv:appliesAlways skos:prefLabel "applies always"@en ;
+  skos:definition "True when the rule applies to every question in its scope."@en .
+crv:authority skos:prefLabel "authority"@en ;
+  skos:definition "The authority that gives the business rule its force."@en .
+crv:authorityKind skos:prefLabel "authority kind"@en ;
+  skos:definition "The kind of authority, such as regulation, contract, policy, or fixture."@en .
+crv:bindingMode skos:prefLabel "binding mode"@en ;
+  skos:definition "States whether the executable artifact is generated or linked."@en .
+crv:bindingScope skos:prefLabel "binding scope"@en ;
+  skos:definition "The operand scope of an input."@en .
+crv:boundTo skos:prefLabel "bound to"@en ;
+  skos:definition "The property whose value the input takes. For a rule output scope, the rule instance whose output the input takes."@en .
+crv:citation skos:prefLabel "citation"@en ;
+  skos:definition "The reference to the text of the authority, for example a section of a regulation."@en .
+crv:condition skos:prefLabel "condition"@en ;
+  skos:definition "The FEEL condition of a decision row."@en .
+crv:contentHash skos:prefLabel "content hash"@en ;
+  skos:definition "The SHA-256 digest of the content of the executable artifact."@en .
+crv:cueFromProperty skos:prefLabel "cue from property"@en .
+crv:defaultValue skos:prefLabel "default value"@en ;
+  skos:definition "The value that an optional input takes when its scope has no value."@en .
+crv:displayNameProperty skos:prefLabel "display name property"@en ;
+  skos:definition "The property whose value names an individual in a fact summary."@en .
+crv:effect skos:prefLabel "effect"@en ;
+  skos:definition "The effect of a policy statement: permit or prohibit."@en .
+crv:effectiveFrom skos:prefLabel "effective from"@en ;
+  skos:definition "The first date on which the business rule applies."@en .
+crv:effectiveTo skos:prefLabel "effective to"@en ;
+  skos:definition "The last date on which the business rule applies. No value means no end date."@en .
+crv:engine skos:prefLabel "engine"@en ;
+  skos:definition "The name and version of the engine that runs the executable artifact."@en .
+crv:expandsProperty skos:prefLabel "expands property"@en ;
+  skos:definition "The frontier property that an expansion hint tells the runtime to follow."@en .
+crv:expression skos:prefLabel "expression"@en ;
+  skos:definition "The FEEL expression that calculates a formula output."@en .
+crv:expressionLanguage skos:prefLabel "expression language"@en ;
+  skos:definition "The language of the expressions of a formula."@en .
+crv:fromParameter skos:prefLabel "from parameter"@en ;
+  skos:definition "The parameter that gives the value of an input with parameter scope."@en .
+crv:fromSlot skos:prefLabel "from slot"@en ;
+  skos:definition "The question slot that gives the value of an input with question slot scope."@en .
+crv:fromState skos:prefLabel "from state"@en ;
+  skos:definition "The source state of a transition."@en .
+crv:governsProperty skos:prefLabel "governs property"@en .
+crv:guard skos:prefLabel "guard"@en ;
+  skos:definition "The FEEL condition that must be true for a transition to happen."@en .
+crv:hasDecisionTable skos:prefLabel "has decision table"@en ;
+  skos:definition "Relates a decision rule to its decision table."@en .
+crv:hasFormula skos:prefLabel "has formula"@en ;
+  skos:definition "Relates a derivation rule to its formula."@en .
+crv:hasInputBinding skos:prefLabel "has input binding"@en ;
+  skos:definition "Relates a business rule to one of its input bindings."@en .
+crv:hasOutputBinding skos:prefLabel "has output binding"@en ;
+  skos:definition "Relates a business rule to one of its output bindings."@en .
+crv:hasOutputs skos:prefLabel "has outputs"@en .
+crv:hasParameter skos:prefLabel "has parameter"@en ;
+  skos:definition "Relates a business rule to one of its parameters."@en .
+crv:hasRow skos:prefLabel "has row"@en ;
+  skos:definition "Relates a decision table to one of its rows."@en .
+crv:hasStatement skos:prefLabel "has statement"@en ;
+  skos:definition "Relates a policy rule to one of its policy statements."@en .
+crv:hasTestCase skos:prefLabel "has test case"@en ;
+  skos:definition "Relates a knowledge rule to one of its test cases."@en .
+crv:hasTransition skos:prefLabel "has transition"@en ;
+  skos:definition "Relates a state transition rule to one of its transitions."@en .
+crv:hitPolicy skos:prefLabel "hit policy"@en ;
+  skos:definition "The hit policy of a decision table."@en .
+crv:implementedBy skos:prefLabel "implemented by"@en ;
+  skos:definition "Relates a business rule to one of its executable artifacts."@en .
+crv:inferenceSubjectClass skos:prefLabel "inference subject class"@en ;
+  skos:definition "The class of the individuals to which an inference hint applies."@en .
+crv:inferredProperty skos:prefLabel "inferred property"@en ;
+  skos:definition "The property that an inference hint explains as an inference."@en .
+crv:inputName skos:prefLabel "input name"@en ;
+  skos:definition "The name of the input in the expressions of the rule."@en .
+crv:isOptional skos:prefLabel "is optional"@en ;
+  skos:definition "True when the rule runs without a value for the input."@en .
+crv:jurisdiction skos:prefLabel "jurisdiction"@en .
+crv:linkedVia skos:prefLabel "linked via"@en ;
+  skos:definition "The property that links the node that holds the value to the formula subject."@en .
+crv:location skos:prefLabel "location"@en ;
+  skos:definition "The path of the linked executable artifact in the repository."@en .
+crv:outcome skos:prefLabel "outcome"@en ;
+  skos:definition "The result of a decision row. The value is an individual, for example a concept."@en .
+crv:outputName skos:prefLabel "output name"@en ;
+  skos:definition "The name of an output in the expressions of the rule."@en .
+crv:overrides skos:prefLabel "overrides"@en ;
+  skos:definition "States that the rule replaces another business rule where both apply. It needs a recorded decision."@en .
+crv:parameterName skos:prefLabel "parameter name"@en ;
+  skos:definition "The name of the parameter in the expressions of the rule."@en .
+crv:path skos:prefLabel "path"@en ;
+  skos:definition "The path in the source structure that locates the value of the input, when the input value does not come from a single property."@en .
+crv:precedence skos:prefLabel "precedence"@en ;
+  skos:definition "The rank of the rule when several rules overlap. A lower number wins."@en .
+crv:precision skos:prefLabel "precision"@en ;
+  skos:definition "The number of decimal places of a formula output after rounding."@en .
+crv:presentationOrder skos:prefLabel "presentation order"@en ;
+  skos:definition "The position of the rule or hint sentence in a deterministic answer."@en .
+crv:relatedRule skos:prefLabel "related rule"@en ;
+  skos:definition "Relates a reasoning hint to a business rule that the hint names."@en .
+crv:retrievalCue skos:prefLabel "retrieval cue"@en .
+crv:rowNumber skos:prefLabel "row number"@en ;
+  skos:definition "The position of a decision row in its decision table."@en .
+crv:ruleText skos:prefLabel "rule text"@en ;
+  skos:definition "The rule in plain language, as the authority states it."@en .
+crv:seedsClass skos:prefLabel "seeds class"@en ;
+  skos:definition "The class whose individuals are grounding seeds for every question in the scope of the hint."@en .
+crv:severity skos:prefLabel "severity"@en ;
+  skos:definition "The severity of a violation of a constraint rule."@en .
+crv:slotCue skos:prefLabel "slot cue"@en ;
+  skos:definition "A phrase of the question that identifies the value of the slot."@en .
+crv:slotValueKind skos:prefLabel "slot value kind"@en ;
+  skos:definition "The kind of value that the slot holds."@en .
+crv:summarizesProperty skos:prefLabel "summarizes property"@en ;
+  skos:definition "The property that a fact summary describes."@en .
+crv:toState skos:prefLabel "to state"@en ;
+  skos:definition "The target state of a transition."@en .
+crv:trigger skos:prefLabel "trigger"@en ;
+  skos:definition "The event that starts a transition."@en .
+crv:unit skos:prefLabel "unit"@en ;
+  skos:definition "The unit of the value of the parameter."@en .
+crv:value skos:prefLabel "value"@en ;
+  skos:definition "The value of the parameter."@en .
+```
+
+**Relationship-Type Vocabulary 1.2 (`rtv.ttl`)**
+
+```turtle
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rt: <https://onto.example/std/rtv/> .
+
+rt:appliesWithin skos:prefLabel "applies within"@en ;
+  skos:definition "A role or a rule applies within a context."@en .
+rt:classifiedAs skos:prefLabel "classified as"@en ;
+  skos:definition "The subject is classified under a SKOS concept."@en .
+rt:derivedFrom skos:prefLabel "derived from"@en ;
+  skos:definition "The subject is calculated or inferred from the object."@en .
+rt:governedBy skos:prefLabel "governed by"@en ;
+  skos:definition "The subject is subject to an agreement, a policy, a plan, or a rule."@en .
+rt:hasMeasure skos:prefLabel "has measure"@en ;
+  skos:definition "The subject has a measured value or quantity."@en .
+rt:hasPart skos:prefLabel "has part"@en ;
+  skos:definition "The subject has the object as a part."@en .
+rt:hasParty skos:prefLabel "has party"@en ;
+  skos:definition "The object is a party in a role that takes part in the agreement or event of the subject."@en .
+rt:hasRelationshipWith skos:prefLabel "has relationship with"@en ;
+  skos:definition "A party has a personal or business relationship with another party."@en .
+rt:hasState skos:prefLabel "has state"@en ;
+  skos:definition "The subject has the object as a current or historical state."@en .
+rt:holds skos:prefLabel "holds"@en ;
+  skos:definition "The subject owns or keeps the object, for example an asset."@en .
+rt:identifiedBy skos:prefLabel "identified by"@en ;
+  skos:definition "The subject has the object as an identifier."@en .
+rt:isContextFor skos:prefLabel "is context for"@en ;
+  skos:definition "The subject is the context in which the object applies."@en .
+rt:isPartOf skos:prefLabel "is part of"@en ;
+  skos:definition "The subject is a part of the object."@en .
+rt:isPartyTo skos:prefLabel "is party to"@en ;
+  skos:definition "The subject, a party in a role, takes part in the agreement or event of the object."@en .
+rt:isPlayedBy skos:prefLabel "is played by"@en ;
+  skos:definition "The role of the subject is played by the object, a party."@en .
+rt:locatedIn skos:prefLabel "located in"@en ;
+  skos:definition "The subject is in the place of the object."@en .
+rt:playsRole skos:prefLabel "plays role"@en ;
+  skos:definition "The subject, a party, plays the role of the object."@en .
+rt:precedes skos:prefLabel "precedes"@en ;
+  skos:definition "The subject comes before the object in time or in sequence."@en .
+rt:refersTo skos:prefLabel "refers to"@en ;
+  skos:definition "The subject refers to the object. The subject does not own the object."@en .
+rt:relatesTo skos:prefLabel "relates to"@en .
+rt:supports skos:prefLabel "supports"@en ;
+  skos:definition "The subject supports the object. It does not own or govern the object."@en .
+rt:triggeredBy skos:prefLabel "triggered by"@en ;
+  skos:definition "The subject is caused by the event of the object."@en .
+rt:triggers skos:prefLabel "triggers"@en ;
+  skos:definition "The subject, an event, causes the object, an event or a state change."@en .
+```
+
+**Tool Vocabulary 1.2 (`tlv.ttl`)**
+
+```turtle
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tlv: <https://onto.example/std/tlv/> .
+
+tlv:DataSourceTool skos:prefLabel "data source tool"@en .
+tlv:HttpInvocation skos:prefLabel "HTTP invocation"@en ;
+  skos:definition "An invocation of a tool as an HTTP call to an endpoint path."@en .
+tlv:InputSource skos:prefLabel "input source"@en ;
+  skos:definition "A class of individuals that state where an agent gets the value of a tool input."@en .
+tlv:Invocation skos:prefLabel "invocation"@en .
+tlv:McpInvocation skos:prefLabel "MCP invocation"@en ;
+  skos:definition "An invocation of a tool as a call to a tool of an MCP server."@en .
+tlv:OutputVariant skos:prefLabel "output variant"@en .
+tlv:PayloadMapping skos:prefLabel "payload mapping"@en .
+tlv:SystemOfRecordClaim skos:prefLabel "system of record claim"@en .
+tlv:ToolInput skos:prefLabel "tool input"@en .
+tlv:apiSpecification skos:prefLabel "API specification"@en ;
+  skos:definition "The location of the OpenAPI document that describes the tool."@en .
+tlv:asOf skos:prefLabel "as-of time"@en ;
+  skos:definition "The as-of time of the question that a call served."@en .
+tlv:authorizationScope skos:prefLabel "authorization scope"@en ;
+  skos:definition "The authorization scope name that the caller needs to call the tool."@en .
+tlv:boundToSubdomain skos:prefLabel "bound to subdomain"@en ;
+  skos:definition "The sub-domain ontology whose terms the tool descriptor uses."@en .
+tlv:callId skos:prefLabel "call identifier"@en ;
+  skos:definition "The identifier of one call of a tool."@en .
+tlv:calledTool skos:prefLabel "called tool"@en ;
+  skos:definition "The name of the tool that a call used."@en .
+tlv:calledToolVersion skos:prefLabel "called tool version"@en ;
+  skos:definition "The version of the tool that a call used."@en .
+tlv:claimScope skos:prefLabel "claim scope"@en ;
+  skos:definition "The sub-domain scope in which the system-of-record claim holds."@en .
+tlv:claimsProperty skos:prefLabel "claims property"@en ;
+  skos:definition "The property for which the claim states the source with precedence."@en .
+tlv:endpointPath skos:prefLabel "endpoint path"@en ;
+  skos:definition "The path or address that an HTTP invocation calls."@en .
+tlv:forContext skos:prefLabel "for context"@en .
+tlv:fromSlot skos:prefLabel "from slot"@en ;
+  skos:definition "The question slot that gives the value of an input with a question slot source."@en .
+tlv:hasInput skos:prefLabel "has input"@en ;
+  skos:definition "Relates a tool to one of its inputs."@en .
+tlv:hasInvocation skos:prefLabel "has invocation"@en ;
+  skos:definition "Relates a tool to the description of how to call it."@en .
+tlv:hasOutputVariant skos:prefLabel "has output variant"@en ;
+  skos:definition "Relates a tool to one of its output variants."@en .
+tlv:hasPayloadMapping skos:prefLabel "has payload mapping"@en ;
+  skos:definition "Relates a tool to the mapping that turns its payload into triples."@en .
+tlv:httpMethod skos:prefLabel "HTTP method"@en ;
+  skos:definition "The HTTP method of an HTTP invocation: GET or POST."@en .
+tlv:inputBoundTo skos:prefLabel "input bound to"@en ;
+  skos:definition "The schema property whose value the input takes."@en .
+tlv:inputName skos:prefLabel "input name"@en ;
+  skos:definition "The name of the parameter in the tool call."@en .
+tlv:inputSource skos:prefLabel "input source"@en ;
+  skos:definition "Where the agent gets the value of the input."@en .
+tlv:isRequired skos:prefLabel "is required"@en ;
+  skos:definition "True when the tool cannot run without the input."@en .
+tlv:mappingLanguage skos:prefLabel "mapping language"@en ;
+  skos:definition "The language of the payload mapping. The framework default is RML."@en .
+tlv:mappingLocation skos:prefLabel "mapping location"@en ;
+  skos:definition "The path of the released payload mapping file in the binding."@en .
+tlv:mcpServer skos:prefLabel "MCP server"@en ;
+  skos:definition "The identifier of the MCP server that offers the tool."@en .
+tlv:mcpToolName skos:prefLabel "MCP tool name"@en ;
+  skos:definition "The name of the tool on the MCP server."@en .
+tlv:operationId skos:prefLabel "operation identifier"@en ;
+  skos:definition "The operation identifier of the tool in the OpenAPI document."@en .
+tlv:primarySource skos:prefLabel "primary source"@en ;
+  skos:definition "The tool whose value the working ABox keeps when two sources give different values."@en .
+tlv:propertyProvidedByTool skos:prefLabel "property provided by tool"@en ;
+  skos:definition "From a property, the tool that returns its values."@en .
+tlv:providedByTool skos:prefLabel "provided by tool"@en .
+tlv:providesInstancesOf skos:prefLabel "provides instances of"@en .
+tlv:providesProperty skos:prefLabel "provides property"@en ;
+  skos:definition "A schema property whose values the tool returns. The value is a property IRI used as an individual."@en .
+tlv:responseSchema skos:prefLabel "response schema"@en ;
+  skos:definition "The location of the response schema of the tool."@en .
+tlv:responseShape skos:prefLabel "response shape"@en ;
+  skos:definition "The SHACL node shape that describes the response of the variant."@en .
+tlv:schemaDigest skos:prefLabel "schema digest"@en .
+tlv:secondarySource skos:prefLabel "secondary source"@en ;
+  skos:definition "A tool whose value the working ABox keeps only when the primary source gives none."@en .
+tlv:selectionOrder skos:prefLabel "selection order"@en .
+tlv:supportsAsOf skos:prefLabel "supports as of"@en ;
+  skos:definition "True when the tool accepts an as-of time."@en .
+tlv:toolName skos:prefLabel "tool name"@en ;
+  skos:definition "The name of the tool."@en .
+tlv:toolVersion skos:prefLabel "tool version"@en ;
+  skos:definition "The version of the tool definition."@en .
+tlv:variantOfTool skos:prefLabel "variant of tool"@en ;
+  skos:definition "The tool that the output variant describes."@en .
+```
+
+**Annotation and governance vocabulary (`ent.ttl`)**
+
+```turtle
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ent: <https://onto.example/std/ent/> .
+
+ent:DataClassification skos:prefLabel "data classification"@en ;
+  skos:definition "A class of individuals that state the sensitivity of data. The individuals come from the enterprise data classification scheme."@en .
+ent:MaturityLevel skos:prefLabel "maturity level"@en ;
+  skos:definition "A class of individuals that state the maturity of a term or a module: Provisional, Release, or Deprecated."@en .
+ent:Visibility skos:prefLabel "visibility"@en ;
+  skos:definition "A class of individuals that state whether a term is Published for other modules or Internal to its module."@en .
+```
+
+## Appendix H. Machine formats of the template
+
+Track A tools exchange these formats. A tool that reads or writes one of them SHALL follow this appendix. Each format has a version string. A change to a format is a change to the template (D-44).
+
+### H.1 Function library
+
+The file `semantic-model/shared/functions/function-library.yaml` lists the functions that formulas, decision rows, and guards can call besides the FEEL built-in functions of Section H.4. The template ships version 1 with the three functions below. An enterprise adds functions through PH-09. Each function has a definition, test vectors, and a status.
+
+```yaml
+# function-library.yaml
+format: function-library/1
+functions:
+  - name: days_between
+    signature: "days_between(from: date, to: date) -> number"
+    definition: "The number of whole days from `from` to `to` (`to` minus `from`). The result is negative when `to` is before `from`."
+    null_behavior: "No value when an argument has no value."
+    test_vectors:
+      - { args: ["2026-01-01", "2026-01-31"], result: 30 }
+      - { args: ["2026-01-31", "2026-01-01"], result: -30 }
+      - { args: ["2024-02-28", "2024-03-01"], result: 2 }
+  - name: years_between
+    signature: "years_between(from: date, to: date) -> number"
+    definition: "The number of complete calendar years from `from` to `to`. The result is negative when `to` is before `from`."
+    null_behavior: "No value when an argument has no value."
+    test_vectors:
+      - { args: ["2020-06-15", "2026-06-14"], result: 5 }
+      - { args: ["2020-06-15", "2026-06-15"], result: 6 }
+  - name: add_months
+    signature: "add_months(d: date, n: number) -> date"
+    definition: "The date `n` calendar months after `d`. When the target month has fewer days, the result is the last day of the target month."
+    null_behavior: "No value when an argument has no value."
+    test_vectors:
+      - { args: ["2026-01-31", 1], result: "2026-02-28" }
+      - { args: ["2026-03-15", -3], result: "2025-12-15" }
+```
+
+**REQ-FN-1.** A function in the library SHALL have a name, a signature, a definition, a null behavior, and at least two test vectors.
+
+**REQ-FN-2.** `onto-gen` and check V-29 SHALL accept a function name in an expression only when the library or the FEEL subset of Section H.4 has it. Stage A3 gives each library function an implementation in the FEEL engine (Q5) that passes its test vectors.
+
+**REQ-FN-3.** The expression language has no function that reads the clock. The as-of date of the question comes from `core:asOfDate` (REQ-TLV-15).
+
+### H.2 Formula contract artifact
+
+`onto-gen formula` writes one JSON file for each derivation rule with `crv:BindingMode crv:Generated`. `onto-test` and the runtime read it. The file is canonical JSON (RFC 8785), so its SHA-256 digest is repeatable (`crv:contentHash`).
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:onto:schema:formula-contract:1",
+  "type": "object",
+  "required": ["format", "ruleIri", "ruleVersion", "generatorVersion", "language", "inputs", "parameters", "outputs"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "formula-contract/1" },
+    "ruleIri": { "type": "string", "format": "iri" },
+    "ruleVersion": { "type": "string" },
+    "generatorVersion": { "type": "string" },
+    "language": { "const": "enterprise-feel/1" },
+    "applicabilityCondition": { "type": ["string", "null"] },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "scope"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "scope": { "enum": ["SubjectScope", "LinkedScope", "NeighborhoodScope", "QuestionSlotScope", "ParameterScope", "RuleOutputScope"] },
+          "property": { "type": "string", "format": "iri" },
+          "linkedVia": { "type": "string", "format": "iri" },
+          "aggregation": { "enum": ["Sum", "Count", "Min", "Max"] },
+          "slot": { "type": "string", "format": "iri" },
+          "parameter": { "type": "string" },
+          "rule": { "type": "string", "format": "iri" },
+          "optional": { "type": "boolean", "default": false },
+          "default": {}
+        }
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "value", "datatype", "authority"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "value": {},
+          "datatype": { "type": "string", "format": "iri" },
+          "unit": { "type": "string" },
+          "authority": { "type": "string", "format": "iri" }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "expression"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "expression": { "type": "string" },
+          "precision": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "testCases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "inputs", "expected"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "inputs": { "type": "object" },
+          "expected": { "type": "object" }
+        }
+      }
+    }
+  }
+}
+```
+
+**Evaluation.** An executor SHALL follow these steps for each formula subject (REQ-FRM-9):
+
+1. Bind each input by its scope (Table 10-3). Apply the aggregation of a linked or neighborhood input (REQ-FRM-6, REQ-FRM-7).
+2. When a required input has no value, stop and report the missing fact (REQ-FRM-1).
+3. Evaluate `applicabilityCondition`. When it is false, produce no outputs (REQ-FRM-5).
+4. Evaluate the outputs in list order. An output MAY use an earlier output (REQ-FRM-4).
+5. When an output has `precision`, round it to that number of decimal places with the FEEL function `round half even`. This is the default rounding mode. Version 4.2 asks the framework owner to confirm it.
+
+### H.3 Transition table artifact
+
+`onto-gen transitions` writes one JSON file for each state transition rule. The file is canonical JSON.
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:onto:schema:transition-table:1",
+  "type": "object",
+  "required": ["format", "ruleIri", "ruleVersion", "generatorVersion", "states", "transitions"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "transition-table/1" },
+    "ruleIri": { "type": "string", "format": "iri" },
+    "ruleVersion": { "type": "string" },
+    "generatorVersion": { "type": "string" },
+    "states": { "type": "array", "minItems": 1, "items": { "type": "string", "format": "iri" } },
+    "initialState": { "type": "string", "format": "iri" },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "trigger"],
+        "additionalProperties": false,
+        "properties": {
+          "from": { "type": "string", "format": "iri" },
+          "to": { "type": "string", "format": "iri" },
+          "trigger": { "type": "string", "format": "iri" },
+          "guard": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}
+```
+
+**Evaluation.** A transition from state S on trigger T is allowed when the table has a row with `from` = S and `trigger` = T, and the guard of the row is absent or true. Every other transition is not allowed. Every `from` and `to` value SHALL be in `states`.
+
+### H.4 Enterprise FEEL subset, version 1
+
+The language identifier is `enterprise-feel/1`. The FEEL engine (D-43) runs it. `onto-gen` and check V-29 reject a construct that is not in this list.
+
+| Group | Allowed |
+|---|---|
+| Literals | Numbers, strings, `true`, `false`, `null`, and dates with `date("yyyy-mm-dd")` |
+| Names | Input names, parameter names, and output names of the rule |
+| Operators | `+ - * /`, comparison (`= != < <= > >=`), `and`, `or`, `not(...)`, `between ... and ...`, and `if ... then ... else ...` |
+| Built-in functions | `abs`, `ceiling`, `floor`, `round half even`, `round half up`, `min`, `max`, `string length`, `contains`, `starts with`, `ends with`, `string`, `number`, and `date` |
+| Library functions | The functions of Section H.1 |
+| Not allowed | Contexts, lists and list filters, `for`, `some`, `every`, user-defined functions, `now()`, `today()`, time zones, and durations except through library functions |
+
+**REQ-FEEL-1.** A number literal in an expression is allowed only for the values 0 and 1 (REQ-FRM-2: every other constant is a parameter). Check V-29 reports other number literals.
+
+### H.5 Function list of payload mappings, version 1
+
+REQ-TLV-14 limits a released payload mapping to the functions of the function list of the template. The template function list is version 1 as follows. Stage A2 binds each function to an implementation that Morph-KGC runs, and gives each function tests. A function with no value for an input gives no value, so the mapping writes no triple for it.
+
+| Function | Input | Result |
+|---|---|---|
+| `fn:trim` | string | The string without leading and trailing white space |
+| `fn:lowercase`, `fn:uppercase` | string | The string in lowercase or uppercase |
+| `fn:concat` | strings | The strings joined with no separator |
+| `fn:replace` | string, pattern, replacement | The string with each match of the regular expression replaced |
+| `fn:substring` | string, start, length | The part of the string |
+| `fn:coalesce` | values | The first value that exists |
+| `fn:toInteger`, `fn:toDecimal`, `fn:toBoolean` | string or number | The `xsd:integer`, `xsd:decimal`, or `xsd:boolean` value |
+| `fn:toDate`, `fn:toDateTime` | string, format | The `xsd:date` or `xsd:dateTime` value in ISO 8601 form |
+| `fn:urlEncode` | string | The string with percent encoding, for use in an IRI template |
+
+IRI minting uses RML templates and `fn:urlEncode`. It needs no other function.
+
+## Appendix I. Taxonomy navigation vocabulary (Turtle and SHACL)
+
+The `nav:` vocabulary has descriptive links only (Section 14.7). It has no domain or range axioms. The loader puts it in a `meta` graph, not in a `tbox` graph (Governance and Tooling Specification Appendix F.2). The shapes check profiles, views, and context schemes (checks V-02, V-36, and GL-08).
+
+```turtle
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix nav:  <https://onto.example/tax/nav/> .
+
+nav: a owl:Ontology ;
+  owl:versionIRI <https://onto.example/tax/nav/1.0.0/> ;
+  rdfs:label "Taxonomy navigation vocabulary"@en .
+
+nav:IntentProfile a owl:Class ; skos:prefLabel "intent profile"@en ;
+  skos:definition "A governed set of navigation links for one intent in one product or service context."@en .
+nav:ProductView a owl:Class ; skos:prefLabel "product view"@en ;
+  skos:definition "A selection of published terms and sub-domain scopes for one product or service."@en .
+nav:ContextScheme a owl:Class ; skos:prefLabel "context scheme"@en ;
+  skos:definition "A SKOS concept scheme whose concepts describe one dimension of the request context."@en .
+nav:ContextDimension a owl:Class ; skos:prefLabel "context dimension"@en ;
+  skos:definition "A dimension of the request context, for example segment, channel, or jurisdiction."@en .
+
+nav:SegmentDimension a nav:ContextDimension ; skos:prefLabel "segment"@en .
+nav:ChannelDimension a nav:ContextDimension ; skos:prefLabel "channel"@en .
+nav:JurisdictionDimension a nav:ContextDimension ; skos:prefLabel "jurisdiction"@en .
+
+nav:forIntent a owl:AnnotationProperty ; skos:prefLabel "for intent"@en ;
+  skos:definition "The intent concept that a profile supports."@en .
+nav:supportedByCapability a owl:AnnotationProperty ; skos:prefLabel "supported by capability"@en ;
+  skos:definition "A capability concept that can satisfy the intent."@en .
+nav:usesProductView a owl:AnnotationProperty ; skos:prefLabel "uses product view"@en ;
+  skos:definition "A product view that can satisfy the intent."@en .
+nav:requiresOntologyTerm a owl:AnnotationProperty ; skos:prefLabel "requires ontology term"@en ;
+  skos:definition "A published class or property that the profile needs to understand or answer the intent."@en .
+nav:usesDataConcept a owl:AnnotationProperty ; skos:prefLabel "uses data concept"@en ;
+  skos:definition "A data-taxonomy concept that helps to find the required information."@en .
+nav:requiresSubdomain a owl:AnnotationProperty ; skos:prefLabel "requires sub-domain"@en ;
+  skos:definition "An approved sub-domain scope that resolves the eligible provider bindings."@en .
+nav:implementsIntent a owl:AnnotationProperty ; skos:prefLabel "implements intent"@en ;
+  skos:definition "The intent concept that a process task implements."@en .
+nav:includesTerm a owl:AnnotationProperty ; skos:prefLabel "includes term"@en ;
+  skos:definition "A published class or property that a product view uses."@en .
+nav:includesScope a owl:AnnotationProperty ; skos:prefLabel "includes scope"@en ;
+  skos:definition "An approved sub-domain scope that a product view uses."@en .
+nav:contextDimension a owl:AnnotationProperty ; skos:prefLabel "context dimension of scheme"@en ;
+  skos:definition "The dimension that a context scheme describes."@en .
+```
+
+```turtle
+# nav-shapes.ttl
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tlv:  <https://onto.example/std/tlv/> .
+@prefix crv:  <https://onto.example/std/crv/> .
+@prefix nav:  <https://onto.example/tax/nav/> .
+
+nav:IntentProfileShape a sh:NodeShape ;
+  sh:targetClass nav:IntentProfile ;
+  sh:property [ sh:path nav:forIntent ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                sh:message "REQ-TAX-13: a profile has exactly one intent." ] ;
+  sh:or ( [ sh:path nav:supportedByCapability ; sh:minCount 1 ]
+          [ sh:path nav:usesProductView ; sh:minCount 1 ] ) ;
+  sh:property [ sh:path nav:requiresOntologyTerm ; sh:minCount 1 ; sh:nodeKind sh:IRI ;
+                sh:message "REQ-TAX-13: a profile names at least one ontology term." ] ;
+  sh:property [ sh:path nav:requiresSubdomain ; sh:nodeKind sh:IRI ] ;
+  sh:property [ sh:path nav:usesDataConcept ; sh:nodeKind sh:IRI ] ;
+  sh:message "REQ-TAX-13: a profile needs one intent and at least one capability or product view." .
+
+nav:ProductViewShape a sh:NodeShape ;
+  sh:targetClass nav:ProductView ;
+  sh:property [ sh:path nav:includesTerm ; sh:minCount 1 ; sh:nodeKind sh:IRI ] ;
+  sh:property [ sh:path nav:includesScope ; sh:nodeKind sh:IRI ] .
+
+nav:ContextSchemeShape a sh:NodeShape ;
+  sh:targetClass nav:ContextScheme ;
+  sh:property [ sh:path nav:contextDimension ; sh:minCount 1 ; sh:maxCount 1 ; sh:class nav:ContextDimension ;
+                sh:message "V-36: a context scheme has exactly one dimension." ] .
+
+# REQ-PV-2: a product-domain view has no axiom, declaration, rule, or tool descriptor.
+# V-02 runs this shape on modules of kind product-domain-view only (Governance Table in Appendix B).
+nav:ViewNoAxiomShape a sh:NodeShape ;
+  sh:targetClass owl:Class , owl:ObjectProperty , owl:DatatypeProperty , owl:AnnotationProperty ,
+                 crv:KnowledgeRule , tlv:DataSourceTool ;
+  sh:targetSubjectsOf rdfs:subClassOf , rdfs:subPropertyOf , rdfs:domain , rdfs:range ,
+                      owl:equivalentClass , owl:inverseOf ;
+  sh:sparql [ a sh:SPARQLConstraint ;
+              sh:message "REQ-PV-2: a product-domain view has no OWL axiom, declaration, rule, or tool descriptor." ;
+              sh:select "SELECT $this WHERE { }" ] .
+```

@@ -5,7 +5,8 @@
 # Phase 0, Stage 0 (phase-0-build.md).
 pack: financial-services
 pack_version: "4.0.0"
-framework_version: "4.1"
+framework_version: "4.2"
+supports_template_versions: ">=1.0.0 <2.0.0"
 decisions:
   - id: Q29
     title: Domain pack
@@ -19,7 +20,7 @@ decisions:
   - id: Q28
     title: Industry reference ontologies
     outcome: FIBO, Release-maturity ontologies only, from one pinned FIBO Production release
-    note: The enterprise pins the release (PH-02) and verifies the IRIs (PH-03).
+    note: The pack names a tested release (external_releases below). The enterprise confirms it as PH-02 and verifies the IRIs (PH-03).
     specified_in: docs/domains/financial-services/fs-domain-spec.md#3-foundation-and-industry-ontologies-omg-commons-and-fibo
   - id: Q30
     title: Core extension
@@ -41,3 +42,23 @@ decisions:
       The rule types and hint types of pack Section 6, with Provisional maturity;
       rule instances with values are samples (test_only)
     specified_in: docs/domains/financial-services/fs-domain-spec.md#6-baseline-rule-types-hint-types-and-samples
+
+# REQ-LIC-3 and REQ-FIBO-6: the releases that the pack fixture was tested with.
+# onto-gov init gets them into vendor/ and verifies the checksums. They are the default of PH-02.
+# Stage A9 replaces each TBD-BEFORE-STAGE-A9 value. The framework owner supplies them.
+external_releases:
+  - id: omg-commons
+    purpose: foundation ontology (Q27)
+    release: "TBD-BEFORE-STAGE-A9"
+    url: "TBD-BEFORE-STAGE-A9"
+    sha256: "TBD-BEFORE-STAGE-A9"
+  - id: fibo-production
+    purpose: industry reference ontology (Q28)
+    release: "TBD-BEFORE-STAGE-A9"
+    url: "TBD-BEFORE-STAGE-A9"
+    sha256: "TBD-BEFORE-STAGE-A9"
+# Content that init does not copy into the enterprise model. The baseline rule types and
+# hint types of pack Section 6 ship as fixture content and as staged catalog content.
+# They move to federated/domains/ when the domain owner confirms the domain (Phase 1).
+staging:
+  baseline_rules: catalog/baseline/

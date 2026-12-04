@@ -5,7 +5,7 @@
 | Item | Value |
 |---|---|
 | Document | Adopter phase guide |
-| Version | 4.1 |
+| Version | 4.2 |
 | Status | Draft for review |
 | Scope | The phases of one enterprise, from Phase 0 to Phase 4: the generic Phase 0, how a domain pack changes it, the phase gate, and the phase plan template for Phase 1 and later |
 | Track | B (D-33). Track A builds the template ([bootstrap build plan](./bootstrap-build-plan.md)). |
@@ -79,10 +79,10 @@ Do not create or change content until the owners approve the plan.
 ### Stage 0: Decisions
 
 1. Select the domain pack, or select "none" (Q29).
-2. Make every decision of Phase 0, Stage 0 of the decision register (Section 4.1). Without a pack, this includes the foundation ontology (Q27) and the industry reference ontologies (Q28). Use the selection criteria of Ontology Design Specification Section 8.3.
+2. Make every decision of Phase 0, Stage 0 of the decision register (Section 4.1): Q29, Q27, PH-01, and Q21. Without a pack, Q27 (the foundation ontology) is one of them. Use the selection criteria of Ontology Design Specification Section 8.3. The industry reference ontologies (Q28) and the core extension (Q30) belong to Stage 3.
 3. Record each outcome in the decision file, with an ODR.
 
-**Exit:** `onto-gov phase check 0 --stage 1` passes.
+**Exit:** `onto-gov phase check 0 --stage 0` passes.
 
 ### Stage 1: Repository and governance foundation
 
@@ -95,7 +95,7 @@ Do not create or change content until the owners approve the plan.
 5. Generate the governance configuration from the decision file (`onto-gov config build`).
 6. Select the coding agents of the developers (Q36). Run `onto-agent render` and commit the generated skill and agent files.
 
-**Exit:** the CI of the new repository passes. `onto-gov owners check` passes.
+**Exit:** the CI of the new repository passes. `onto-gov owners check` passes. `onto-gov phase check 0 --stage 1` passes.
 
 ### Stage 2: Pipeline and adapters
 
@@ -105,18 +105,19 @@ Do not create or change content until the owners approve the plan.
 4. Set the test time budgets (P-20).
 5. Decide which source repositories and documents the agent skills may read, and what may go to a model provider (Q35).
 
-**Exit:** each selected enterprise adapter passes its contract tests (REQ-CTL-7).
+**Exit:** each selected enterprise adapter passes its contract tests (REQ-CTL-7). `onto-gov phase check 0 --stage 2` passes.
 
 ### Stage 3: Standards layer
 
 **Work packages:** WP-O2 (enterprise part), WP-O3.
 
 1. Confirm or replace the draft definitions of the neutral core (PH-08).
-2. Pin the releases of the foundation ontology and the industry reference ontologies (PH-02) and verify the adopted and aligned IRIs (PH-03).
-3. Build the extraction and alignment modules (WP-O3), with the OWL 2 profile split.
-4. If the industry needs it, create a core extension module (REQ-CORE-4).
+2. Without a pack, choose the industry reference ontologies (Q28) and decide whether the industry needs a core extension (Q30).
+3. Pin the releases of the foundation ontology and the industry reference ontologies (PH-02) and verify the adopted and aligned IRIs (PH-03). Decide the instance IRI policy (PH-10).
+4. Build the extraction and alignment modules (WP-O3), with the OWL 2 profile split.
+5. If the industry needs it, create a core extension module (REQ-CORE-4).
 
-**Exit:** V-13 passes on the core with its extraction modules. No domain module uses an external IRI (REQ-EXT-3).
+**Exit:** V-13 passes on the core with its extraction modules. No domain module uses an external IRI (REQ-EXT-3). `onto-gov phase check 0 --stage 3` passes.
 
 ### Stage 4: Taxonomy hub
 
@@ -124,14 +125,15 @@ Do not create or change content until the owners approve the plan.
 
 1. Register and ingest the partitioning taxonomy (PH-04).
 2. Register the first lens schemes when their owners approve them (PH-17).
-3. Create the reference scheme areas with named owners (PH-12).
+3. Create the reference scheme areas without content. The enterprise names their owners and fills them in Phase 1 (PH-12).
 
-**Exit:** V-19 and V-20 pass.
+**Exit:** V-19 and V-20 pass. `onto-gov phase check 0 --stage 4` passes.
 
 ### Stage 5: Fixture
 
 1. Run the reference fixture in the enterprise CI on every change.
-2. Optionally, add a small enterprise fixture with synthetic data from the first domain (Q24).
+2. Decide the first domain (Q24). Optionally, add a small enterprise fixture with synthetic data from it.
+3. Run `onto-gov phase check 0 --stage 5`. It passes when every Phase 0 record has an outcome.
 
 **Exit:** all in-scope checks pass on the fixtures. A release candidate with a fixture module fails V-39. `onto-gov phase check 1` lists the decisions that Phase 1 still needs.
 

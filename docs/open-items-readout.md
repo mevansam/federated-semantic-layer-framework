@@ -5,9 +5,9 @@
 | Item | Value |
 |---|---|
 | Document | Open items read-out |
-| Version | 4.1 |
+| Version | 4.2 |
 | Status | Draft for review |
-| Scope | The work that version 4.1 of the specification set leaves open: peer-review corrections that are deferred or only partly done, deferred build scope, and gaps in companion documents. Open decisions are in the decision register. |
+| Scope | The work that version 4.2 of the specification set leaves open: peer-review corrections that are deferred or only partly done, deferred build scope, and gaps in companion documents. Open decisions are in the decision register. |
 | Writing standard | ASD-STE100 Simplified Technical English |
 
 ---
@@ -53,7 +53,6 @@ Findings B1 to m20 come from the peer review of set 12022026-0900. Findings DEF-
 | M2, M8, M9, M11 | Runtime rules written in the Ontology Design Specification (Sections 11.4, 11.6 to 11.8, 14.7, 19) | Each enterprise changes its runtime platform. For financial services, pack Section 8 lists the changes to the runtime design (PD v2.2) and the MVP backlog. | AI platform lead of the enterprise | Phase 1 |
 | M3 | REQ-CTX-14, REQ-CTXG-4, isolation test | Prove it on real output variants. No variant is in Phase 0. | Data providers | Phase 1 (output variants) |
 | M4 | REQ-CTX-15 (SHOULD); V-38 advisory finding | Decide whether the advisory finding becomes blocking after experience with real variants | Data classification owner; council | Phase 1 |
-| M6 | View format, REQ-PV-1 to REQ-PV-3, `view` graph kind | Write the SHACL shape of the `nav:` vocabulary that rejects OWL axioms in a view. | Framework owner | Track A, Stage A4 |
 | M7 | Profile rule in V-13 and the test rules; Q19 decided | Measure the share of modules outside OWL 2 EL in Track A, and give the data to the enterprises for P-20. | Framework owner | Track A, Stage A2 |
 | M9 | REQ-TAX-20; P-23 | Set P-23 after a baseline on recorded questions. Change the runtime intent step (PD). | AI platform lead | Phase 1 |
 | M12 | V-40 and REQ-LOS-6 | Run V-40 on the first real provider samples. Decide whether the data profile is published to consumers. | Data providers; platform team | Phase 1 |
@@ -70,6 +69,7 @@ Findings B1 to m20 come from the peer review of set 12022026-0900. Findings DEF-
 | Datatypes (version 3.2) | `xsd:date` approved outside the OWL 2 datatype map; reasoner input transformation; V-42 (D-31, decided) | Test the transformation with the selected reasoners in Track A. | Framework owner | Track A, Stage A2 |
 | Version 4.0 | Framework domain-neutral; financial-services content in the pack; two tracks; common tooling layer; all framework records decided in the framework decision review of 2026-12-03 | Do one editorial pass of the framework examples that still use financial-services terms (they are marked as examples from the pack). | Framework owner | Track A, Stage A0 |
 | Version 4.1 | Agent skills and agents design specification; Stage A10 of the bootstrap build plan; D-45 to D-49 decided | The framework owner sets the names of the template repository and the image registry at the first release (D-49). Confirm the discovery folders of Claude Code, Cursor, and GitHub Copilot again before Stage A10 starts, because vendors change them. | Framework owner | Track A, Stage A10 |
+| Version 4.2 | Corrections of the peer review of version 4.1 (see `v4.2-change-log.md` of set 12032026-2207). The `nav:` shapes of M6 are in Ontology Appendix I. | (1) Supply the release, URL, and checksum of the FIBO and Commons releases (`TBD-BEFORE-STAGE-A9`, REQ-PACK-1). (2) Set the value of `{framework-base}` at the first release (D-50). (3) Measure the start time of the JVM runner on the fixture in Stage A2 (REQ-JVM-6).  | Framework owner | Track A, Stages A2 and A9 |
 ---
 
 ## 4. Scope deferred to later phases

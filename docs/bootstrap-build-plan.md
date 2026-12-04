@@ -5,7 +5,7 @@
 | Item | Value |
 |---|---|
 | Document | Bootstrap build plan |
-| Version | 4.1 |
+| Version | 4.2 |
 | Status | Draft for review |
 | Scope | The one-time build of the bootstrap-build template: the standalone tools and CLIs, the toolkit image, the workflows with their reference adapters, the CI workflows, the standards vocabularies, the draft neutral core, the reference fixture, and the packaging of the domain packs |
 | Track | A (D-33). Each enterprise then uses the template in Track B ([adopter phase guide](./adopter-phase-guide.md)). |
@@ -117,9 +117,9 @@ flowchart LR
 
 1. Create the folder `bootstrap-build/` in the distribution repository (D-37).
 2. Add `LICENSE` (Apache License, Version 2.0), `NOTICE`, and `CONTRIBUTING.md` with the Developer Certificate of Origin to the distribution repository. Add the sign-off check to its CI (Governance REQ-LIC-1, REQ-LIC-5).
-3. Create the decision catalog generator: it reads the enterprise decision records of the [decision register](./decisions.md) and writes `governance/catalog/decision-catalog.yaml`.
+3. Create the decision catalog generator: it reads the enterprise decision records of the [decision register](./decisions.md) and writes `governance/catalog/decision-catalog.yaml` with the schema of Governance Appendix H.1 (REQ-CAT-1, REQ-CAT-2).
 
-**Acceptance:** the catalog generator gives one entry for each enterprise record of the register, with its phase, stage, criticality, and allowed values. A commit without a sign-off fails the CI of the distribution repository.
+**Acceptance:** the catalog generator gives one entry for each enterprise record of the register, with its phase, stage, criticality, and value type. It fails when a stage table and a "Needed by" field disagree (REQ-CAT-2). A commit without a sign-off fails the CI of the distribution repository.
 
 ### Stage A1: Skeleton, toolkit image, `onto-gov`, and CI
 
@@ -148,13 +148,13 @@ flowchart LR
 
 **Actions:**
 
-1. Build `onto-check module` with every module-level check of the check catalog (Governance Table 12-1): V-01 to V-20, V-25 to V-32, V-34, V-35, V-37 to V-42.
+1. Build `onto-check module` with every module-level check of the check catalog (Governance Table 12-1): V-01 to V-09, V-12 to V-20, V-25 to V-32, V-34, V-35, V-37 to V-42. V-10 and V-11 need generated artifacts and belong to Stage A3.
 2. Build the closure builder with the EL closure and the full closure (Ontology REQ-PROF-5) and the datatype transformation of the reasoner input (Ontology REQ-DT-3).
 3. Implement V-13 at module level on the EL closure with the OWL 2 EL profile test, and on the full closure when the EL closure is outside OWL 2 EL.
 4. Implement V-26 with the TLV shape, the digest compare against the recorded tool definition (Q-O15), and the text scan.
 5. Build `onto-map`: convert YARRRML mappings to RML Turtle, put recorded samples in the call envelope (Ontology REQ-TLV-13), run the mappings (V-40), and compute digests (V-26), with the mapping language of D-42. Create the function list with a test for each function (Ontology REQ-TLV-14), and the mapping test suite that an RML processor must pass (REQ-TLV-12).
 6. Build `onto-diff` with the change classes of Governance Section 8.
-7. Build `onto-test` with every test kind of the Test Design Specification, the reasoning profile rules of its Section 11, and inherited test collection (V-34).
+7. Build `onto-test` with every test kind of the Test Design Specification except `rule`, the reasoning profile rules of its Section 11, and inherited test collection (V-34).
 8. Build `onto-scaffold` with the templates of Ontology Part E.
 
 **Acceptance:** each check fails on a prepared invalid module and passes on the valid version. The prepared defects include:
@@ -179,11 +179,15 @@ The test framework tests T-TF-1 to T-TF-23 give their expected results.
 
 ### Stage A3: Generators and authoring converters
 
-**Work packages:** WP-G5, WP-G15.
+**Work packages:** WP-G5, WP-G15, and the `rule` executor of WP-G14.
 
-**Actions:** build `onto-gen` (SHACL, DMN, formula contracts, transition tables) and `onto-convert` (spreadsheet and form templates, readable pull request tables).
+**Actions:**
 
-**Acceptance:** the acceptance conditions of WP-G5 and WP-G15. V-11 finds a hand-edited generated file.
+1. Build `onto-gen` (SHACL, DMN, formula contracts, transition tables) with the artifact schemas of Ontology Appendices H.2 and H.3, and `onto-convert` (spreadsheet and form templates, readable pull request tables).
+2. Add the `rule` test kind to `onto-test`. It runs the generated artifacts through the JVM runner (Governance Appendix I).
+3. Implement V-10 (rule test cases pass) and V-11 (generated artifacts unmodified).
+
+**Acceptance:** the acceptance conditions of WP-G5 and WP-G15. V-10 fails on a rule test with a wrong expected result. V-11 finds a hand-edited generated file.
 
 ### Stage A4: Standards content
 
@@ -245,9 +249,10 @@ The test framework tests T-TF-1 to T-TF-23 give their expected results.
 **Actions:**
 
 1. Package the [financial-services pack](./domains/financial-services/fs-domain-spec.md) in `bootstrap-build/packs/financial-services/`: the pack decisions, the core extension module `corefs`, the extraction and alignment specifications for OMG Commons and FIBO, the baseline rule types and hint types, and the worked-example fixture.
-2. Make `onto-gov init --pack financial-services` apply the pack: copy the pack content, write the pack outcomes into the decision file, and create an ODR draft for each one.
+2. Replace each `TBD-BEFORE-STAGE-A9` value in `external_releases` of the pack decision file with a real release, URL, and SHA-256 checksum. The framework owner supplies them (Governance REQ-PACK-1).
+3. Make `onto-gov init --pack financial-services` apply the pack: copy the pack content, get the pinned external releases into `vendor/` and verify their checksums (REQ-LIC-3), write the pack outcomes into the decision file, and create an ODR draft for each one. Keep the baseline rules in the staging folder until Phase 1 (REQ-PACK-2).
 
-**Acceptance:** a repository created with `--pack financial-services` passes its CI. The worked-example fixture passes the tests of the [financial-services Phase 0 build](./domains/financial-services/phase-0-build.md), Stage 5.
+**Acceptance:** a repository created with `--pack financial-services` passes its CI. A pack with a `TBD-BEFORE-STAGE-A9` value fails the pack release check. The worked-example fixture passes the tests of the [financial-services Phase 0 build](./domains/financial-services/phase-0-build.md), Stage 5.
 
 ### Stage A10: Agent skills and agents
 

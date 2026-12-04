@@ -8,7 +8,7 @@ The distribution has three parts:
 - **The bootstrap-build template** in `bootstrap-build/`. It is the base repository of every enterprise: the CLIs, the toolkit image, the CI workflows, the reference adapters, the agent skills, and the reference fixture.
 - **Domain packs**, for example [financial services](./docs/domains/financial-services/fs-domain-spec.md). A pack makes the industry decisions of Phase 0 in advance (foundation ontology, industry ontology, core extension, baseline rules).
 
-> **Status.** The specifications are at version 4.1, and all framework decisions are made. The template is not built yet. [Part 2](#part-2-create-the-distribution-track-a) tells how to build it. [Part 1](#part-1-bootstrap-an-enterprise-repository-track-b) applies after the first template release.
+> **Status.** The specifications are at version 4.2, and all framework decisions are made. The template is not built yet. [Part 2](#part-2-create-the-distribution-track-a) tells how to build it. [Part 1](#part-1-bootstrap-an-enterprise-repository-track-b) applies after the first template release.
 
 ## Contents
 
@@ -123,7 +123,7 @@ The distribution is this repository: the specifications in `docs/`, and the temp
 
 ### Before you start
 
-- **Approval gate.** The plan needs the framework decisions of its Section 3. All of them are decided in version 4.1. A change to a framework decision is a change of the framework, in a new framework version.
+- **Approval gate.** The plan needs the framework decisions of its Section 3. All of them are decided in version 4.2. A change to a framework decision is a change of the framework, in a new framework version.
 - **Tools.** Git with a commit sign-off (`git commit -s`), a container runtime, and GitHub Actions. Stage A1 builds the toolkit image, so you do not install Python or JVM tools on your computer.
 - **Working rules for the specifications.** Make each new version of the specifications in a new folder `docs/tmp/{MMDDYYYY-HHMM}/`. `docs/tmp/` is a working area: Git ignores it. When the owner approves a version, copy it in place to `docs/` and commit it. Record every decision in [`docs/decisions.md`](./docs/decisions.md) only.
 

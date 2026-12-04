@@ -5,7 +5,7 @@
 | Item | Value |
 |---|---|
 | Document | Financial-services Phase 0 build |
-| Version | 4.1 |
+| Version | 4.2 |
 | Status | Draft for review |
 | Scope | Phase 0 of an enterprise repository created with `onto-gov init --pack financial-services`: the decisions that the pack makes, the decisions that the enterprise makes, the stages, and the acceptance conditions |
 | Pack | [Financial Services Domain Pack Specification](./fs-domain-spec.md); [pack decisions](./decisions.yaml) |
@@ -60,15 +60,16 @@ Do not create or change content until the owners approve this plan.
 
 ### 2.2 Decisions that the enterprise makes
 
-The pack does not decide enterprise values. `onto-gov phase check 0` lists the open records. At version 4.0, these Phase 0 records of the [decision register](../../decisions.md) stay with the enterprise:
+The pack does not decide enterprise values. `onto-gov phase check 0` lists the open records. At version 4.2, these Phase 0 records of the [decision register](../../decisions.md) stay with the enterprise:
 
 | Stage | Records |
 |---|---|
-| Stage 0 | PH-01 (base IRI), Q21 (source control, identity, and CI services), PH-04 (partitioning taxonomy source), Q24 (first domain) |
+| Stage 0 | PH-01 (base IRI), Q21 (source control, identity, and CI services) |
 | Stage 1 | Q23 (access groups for code owners), P-03 (council cadence), Q17 (owner of the use-case register), Q36 (coding agents for the agent skills) |
 | Stage 2 | Q22 (build and release locations), Q33 (adapter of each workflow), P-20 (test time budgets), Q35 (sources that agent skills may read and send to a model provider) |
 | Stage 3 | PH-02 (pinned FIBO and Commons releases; the pack names the release that its fixture was tested with), PH-03 (verified FIBO and Commons IRIs), PH-08 (core and core extension definitions), PH-10 (instance IRI policy) |
-| Stage 4 | PH-17 (first lens scheme sources) |
+| Stage 4 | PH-04 (partitioning taxonomy source), PH-17 (first lens scheme sources) |
+| Stage 5 | Q24 (first domain) |
 
 ### 2.3 Decisions made by the enterprise
 
@@ -86,7 +87,7 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 2. The council accepts the ODRs of the pack decisions (Section 2.1), or changes them through the decision file.
 3. Make the enterprise decisions of Stage 0 (Section 2.2).
 
-**Exit:** `onto-gov phase check 0 --stage 1` passes.
+**Exit:** `onto-gov phase check 0 --stage 0` passes.
 
 ### Stage 1: Repository and governance foundation
 
@@ -96,7 +97,7 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 4. Generate the governance configuration (`onto-gov config build`).
 5. Select the coding agents of the developers (Q36). Run `onto-agent render` and commit the generated skill and agent files.
 
-**Exit:** the CI of the repository passes. `onto-gov owners check` passes.
+**Exit:** the CI of the repository passes. `onto-gov owners check` passes. `onto-gov phase check 0 --stage 1` passes.
 
 ### Stage 2: Pipeline and adapters
 
@@ -106,7 +107,7 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 4. Set the test time budgets (P-20).
 5. Decide which source repositories and documents the agent skills may read, and what may go to a model provider (Q35).
 
-**Exit:** each selected enterprise adapter passes its contract tests.
+**Exit:** each selected enterprise adapter passes its contract tests. `onto-gov phase check 0 --stage 2` passes.
 
 ### Stage 3: Standards layer
 
@@ -115,15 +116,15 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 3. Run the extraction and alignment of the pack with the pinned releases (WP-O3). Keep the OWL 2 profile split.
 4. Record the known modeling differences (pack Section 3.4).
 
-**Exit:** V-13 passes on the core and `corefs` with their extraction modules. V-20 passes on the SSSOM sets. No domain module uses a FIBO or Commons IRI (REQ-FIBO-3).
+**Exit:** V-13 passes on the core and `corefs` with their extraction modules. V-20 passes on the SSSOM sets. No domain module uses a FIBO or Commons IRI (REQ-FIBO-3). `onto-gov phase check 0 --stage 3` passes.
 
 ### Stage 4: Taxonomy hub
 
 1. Register and ingest the partitioning taxonomy (PH-04). Map its level-1 nodes to the candidate domains of pack Table 5-1.
 2. Register the first lens schemes when their owners approve them (PH-17).
-3. Create the reference scheme areas with named owners: tax treatment, engagement model, holding term (pack Section 6), and others (PH-12).
+3. Create the reference scheme areas: tax treatment, engagement model, and holding term (pack Section 6). The enterprise names their owners and fills their content in Phase 1 (PH-12).
 
-**Exit:** V-19 and V-20 pass.
+**Exit:** V-19 and V-20 pass. `onto-gov phase check 0 --stage 4` passes.
 
 **Deferred.** The request-context schemes (`ctx-segment`, `ctx-channel`, `ctx-jurisdiction`) and check V-36 move to Phase 1.
 
@@ -132,7 +133,8 @@ This section is generated from the decision file at each phase gate: `onto-gov p
 The worked example of the pack (Section 9) is the fixture. The template ships it in `fixtures/financial-services/`.
 
 1. Run the fixture in the enterprise CI on every change.
-2. Confirm that its modules are in the reserved test namespace, with `t-` prefixes and `test_only: true` (D-23), and that `hh` and `hld` have characteristics parts.
+2. Decide the first domain (Q24), if the enterprise has chosen one. Q24 belongs to this stage.
+3. Confirm that its modules are in the reserved test namespace, with `t-` prefixes and `test_only: true` (D-23), and that `hh` and `hld` have characteristics parts.
 
 **Acceptance:**
 
@@ -141,6 +143,7 @@ The worked example of the pack (Section 9) is the fixture. The template ships it
 - A `tool` digest test with a changed recorded definition gives no call and a context gap.
 - The rule tests of the sample instances give the expected outputs, including the goal shortfall with `crv:Sum`.
 - A release candidate that includes a fixture module fails V-39.
+- `onto-gov phase check 0 --stage 5` passes.
 
 **Phase 0 exit:** `onto-gov phase check 1` lists the decisions that Phase 1 needs. The council does the maturity self-assessment (REQ-UC-3). The enterprise writes its Phase 1 plan from the template of the adopter phase guide.
 

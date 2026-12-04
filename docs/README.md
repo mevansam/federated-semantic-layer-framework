@@ -4,7 +4,7 @@
 
 This folder holds the specifications of a domain-neutral framework for an enterprise ontology-based semantic governance repository. With the framework, an enterprise in any industry builds a federated enterprise ontology, and the automation that validates and governs it under a federated ownership model. The documents follow ASD-STE100 Simplified Technical English.
 
-**Status:** Version 4.1. The documents are drafts for review. Nothing is built. Version 4.1 adds the agent skills and agents of the template ([agent skills and agents design specification](./agent-skills-design-spec.md)). Version 4.0 makes the framework domain-neutral, splits the work into two tracks, defines the common tooling layer, and moves the financial-services content of version 3.2 into a domain pack. No prior content is lost: the [decision register](./decisions.md), Section 5, maps each moved item to its new place.
+**Status:** Version 4.2. The documents are drafts for review. Nothing is built. Version 4.2 corrects the findings of the peer review of version 4.1 and adds the missing file formats (see the [decision register](./decisions.md), Section 6). Version 4.1 adds the agent skills and agents of the template ([agent skills and agents design specification](./agent-skills-design-spec.md)). Version 4.0 makes the framework domain-neutral, splits the work into two tracks, defines the common tooling layer, and moves the financial-services content of version 3.2 into a domain pack. No prior content is lost: the [decision register](./decisions.md), Section 5, maps each moved item to its new place.
 
 ## 1. What the distribution contains
 
@@ -180,7 +180,7 @@ Each specification has a table of contents near the top. Use it to jump to a Par
 
 ## 6. Open items that affect all documents
 
-- The framework owner decided Q25, D-43, D-42, D-44, Q32, and Q26 in the framework decision review of 2026-12-03, and D-45 (agent skills and agents), D-46 (packaging for more than one coding agent), D-47 (headless runs), D-48 (source types and extractors), and D-49 (publication of the template repository and the toolkit image) in version 4.1. No framework record is open. Each enterprise decides the records of the enterprise decision catalog (decision register, Section 4) before each phase.
+- The framework owner decided Q25, D-43, D-42, D-44, Q32, and Q26 in the framework decision review of 2026-12-03, and D-45 (agent skills and agents), D-46 (packaging for more than one coding agent), D-47 (headless runs), D-48 (source types and extractors), and D-49 (publication of the template repository and the toolkit image) in version 4.1, and D-50 (framework vocabulary IRI space) and D-51 (provenance of payload mapping output) in version 4.2. No framework record is open. Each enterprise decides the records of the enterprise decision catalog (decision register, Section 4) before each phase.
 - Every enterprise value stays undecided until the enterprise records it in its decision file. The tools fail closed. They do not use a default that is not in the register.
 - The reference fixture and the pack fixtures are in the reserved namespace `{base}test/`. They never enter a release (D-23).
 - The [open items read-out](./open-items-readout.md) lists the deferred work.

@@ -5,7 +5,7 @@
 | Item | Value |
 |---|---|
 | Document | Agent skills and agents design specification |
-| Version | 4.1 |
+| Version | 4.2 |
 | Status | Draft for review |
 | Scope | The agent skills and the agents that the bootstrap-build template distributes: their contracts, their packaging for more than one coding agent, their headless runs in CI, the reverse engineering of ontology candidates from source code, and their acceptance tests |
 | Decisions | D-45 to D-48; enterprise records Q34 to Q36 ([decision register](./decisions.md)) |
@@ -40,6 +40,7 @@
   - [7.2 Triggers](#72-triggers)
   - [7.3 CI integration](#73-ci-integration)
   - [7.4 Rules](#74-rules)
+  - [7.5 Output envelope](#75-output-envelope)
 - [8. Evaluation and acceptance](#8-evaluation-and-acceptance)
 - [9. Decisions](#9-decisions)
 - [10. References](#10-references)
@@ -602,7 +603,7 @@ flowchart LR
 
 1. **Prepare the input bundle.** The CLIs make the inputs before the model runs: the check, test, diff, and impact reports, the changed files, and the registry extracts. The model does not collect its own inputs in a headless run.
 2. **Run.** The runner adapter starts the coding agent in its headless mode with the skill, the bundle, the model of the enterprise (Q34), and the least permissions that the skill needs.
-3. **Validate.** The output of each headless skill has a JSON schema in the skill folder. `onto-agent` validates the output. Invalid output does not reach the repository.
+3. **Validate.** The output of each headless skill has a JSON schema in the skill folder. It extends the envelope of Section 7.5. `onto-agent` validates the output. Invalid output does not reach the repository.
 4. **Act.** CI, not the model, posts the comment, opens the draft pull request, or writes the work item, through the source control and work tracking adapters. CI uses the bot identity of the enterprise for this (REQ-HL-9).
 
 ### 7.2 Triggers
@@ -650,6 +651,79 @@ The CI-specific files are thin wrappers around `onto-agent run`, as for the othe
 **REQ-HL-8.** `onto-agent run` SHALL NOT run a skill again on an input bundle with the same digest as a completed run of that skill. It returns the result of the completed run. A new commit, a changed report, or a new skill version changes the digest.
 
 **REQ-HL-9.** A headless run MAY open draft pull requests, but only through a bot identity of the enterprise. The bot identity SHALL NOT approve or merge a pull request, and it SHALL NOT be a code owner. The draft pull requests need the same owner approvals and checks as all other pull requests.
+
+### 7.5 Output envelope
+
+Every headless skill writes one JSON file, `run-output.json`. The file follows the envelope schema below. The schema of a skill (REQ-SKL-2) extends the envelope with `allOf`, and it fixes the shape of `payload` for that skill.
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onto.example/std/schemas/headless-output-1.json",
+  "title": "Headless skill output envelope, version 1",
+  "type": "object",
+  "required": ["format", "run", "status", "summary", "actions"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "headless-output/1" },
+    "run": {
+      "type": "object",
+      "required": ["skill", "skill_version", "runner", "model", "run_id", "bundle_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "skill": { "type": "string" },
+        "skill_version": { "type": "string" },
+        "runner": { "type": "string" },
+        "model": { "type": "string" },
+        "run_id": { "type": "string" },
+        "bundle_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "status": { "enum": ["complete", "partial", "stopped"] },
+    "stop_reason": { "type": "string" },
+    "summary": { "type": "string", "maxLength": 2000 },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "enum": ["comment", "pull-request", "work-item", "odr-draft"] },
+          "title": { "type": "string" },
+          "body": { "type": "string" },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path", "sha256"],
+              "additionalProperties": false,
+              "properties": {
+                "path": { "type": "string" },
+                "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+              }
+            }
+          },
+          "work_item": { "type": "object" },
+          "evidence": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "stopped" } } }, "then": { "required": ["stop_reason"] } }
+  ]
+}
+```
+
+**REQ-HL-10.** `onto-agent run` SHALL validate each output against the envelope schema and against the schema of the skill. An output that fails either schema is invalid (Section 7.1, step 3).
+
+**REQ-HL-11.** The envelope `run` object SHALL hold the values of REQ-HL-5. `onto-agent` writes the `run_id` and `bundle_sha256` values. It compares them with its own values and rejects an output that differs.
+
+**REQ-HL-12.** The model proposes actions. It does not perform them (Section 7.1, step 4). A `pull-request` action lists each file with its digest. CI checks each digest against the working tree before it opens the draft pull request. A `work-item` action holds a work item of Governance Appendix H.5, and its `key` makes the action idempotent (REQ-CTL-6).
+
+**REQ-HL-13.** A skill that cannot finish SHALL write `status: stopped` with a `stop_reason`, and it SHALL NOT write partial files. CI writes a work item from the stop reason (REQ-SKL-2).
 
 ## 8. Evaluation and acceptance
 

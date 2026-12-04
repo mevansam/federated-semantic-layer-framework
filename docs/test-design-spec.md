@@ -692,9 +692,9 @@ This work package belongs to the Governance and Tooling Design Specification, Se
 
 | Item | Content |
 |---|---|
-| Depends on | WP-G3 |
+| Depends on | WP-G3; WP-G5 for the `rule` executor |
 | Inputs | This document; Governance and Tooling Design Specification Sections 11 and 12; Ontology Design Specification Sections 18 and 22 |
-| Steps | 1. Create the manifest schema and the V-32 check. 2. Build discovery, the planner, and the closure builder. 3. Build the executors for `cq`, `cq-empty`, `verify`, `entail`, `not-entail`, `consistency`, and `shape`. 4. Build the comparer and the reporters. 5. Build inherited test collection (V-34). 6. Build the executors for `rule`, `route`, `profile`, `mapping`, `tool`, and `taxonomy`. Build Phase 0 builds the static `tool` executor (call order, variant selection, digest) first, because the fixture needs it. 7. Build the coverage analyzer (V-33) and V-35. 8. Build the scaffolder. 9. Write the tests of Section 18. 10. Add tests to the worked example fixture. |
+| Steps | 1. Create the manifest schema and the V-32 check. 2. Build discovery, the planner, and the closure builder. 3. Build the executors for `cq`, `cq-empty`, `verify`, `entail`, `not-entail`, `consistency`, and `shape`. 4. Build the comparer and the reporters. 5. Build inherited test collection (V-34). 6. Build the executors for `route`, `profile`, `mapping`, `tool`, and `taxonomy`. Build the `rule` executor after WP-G5: it runs the generated rule artifacts (Ontology Design Specification Appendices H.2 and H.3). Build Phase 0 builds the static `tool` executor (call order, variant selection, digest) first, because the fixture needs it. 7. Build the coverage analyzer (V-33) and V-35. 8. Build the scaffolder. 9. Write the tests of Section 18. 10. Add tests to the worked example fixture. |
 | Outputs | `onto-test`, the manifest schema, the reports, and the checks V-32 to V-35 |
 | Acceptance | All tests of Section 18 pass. The reference fixture has tests for each kind of Table 4-1. The module pipeline runs the tests of a changed module and the inherited tests of a changed sub-domain. |
 

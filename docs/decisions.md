@@ -5,7 +5,7 @@
 | Item | Value |
 |---|---|
 | Document | Decision register |
-| Version | 4.1 |
+| Version | 4.2 |
 | Status | Draft for review |
 | Scope | The framework decisions with their outcomes, the framework defaults that an enterprise may override, the open framework questions, and the catalog of enterprise decisions for each build phase |
 | Writing standard | ASD-STE100 Simplified Technical English |
@@ -18,7 +18,7 @@
 - [2. Summary](#2-summary)
 - [3. Framework decisions](#3-framework-decisions)
   - [3.1 Decided framework decisions](#31-decided-framework-decisions)
-    - [D-01](#d-01-canonical-and-sub-domain-ontologies) · [D-02](#d-02-sub-domain-extension-and-depth) · [D-03](#d-03-rule-instances-are-the-source-of-truth) · [D-04](#d-04-one-partitioning-taxonomy) · [D-05](#d-05-ownership-of-the-standards-layer) · [D-06](#d-06-standards-team-and-council-are-separate) · [D-07](#d-07-five-business-rule-kinds) · [D-08](#d-08-order-of-deliverables) · [D-09](#d-09-sub-domains-are-the-line-of-sight-to-data-providers) · [D-10](#d-10-tool-vocabulary-in-the-standards-layer) · [D-11](#d-11-business-rules-and-reasoning-hints) · [D-12](#d-12-operand-scopes-for-formula-inputs) · [D-13](#d-13-working-abox-for-each-question) · [D-14](#d-14-product-domain-views-and-binding-storage) · [D-15](#d-15-request-context-taxonomy-family) · [D-16](#d-16-output-variants-of-a-tool) · [D-17](#d-17-entitlement-boundary) · [D-18](#d-18-tool-descriptors-and-hints-are-governed-items) · [D-19](#d-19-one-governance-configuration-that-fails-closed) · [D-20](#d-20-output-variants-and-context-schemes-are-governed-items) · [D-21](#d-21-tool-definition-digest) · [D-22](#d-22-obqc-is-a-secondary-control) · [D-23](#d-23-reserved-test-namespace-for-fixtures) · [D-24](#d-24-context-schemes-have-the-reference-role) · [D-25](#d-25-binding-iri-space) · [D-26](#d-26-variant-selection-before-the-call-plan) · [D-27](#d-27-concept-valued-jurisdiction-on-rules) · [D-28](#d-28-aggregation-in-formula-inputs) · [D-29](#d-29-rule-output-dependency-order) · [D-30](#d-30-owl-2-profile-split-of-modules) · [D-31](#d-31-datatypes-outside-the-owl-2-datatype-map) · [D-T1](#d-t1-owners-write-competency-questions) · [D-T2](#d-t2-sub-domains-re-run-inherited-parent-tests) · [D-T3](#d-t3-reasoning-profile-for-pull-requests) · [D-T4](#d-t4-one-enterprise-test-runner) · [D-T5](#d-t5-coverage-thresholds-are-parameters) · [Q1](#q1-relaxation-of-canonical-rules) · [Q2](#q2-approval-of-rule-instance-changes) · [Q3](#q3-rule-changes-that-need-compliance-approval) · [Q5](#q5-formula-language) · [Q6](#q6-authoring-tools-for-rule-owners) · [Q7](#q7-security-policy-code-as-linked-policy-rules) · [Q8](#q8-release-cadence-and-lanes) · [Q10](#q10-repository-model) · [Q11](#q11-registry-product) · [Q12](#q12-repositories-for-sub-domains) · [Q13](#q13-sources-that-serve-a-whole-canonical-scope) · [Q15](#q15-owner-of-tool-registry-links) · [Q16](#q16-source-of-truth-for-metric-definitions) · [Q25](#q25-governance-metadata-model-requirements) · [Q-O3](#q-o3-new-rtv-relationship-types) · [Q-O4](#q-o4-core-iris-or-external-iris-in-domains) · [Q-O6](#q-o6-instance-iri-policy-model) · [Q-O9](#q-o9-place-of-answer-templates) · [Q-O11](#q-o11-response-when-the-context-is-unknown) · [Q-O13](#q-o13-approval-of-output-variants) · [Q-O14](#q-o14-product-domain-view-format) · [Q-O15](#q-o15-digest-input-of-a-tool-definition) · [Q-T1](#q-t1-format-of-table-results) · [Q-T2](#q-t2-reasoner-products) · [Q-T3](#q-t3-masked-real-values-in-recorded-responses) · [Q-T4](#q-t4-when-the-mutation-check-runs) · [Q-T5](#q-t5-generator-unit-tests) · [D-32](#d-32-three-layers-of-external-ontologies) · [D-33](#d-33-two-tracks) · [D-34](#d-34-decision-file-odrs-and-phase-gate) · [D-35](#d-35-toolchain) · [D-36](#d-36-adapters-with-file-based-reference-implementations) · [D-37](#d-37-distribution-and-ci) · [D-38](#d-38-domain-packs-and-the-scope-of-the-distribution) · [D-39](#d-39-neutral-core-and-core-extensions) · [D-40](#d-40-reference-fixture-and-domain-samples) · [D-41](#d-41-baseline-rules-of-a-domain-pack) · [Q32](#q32-license-of-the-distribution) · [Q26](#q26-merge-of-facts-across-sub-domains) · [D-45](#d-45-agent-skills-and-agents-in-the-template)
+    - [D-01](#d-01-canonical-and-sub-domain-ontologies) · [D-02](#d-02-sub-domain-extension-and-depth) · [D-03](#d-03-rule-instances-are-the-source-of-truth) · [D-04](#d-04-one-partitioning-taxonomy) · [D-05](#d-05-ownership-of-the-standards-layer) · [D-06](#d-06-standards-team-and-council-are-separate) · [D-07](#d-07-five-business-rule-kinds) · [D-08](#d-08-order-of-deliverables) · [D-09](#d-09-sub-domains-are-the-line-of-sight-to-data-providers) · [D-10](#d-10-tool-vocabulary-in-the-standards-layer) · [D-11](#d-11-business-rules-and-reasoning-hints) · [D-12](#d-12-operand-scopes-for-formula-inputs) · [D-13](#d-13-working-abox-for-each-question) · [D-14](#d-14-product-domain-views-and-binding-storage) · [D-15](#d-15-request-context-taxonomy-family) · [D-16](#d-16-output-variants-of-a-tool) · [D-17](#d-17-entitlement-boundary) · [D-18](#d-18-tool-descriptors-and-hints-are-governed-items) · [D-19](#d-19-one-governance-configuration-that-fails-closed) · [D-20](#d-20-output-variants-and-context-schemes-are-governed-items) · [D-21](#d-21-tool-definition-digest) · [D-22](#d-22-obqc-is-a-secondary-control) · [D-23](#d-23-reserved-test-namespace-for-fixtures) · [D-24](#d-24-context-schemes-have-the-reference-role) · [D-25](#d-25-binding-iri-space) · [D-26](#d-26-variant-selection-before-the-call-plan) · [D-27](#d-27-concept-valued-jurisdiction-on-rules) · [D-28](#d-28-aggregation-in-formula-inputs) · [D-29](#d-29-rule-output-dependency-order) · [D-30](#d-30-owl-2-profile-split-of-modules) · [D-31](#d-31-datatypes-outside-the-owl-2-datatype-map) · [D-T1](#d-t1-owners-write-competency-questions) · [D-T2](#d-t2-sub-domains-re-run-inherited-parent-tests) · [D-T3](#d-t3-reasoning-profile-for-pull-requests) · [D-T4](#d-t4-one-enterprise-test-runner) · [D-T5](#d-t5-coverage-thresholds-are-parameters) · [Q1](#q1-relaxation-of-canonical-rules) · [Q2](#q2-approval-of-rule-instance-changes) · [Q3](#q3-rule-changes-that-need-compliance-approval) · [Q5](#q5-formula-language) · [Q6](#q6-authoring-tools-for-rule-owners) · [Q7](#q7-security-policy-code-as-linked-policy-rules) · [Q8](#q8-release-cadence-and-lanes) · [Q10](#q10-repository-model) · [Q11](#q11-registry-product) · [Q12](#q12-repositories-for-sub-domains) · [Q13](#q13-sources-that-serve-a-whole-canonical-scope) · [Q15](#q15-owner-of-tool-registry-links) · [Q16](#q16-source-of-truth-for-metric-definitions) · [Q25](#q25-governance-metadata-model-requirements) · [Q-O3](#q-o3-new-rtv-relationship-types) · [Q-O4](#q-o4-core-iris-or-external-iris-in-domains) · [Q-O6](#q-o6-instance-iri-policy-model) · [Q-O9](#q-o9-place-of-answer-templates) · [Q-O11](#q-o11-response-when-the-context-is-unknown) · [Q-O13](#q-o13-approval-of-output-variants) · [Q-O14](#q-o14-product-domain-view-format) · [Q-O15](#q-o15-digest-input-of-a-tool-definition) · [Q-T1](#q-t1-format-of-table-results) · [Q-T2](#q-t2-reasoner-products) · [Q-T3](#q-t3-masked-real-values-in-recorded-responses) · [Q-T4](#q-t4-when-the-mutation-check-runs) · [Q-T5](#q-t5-generator-unit-tests) · [D-32](#d-32-three-layers-of-external-ontologies) · [D-33](#d-33-two-tracks) · [D-34](#d-34-decision-file-odrs-and-phase-gate) · [D-35](#d-35-toolchain) · [D-36](#d-36-adapters-with-file-based-reference-implementations) · [D-37](#d-37-distribution-and-ci) · [D-38](#d-38-domain-packs-and-the-scope-of-the-distribution) · [D-39](#d-39-neutral-core-and-core-extensions) · [D-40](#d-40-reference-fixture-and-domain-samples) · [D-41](#d-41-baseline-rules-of-a-domain-pack) · [Q32](#q32-license-of-the-distribution) · [Q26](#q26-merge-of-facts-across-sub-domains) · [D-45](#d-45-agent-skills-and-agents-in-the-template) · [D-50](#d-50-framework-vocabulary-iri-space) · [D-51](#d-51-provenance-of-payload-mapping-output)
   - [3.2 Framework defaults](#32-framework-defaults)
     - [Q4](#q4-lens-taxonomies-of-version-1) · [Q19](#q19-reasoner-for-the-fast-profile) · [Q-O12](#q-o12-jurisdiction-scheme-and-iso-3166) · [D-42](#d-42-payload-mapping-language) · [D-43](#d-43-toolkit-components) · [D-44](#d-44-template-versioning-and-upgrade) · [D-46](#d-46-packaging-for-more-than-one-coding-agent) · [D-47](#d-47-headless-runs-in-ci) · [D-48](#d-48-source-types-and-extractors-of-onto-from-code) · [D-49](#d-49-publication-of-the-template-repository-and-the-toolkit-image)
   - [3.3 Open framework questions](#33-open-framework-questions)
@@ -74,6 +74,7 @@ This register has two parts.
 2. A decided framework record SHALL have at least one link in "Specified in".
 3. Do not invent values, dates, or service levels. An enterprise record has no outcome in this register.
 4. The template regenerates `governance/catalog/decision-catalog.yaml` from Section 4 at each framework release (Track A, Stage A0).
+5. The "Needed by" field of an enterprise record is the only source of its stage. The stage tables of Section 4.1 are views of that field. The generator fails when a table and a field disagree (Governance and Tooling Specification REQ-CAT-1, REQ-CAT-2).
 
 ---
 
@@ -83,7 +84,7 @@ This register has two parts.
 
 | Kind | Decided | Needs review | Open | Total |
 |---|---|---|---|---|
-| Framework decisions | 76 | 0 | 0 | 76 |
+| Framework decisions | 78 | 0 | 0 | 78 |
 | Framework defaults | 10 | 0 | 0 | 10 |
 | Framework questions | 0 | 0 | 0 | 0 |
 
@@ -96,7 +97,7 @@ None. The framework owner decided every framework record in the framework decisi
 
 | Phase | Critical | High | Medium | Low | Total |
 |---|---|---|---|---|---|
-| Phase 0 | 4 | 16 | 1 | 0 | 21 |
+| Phase 0 | 4 | 17 | 0 | 0 | 21 |
 | Phase 1 | 0 | 0 | 35 | 0 | 35 |
 | Phase 2 and later | 0 | 0 | 0 | 2 | 2 |
 
@@ -186,6 +187,8 @@ These decisions are required for every enterprise. They come from the decisions 
 | [Q32](#q32-license-of-the-distribution) | License of the distribution |
 | [Q26](#q26-merge-of-facts-across-sub-domains) | Merge of facts across sub-domains |
 | [D-45](#d-45-agent-skills-and-agents-in-the-template) | Agent skills and agents in the template |
+| [D-50](#d-50-framework-vocabulary-iri-space) | Framework vocabulary IRI space |
+| [D-51](#d-51-provenance-of-payload-mapping-output) | Provenance of payload mapping output |
 
 
 #### D-01 Canonical and sub-domain ontologies
@@ -1041,6 +1044,28 @@ These decisions are required for every enterprise. They come from the decisions 
 | Specified in | [Agent skills 2](./agent-skills-design-spec.md#2-ground-rules); [Agent skills 4](./agent-skills-design-spec.md#4-skill-catalog); [Agent skills 6](./agent-skills-design-spec.md#6-agents); [Bootstrap build plan Stage A10](./bootstrap-build-plan.md#stage-a10-agent-skills-and-agents) |
 | Source | Owner answers, 2026-12-03 (Tier 1 and Tier 2) |
 
+#### D-50 Framework vocabulary IRI space
+
+| Field | Value |
+|---|---|
+| Type | Framework decision |
+| Status | Decided |
+| Decision | The framework vocabularies (RTV, CRV, TLV, `ent`, and `nav`) have one IRI space, `{framework-base}`, that does not depend on the enterprise base IRI (PH-01). Every enterprise that uses a template version has the same IRIs and the same files for them. The core and the core extension of a pack stay under the enterprise base. |
+| Rationale | A rule, a tool descriptor, or a test written against the CRV or the TLV must work in every enterprise. One IRI space makes the vocabulary files identical and lets `onto-gov upgrade` replace them as template-owned files (D-44). PH-01 stays an enterprise decision for enterprise content. |
+| Specified in | [Ontology 5.1](./ontology-design-spec.md#51-base-iri); [Ontology 5.2](./ontology-design-spec.md#52-module-types) (REQ-NS-7); [Governance 25.7](./governance-tooling-design-spec.md#257-template-versions-and-upgrade) (Table 25-6) |
+| Source | Peer review of version 4.1 (finding GAP-7); owner answer, 2026-12-03 |
+
+#### D-51 Provenance of payload mapping output
+
+| Field | Value |
+|---|---|
+| Type | Framework decision |
+| Status | Decided |
+| Decision | A payload mapping writes the triples of one tool call in one named graph. It records the provenance of the call (tool, tool version, call identifier, retrieval time, as-of time) as PROV-O triples about that graph, inside that graph. It does not use RDF reification or RDF-star for each triple. |
+| Rationale | One graph for each call gives the provenance of every fact it holds at the cost of a few triples. It works in RDF 1.1 and in every triple store that supports named graphs. RML processors write named graphs. Per-triple provenance would need RDF-star, which the toolkit components do not all support. |
+| Specified in | [Ontology 11.4](./ontology-design-spec.md#114-requirements) (REQ-TLV-6, REQ-TLV-13, REQ-TLV-16); [Governance 12.6](./governance-tooling-design-spec.md#126-checks-for-tool-safety-fixtures-and-data-conformance) (V-40) |
+| Source | Peer review of version 4.1 (finding GAP-4); owner answer, 2026-12-03 |
+
 ### 3.2 Framework defaults
 
 A framework default applies to every enterprise until the enterprise overrides it in its decision file, with an ODR (REQ-GATE-3).
@@ -1215,6 +1240,8 @@ The enterprise records the outcome of each record in its decision file. The colu
 
 ### 4.1 Phase 0
 
+The stage of a record is the stage in which the enterprise decides it. The exit gate of Stage n is `onto-gov phase check 0 --stage n`. It needs an outcome, a decision date, and an ODR for every record of Stages 0 to n, of every criticality (Governance and Tooling Specification REQ-GATE-1, REQ-GATE-4).
+
 **Stage 0: Decisions**
 
 | ID | Title | Criticality | Owner | FS pack outcome |
@@ -1232,7 +1259,7 @@ The enterprise records the outcome of each record in its decision file. The colu
 | [Q23](#q23-access-control-groups-for-code-owners) | Access-control groups for code owners | High | Platform owners; domain owners |  |
 | [P-03](#p-03-council-meeting-cadence) | Council meeting cadence | High | Council charter |  |
 | [Q17](#q17-owner-of-the-use-case-register) | Owner of the use-case register | High | Council |  |
-| [Q36](#q36-coding-agents-for-the-agent-skills) | Coding agents for the agent skills | Medium | Platform team; developer tooling owner |  |
+| [Q36](#q36-coding-agents-for-the-agent-skills) | Coding agents for the agent skills | High | Platform team; developer tooling owner |  |
 
 
 **Stage 2: Pipeline and adapters**
@@ -1376,7 +1403,7 @@ The enterprise records the outcome of each record in its decision file. The colu
 |---|---|
 | Type | Enterprise decision |
 | Phase | 0 |
-| Criticality | Medium |
+| Criticality | High |
 | Needed by | Phase 0, Stage 1 |
 | Owner | Platform team; developer tooling owner |
 | Question | For which coding agents does `onto-agent render` generate the skill and agent files: Claude Code, Cursor, GitHub Copilot, or a combination? Does the Claude Code setup of the enterprise read `AGENTS.md`? |
@@ -1453,7 +1480,7 @@ The enterprise records the outcome of each record in its decision file. The colu
 | Needed by | Phase 0, Stage 3 |
 | Owner | Standards governance team |
 | FS pack outcome | Not decided by the pack. The pack names the FIBO and Commons releases that its fixture was tested with. |
-| Guidance | Pin the releases of the foundation ontology and of each industry reference ontology. Use only released modules (REQ-EXT-1). |
+| Guidance | Pin the releases of the foundation ontology and of each industry reference ontology. Use only released modules (REQ-EXT-1). With a pack, the `external_releases` of the pack decision file are the default (Governance and Tooling Specification REQ-PACK-1). Confirm or replace them. |
 | Used in | [Ontology 8.2](./ontology-design-spec.md#82-three-modes-of-use) |
 | Source | Placeholder register, Ontology 20 (version 3.0) |
 
@@ -1508,7 +1535,7 @@ The enterprise records the outcome of each record in its decision file. The colu
 | Owner | Standards governance team; domain owners |
 | Question | Which industry reference ontologies does the core extension and the canonical ontologies adopt or align to? |
 | FS pack outcome | FIBO, Release-maturity ontologies, one pinned FIBO Production release |
-| Guidance | Score the candidates with the criteria of Ontology Table 8-3. Without a pack, this decision can wait for each canonical domain in Phase 1. |
+| Guidance | Score the candidates with the criteria of Ontology Table 8-3. Without a pack, decide it in Stage 3. Record the outcome "none", with an ODR, when the enterprise adopts no industry ontology. |
 | Used in | [Ontology 8.1](./ontology-design-spec.md#81-three-layers-of-external-ontologies) |
 | Source | Version 4.0 (replaces the version 3.2 decision to use FIBO for every enterprise) |
 
@@ -2176,3 +2203,4 @@ The enterprise records the outcome of each record in its decision file. The colu
 | 4.1 | Agent skills and agents (new Agent skills and agents design specification). D-45 decided (owner answers of 2026-12-03). New framework defaults D-46 to D-48 (need review). New enterprise records Q34 and Q35. Template release becomes Stage A11; Stage A10 builds the skills and agents. |
 | 4.1 (framework decision review) | D-46 decided: neutral sources of skills and agents, generated for each selected coding agent with exactly one copy each; `AGENTS.md` only. New enterprise record Q36. | D-47 decided: headless runs, with an enterprise-built runner image, reuse of completed runs, and draft pull requests through a bot identity. | D-48 decided: extractor components, coverage report, and extractor plug-in interface. No framework record is open. |
 | 4.1 (publication) | D-49 decided: publication of the template repository and the toolkit image (REQ-DIST-1 to REQ-DIST-4); the framework owner sets the repository and registry names at the first release. Q22 guidance covers the toolkit image source. No framework record is open. |
+| 4.2 | Peer review corrections. D-50 decided: one IRI space for the framework vocabularies. D-51 decided: provenance of payload mapping output on the call graph. Stage gate meaning fixed (REQ-GATE-1, REQ-GATE-4); stage of each Phase 0 record has one source (REQ-CAT-1, REQ-CAT-2). Q28 guidance and PH-02 guidance changed. Q36 criticality raised from Medium to High. See `v4.2-change-log.md` of set 12032026-2207. |

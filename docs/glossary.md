@@ -8,6 +8,7 @@ This glossary supports these documents:
 - [Governance and Tooling Design Specification](./governance-tooling-design-spec.md)
 - [Repository Design Specification](./repository-design-spec.md)
 - [Test Design Specification](./test-design-spec.md)
+- [Agent skills and agents design specification](./agent-skills-design-spec.md)
 - [Bootstrap build plan](./bootstrap-build-plan.md)
 - [Adopter phase guide](./adopter-phase-guide.md)
 - [Financial-services domain pack](./domains/financial-services/fs-domain-spec.md)
@@ -212,6 +213,11 @@ The standards layer is the top set of modules that every domain builds on. The s
 | Product-domain view | A product or service view that composes published terms from canonical or sub-domain ontologies. It is a consumer view. It is not an ontology and not an ownership boundary. |
 | Federated | Owned and changed by separate domain, sub-domain, and product teams, and published into one enterprise ontology. |
 | Claim of canonical scope | A system-of-record claim whose scope is a canonical ontology. It states which source has precedence for a property across the sub-domains of that canonical ontology. Only the primary domain owner approves it (REQ-LOS-3, Q26). |
+| Framework base IRI | `{framework-base}`. The one IRI space of the framework vocabularies (RTV, CRV, TLV, `ent`, and `nav`). It does not depend on the enterprise base IRI (D-50, REQ-NS-7). |
+| Call graph | The named graph that holds the triples of one tool call. PROV-O triples about the graph, inside it, record the tool, tool version, call identifier, retrieval time, and as-of time (D-51, REQ-TLV-16). |
+| JVM runner | The `onto-jvm` program of the toolkit image. Python CLIs call every JVM tool through it (REQ-TK-2, Governance Appendix I). |
+| Output envelope | The JSON structure that every headless skill output follows (Agent skills and agents design specification, Section 7.5). |
+| Stage gate | The check at the end of a Phase 0 stage: `onto-gov phase check 0 --stage n` (REQ-GATE-4). |
 | Call envelope | The JSON object that holds a tool payload and the call values (tool, tool version, call identifier, retrieval time, as-of time). The payload mapping reads provenance from it (REQ-TLV-13). |
 | Mapping function list | The functions that a released payload mapping may use. The template keeps the list, with tests for each function (REQ-TLV-14). |
 | Shared | Owned by the enterprise (standards, hub, shared taxonomies). Used by all domains. |

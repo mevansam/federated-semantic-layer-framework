@@ -4,7 +4,7 @@
 | Item | Value |
 |---|---|
 | Document | Enterprise Ontology Governance and Tooling Design Specification |
-| Version | 4.1 |
+| Version | 4.2 |
 | Status | Draft for review. Version 4.0 makes the framework domain-neutral and defines the common tooling layer (Section 25). The financial-services content of version 3.2 is in the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md). |
 | Scope | How teams own, change, check, release, and govern the enterprise ontology, and the tools that do this |
 | Companion documents | Decision register (`decisions.md`); Enterprise Ontology Design Specification v4.1 (the "Ontology Design Specification"); [Agent skills and agents design specification](./agent-skills-design-spec.md); [Bootstrap build plan](./bootstrap-build-plan.md); [Adopter phase guide](./adopter-phase-guide.md); domain packs, for example the [financial-services domain pack](./domains/financial-services/fs-domain-spec.md) |
@@ -133,6 +133,8 @@
     - [F.11 Interfaces, configuration, and failure handling](#f11-interfaces-configuration-and-failure-handling)
     - [F.12 Acceptance tests](#f12-acceptance-tests)
   - [Appendix G. Decision file schema](#appendix-g-decision-file-schema)
+  - [Appendix H. File formats of the decision catalog, the reference adapters, and the locks](#appendix-h-file-formats-of-the-decision-catalog-the-reference-adapters-and-the-locks)
+  - [Appendix I. JVM runner protocol](#appendix-i-jvm-runner-protocol)
 
 ---
 
@@ -591,7 +593,7 @@ The standards governance team owns the catalog. The council approves changes to 
 | V-26 | Tool descriptor conforms to the TLV shape, including one `tlv:schemaDigest`; the recorded tool definition has the same digest; descriptor and recorded definition text has no instruction-like content | Module | SHACL (TLV shape), digest compare, text scan (Section 12.6) | High | Yes |
 | V-27 | Tool inputs resolvable; no input dependency cycle; provided terms are in a bound sub-domain | Module and enterprise | SPARQL and graph analysis (Appendix D) | High | Yes |
 | V-28 | Every knowledge rule has a retrieval route; route targets are published properties; cues are language-tagged | Module | SHACL and SPARQL | High | Yes |
-| V-29 | Formula inputs resolvable: each input property is provided by a tool in scope, is a rule output, is a parameter, or is a question slot; constants are parameters; expressions use only library functions; aggregation only on linked and neighborhood inputs; no cycle in rule output dependencies | Module and enterprise | Expression parser, registry, tool index | High | Yes |
+| V-29 | Formula inputs resolvable. Part 1: each input property is a published term of the import closure of the module; constants are parameters; expressions use only the FEEL subset and the library functions (Ontology Design Specification Appendix H); aggregation only on linked and neighborhood inputs; no cycle in rule output dependencies. Part 2: each input of subject, linked, or neighborhood scope is provided by a tool in scope, except `core:asOfDate`, which the runtime provides (REQ-TLV-15); a rule output, a parameter, and a question slot need no tool | Module (part 1); provider binding module and enterprise (part 2) | Expression parser, registry, tool index | High | Yes |
 | V-30 | No unresolved placeholder (`{{`) in a candidate module | Module | Text scan | Critical | Yes |
 | V-31 | Hint retrieval tests pass: each test question retrieves or does not retrieve the hint as expected | Module and enterprise | Retrieval test runner | High | Yes |
 | V-32 | Test manifest valid: required fields, every file listed, no placeholder in an active test | Module | Manifest schema and file scan (Test Design Specification) | High | Yes |
@@ -675,7 +677,7 @@ The graph loader repeats test 2 on the loaded graphs (GL-17).
 3. Each functional property has at most one value for each subject.
 4. After RDFS inference, the domain and range of each property hold.
 5. Each triple is inside the tool contract, and inside the variant when the sample names a variant.
-6. Each triple is in the named graph of its call and has the provenance of REQ-TLV-6.
+6. Each triple is in the named graph of its call. That graph has the PROV-O pattern of Ontology Design Specification REQ-TLV-16, with every value taken from the `call` object of the envelope.
 7. The mapping uses only the functions of the template function list (REQ-TLV-14).
 8. The result has no `core:asOfDate`. The runtime adds the as-of date of the question (REQ-TLV-15).
 
@@ -987,7 +989,7 @@ Section 25 assigns each component to the common tooling layer: a standalone tool
 
 ### 18.1 Repositories
 
-The repository model is decided (Q10): one monorepository, `federated-semantic-layer-framework`, with folder-level code owners. The Repository Design Specification defines its layout: `source/` for the governance tools and `semantic-model/` for the ontology content. The `semantic-model/` folder separates `shared/` content from `federated/` content. The names `onto-*` in the table are logical areas of the enterprise ontology. They are not separate repositories in the default model. The table gives the folder of each area.
+The repository model is decided (Q10): one monorepository, `{enterprise-repository}`, with folder-level code owners. The Repository Design Specification defines its layout: `source/` for the governance tools and `semantic-model/` for the ontology content. The `semantic-model/` folder separates `shared/` content from `federated/` content. The names `onto-*` in the table are logical areas of the enterprise ontology. They are not separate repositories in the default model. The table gives the folder of each area.
 
 | Logical area | Folder in the repository | Owner | Content |
 |---|---|---|---|
@@ -1284,6 +1286,7 @@ flowchart LR
   G3 --> G4["WP-G4<br/>Tool, hint, formula checks"]
   G3 --> G5["WP-G5<br/>Generators"]
   G3 --> G14["WP-G14<br/>Test framework"]
+  G5 -.->|rule executor| G14
   G5 --> G15["WP-G15<br/>Authoring converters"]
   G14 --> G6
   G1 --> G10["WP-G10<br/>Taxonomy hub"]
@@ -1303,7 +1306,7 @@ flowchart LR
   O2 --> O3["WP-O3"]
   G10 --> O4["WP-O4"]
   O2 --> O8["WP-O8<br/>Reference fixture"]
-  O8 --> G4
+  G4 -.->|"accepted on"| O8
   O4 --> O5["WP-O5"]
   O5 --> O6["WP-O6"]
   G4 --> O6
@@ -1352,7 +1355,7 @@ Each work package gives the dependencies, inputs, steps, outputs, and acceptance
 |---|---|
 | Depends on | WP-G1 |
 | Inputs | Section 11 |
-| Steps | 1. Select the tools for each capability of Section 11. 2. Build the image with pinned versions. 3. Add a test suite that runs each tool on sample input. 4. Publish the image with a version. |
+| Steps | 1. Select the tools for each capability of Section 11. 2. Build the image with pinned versions, and the JVM runner of Appendix I. 3. Add a test suite that runs each tool on sample input. 4. Publish the image with a version. |
 | Outputs | Versioned toolkit image |
 | Acceptance | All tool tests pass. The image version is recorded in the pipeline templates. |
 
@@ -1370,7 +1373,7 @@ Each work package gives the dependencies, inputs, steps, outputs, and acceptance
 
 | Item | Content |
 |---|---|
-| Depends on | WP-G3; Ontology Design Specification WP-O8 (fixture) |
+| Depends on | WP-G3. The fixture of Ontology Design Specification WP-O8 is the acceptance data: the fixture acceptance of this work package runs in Stage A5, after WP-O8. |
 | Inputs | Ontology Design Specification Sections 10, 11, 16.6; Table 12-1; Appendix D |
 | Steps | 1. Implement V-25 and V-27 with the tool index (Section 13.4). 2. Implement V-40 with the payload mapping runner (Section 12.6). 3. Implement V-28 for retrieval routes. 4. Implement V-29 with the expression parser and the function library. 5. Build the retrieval test runner and implement V-31. 6. Add payload mapping tests: each mapping runs on sample payloads and produces only provided terms, with provenance. 7. Implement V-37 and V-38 (Section 12.5) with the tool index. 8. Add the registry list of variant property classifications for V-23. |
 | Outputs | Checks V-25, V-27 to V-29, V-31, V-37, V-38, and V-40; payload mapping test step |
@@ -1380,7 +1383,7 @@ Each work package gives the dependencies, inputs, steps, outputs, and acceptance
 
 | Item | Content |
 |---|---|
-| Depends on | WP-G3; function library (Ontology Design Specification PH-09) |
+| Depends on | WP-G3; the function library of the template (Ontology Design Specification Appendix H.1) |
 | Inputs | Ontology Design Specification Section 17.3 |
 | Steps | 1. Build the SHACL generator for constraint rules. 2. Build the formula contract generator for derivation rules, with operand scopes and ordered outputs. 3. Build the DMN generator for single-table decision rules. 4. Build the transition table generator. 5. Record the generator version, rule instance version, and content hash in each artifact. 6. Implement V-10 and V-11. |
 | Outputs | Generators and their tests |
@@ -1460,9 +1463,9 @@ Each work package gives the dependencies, inputs, steps, outputs, and acceptance
 
 | Item | Content |
 |---|---|
-| Depends on | WP-G3 |
+| Depends on | WP-G3; WP-G5 for the `rule` executor and V-10 |
 | Inputs | Test Design Specification; Sections 11 and 12 |
-| Steps | The ten steps of Test Design Specification Section 19. |
+| Steps | The ten steps of Test Design Specification Section 19. The `rule` executor (step 6) starts after WP-G5. It runs the generated artifacts of Ontology Appendices H.2 and H.3 through the JVM runner. |
 | Outputs | `onto-test` runner, manifest schema, reports, checks V-32 to V-35 |
 | Acceptance | All tests of Test Design Specification Section 18 pass. The reference fixture has a test for each test kind. |
 
@@ -1646,6 +1649,8 @@ The CLIs are one Python package with one entry point for each command group (D-3
 | Digest | SHA-256 over JSON canonicalized by RFC 8785 (Q-O15) |
 | Source extractors for `onto-from-code` (D-48) | `sqlglot` (SQL DDL); `graphql-core` (GraphQL); `protoc` and the `protobuf` library (Protocol Buffers); `tree-sitter` with the Java, JavaScript, and TypeScript grammars; the Python `ast` module; template readers for Prisma, OpenAPI, JSON Schema, and dbt; `detect-secrets` (secret scan) |
 
+**REQ-TK-2.** A CLI SHALL call a JVM tool (ROBOT, ELK, HermiT, FEEL-Scala, DMN-Scala) only through the JVM runner of Appendix I.
+
 ### 25.3 Workflows that need enterprise systems
 
 **Table 25-3. Workflows**
@@ -1730,7 +1735,9 @@ A GitHub template repository must be a full repository. The folder `bootstrap-bu
 
 The decision register (`decisions.md`) lists the enterprise decisions that each phase needs. The template has the same list in machine-readable form (`governance/catalog/decision-catalog.yaml`). The enterprise records its outcomes in `governance/decisions.yaml` (Appendix G). A domain pack fills the outcomes that it decides.
 
-**REQ-GATE-1.** Before a phase or a stage starts, `onto-gov phase check` SHALL confirm that every catalog record that the phase or stage needs has an outcome, a decision date, and an ODR in the decision file. It SHALL fail closed otherwise and open a work item for each missing record.
+**REQ-GATE-1.** `onto-gov phase check <phase>` SHALL confirm that every catalog record of the phase has an outcome, a decision date, and an ODR in the decision file. `onto-gov phase check 0 --stage <n>` SHALL confirm the same for every Phase 0 record whose stage is `<n>` or lower. The stage of a record is the stage in which the enterprise decides it: the stage of its "Needed by" field in the catalog. The check SHALL cover every criticality. Criticality sets the order of the work items. It does not exempt a record. The check SHALL fail closed otherwise and open a work item for each missing record.
+
+**REQ-GATE-4.** The exit gate of Phase 0, Stage `<n>` is `onto-gov phase check 0 --stage <n>`. The exit gate of Phase 0 is `onto-gov phase check 1`, which lists the records that Phase 1 needs (Section 25.6). A record that has no stage in the catalog belongs to its phase only.
 
 **REQ-GATE-2.** `onto-gov decisions check` SHALL validate the decision file against the catalog: known identifiers, allowed values, and an ODR file for each outcome.
 
@@ -1753,9 +1760,9 @@ An enterprise repository starts as a copy of the template. A repository made fro
 
 | Class | Content | Changed by |
 |---|---|---|
-| Template-owned | `source/` (including the template skill and agent sources `source/skills/onto-*` and `source/agents/onto-*`), the CI workflows, the decision catalog, the schemas, the tests of the template, and `AGENTS.md` | `onto-gov upgrade` only |
+| Template-owned | `source/` (including the template skill and agent sources `source/skills/onto-*` and `source/agents/onto-*`), the CI workflows, the decision catalog, the schemas, the tests of the template, `AGENTS.md`, the framework vocabularies (`semantic-model/shared/ontologies/rtv/`, `crv/`, `tlv/`, and `ent/`, and `semantic-model/shared/taxonomies/navigation/`), the module and manifest templates (`semantic-model/shared/templates/`), the function library of the template (`semantic-model/shared/functions/function-library.yaml`), and the reference fixture (`fixtures/reference/`) | `onto-gov upgrade` only |
 | Pack-owned | The core extension of the pack (`core-{pack}/`), the pack fixture (`fixtures/{pack}/`), the external releases that the pack pins in `vendor/`, and the pack skill sources (`source/skills/{pack}-*/`) | `onto-gov upgrade --pack-version` only |
-| Enterprise-owned | All other content, for example `semantic-model/` content, `governance/decisions.yaml`, the owners, the ODRs, `docs/`, `registries/`, and `extensions/` (for example enterprise extractors) | The enterprise, through pull requests |
+| Enterprise-owned | All other content, for example the core (`semantic-model/shared/ontologies/core/`), the extraction and alignment modules, the function library additions (`function-library-enterprise.yaml`), the other `semantic-model/` content, `governance/decisions.yaml`, the owners, the ODRs, `docs/`, `registries/`, and `extensions/` (for example enterprise extractors) | The enterprise, through pull requests |
 
 The skill and agent folders of the coding agents (`.claude/`, `.cursor/`, `.agents/`, `.github/skills/`, `.github/agents/`) are generated from the sources by `onto-agent render`. They have no class of their own: nobody edits them, and the render after an upgrade regenerates them (agent skills REQ-PKG-5).
 
@@ -1848,10 +1855,11 @@ The pipeline selects the shape set by the module type in the manifest. V-02 and 
 
 | Module type | Shapes |
 |---|---|
-| Standards modules (core, RTV, CRV, TLV, `ent`), extraction and alignment modules | `ent:TermLabelShape`, `ent:ModuleHeaderShape`, `ent:DeprecatedTermShape` |
+| Standards modules (core, RTV, CRV, TLV, `ent`, `nav`), extraction and alignment modules | `ent:TermLabelShape`, `ent:ModuleHeaderShape`, `ent:DeprecatedTermShape` |
 | Canonical and sub-domain Entity Schemas | All standards shapes, `ent:DomainTermShape`, `ent:ObjectPropertyRtvShape` (V-06, REQ-RTV-1) |
 | Rule Schemas and rule catalogs | All standards shapes, `ent:DomainTermShape` on rule types and hint types, `ent:KnowledgeRuleRouteShape` |
 | Provider binding and output variant modules | `ent:ModuleHeaderShape`, the TLV shapes (V-26) |
+| Product-domain views | `ent:ModuleHeaderShape`, `nav:ProductViewShape`, `nav:ViewNoAxiomShape` (Ontology Design Specification Appendix I, REQ-PV-2) |
 
 Standards terms are not classified under a partitioning node (REQ-TAX-3 applies to domain terms). Standards properties do not specialize an RTV type (REQ-RTV-1 applies to Entity Schemas).
 
@@ -1994,19 +2002,23 @@ SELECT ?tool ?input WHERE {
 
 The input dependency cycle check of V-27 is a graph algorithm. Build a directed graph from each tool to the tools that provide its `tlv:PriorToolOutput` inputs, and reject any cycle.
 
-**V-29: formula input property that no tool, rule, parameter, or slot provides**
+**V-29, part 2: formula input property that no tool provides**
 
 ```sparql
 PREFIX crv: <https://onto.example/std/crv/>
 PREFIX tlv: <https://onto.example/std/tlv/>
+PREFIX core: <https://onto.example/std/core/>
 SELECT ?rule ?prop WHERE {
   ?rule crv:hasInputBinding ?b .
   ?b crv:bindingScope ?scope ; crv:boundTo ?prop .
   VALUES ?scope { crv:SubjectScope crv:LinkedScope crv:NeighborhoodScope }
+  FILTER (?prop != core:asOfDate)
   FILTER NOT EXISTS { ?tool a tlv:DataSourceTool ; tlv:providesProperty ?prop }
   FILTER NOT EXISTS { ?b crv:isOptional true }
 }
 ```
+
+The query is part 2 of V-29. It runs on the union of the `rules`, `tbox`, and `binding` graphs: in the pipeline of a provider binding module with its sub-domain closure, and in the integration build. It does not run on a canonical module, because a canonical module imports no provider binding (DEP-6, DEP-9). Part 1 runs on every module that has rules. The runtime adds `core:asOfDate` itself (REQ-TLV-15), so no tool provides it.
 
 ## Appendix E. Governance configuration template
 
@@ -2598,7 +2610,7 @@ The enterprise decision file is the source of truth for enterprise decision outc
 
 ```yaml
 # governance/decisions.yaml
-framework_version: "4.1"
+framework_version: "4.2"
 template_version: "{{template version}}"   # also in governance/template.lock (REQ-UPG-1)
 pack: financial-services            # or "none"
 pack_version: "{{pack version}}"
@@ -2622,3 +2634,215 @@ overrides:                          # framework defaults that the enterprise cha
     outcome: "{{other payload mapping language}}"
     odr: "governance/odr/ODR-0010.md"
 ```
+
+## Appendix H. File formats of the decision catalog, the reference adapters, and the locks
+
+Track A tools and the reference adapters share these formats. Each file has a `format` key with a version. A tool SHALL stop with exit code 2 on an unknown format or version. A change to a format is a change to the template (D-44), with a migration step when the file is enterprise-owned (REQ-UPG-3).
+
+### H.1 Decision catalog
+
+`governance/catalog/decision-catalog.yaml` is generated at Stage A0 from the enterprise decision records of the decision register (Section 4). It is template-owned.
+
+```yaml
+format: decision-catalog/1
+framework_version: "4.2"
+records:
+  - id: PH-10
+    title: Instance IRI policy
+    phase: 0                  # 0, 1, or "2+"
+    stage: 3                  # integer for Phase 0, otherwise null
+    criticality: High         # Critical | High | Medium | Low
+    owner: "Standards governance team, with data providers"
+    guidance: "Define how payload mappings mint instance IRIs ..."
+    pack_outcomes:            # outcomes of the packs in packs/ (empty when none)
+      financial-services: null
+    value_type: free-text     # free-text | iri | integer | boolean | duration | enum
+    allowed_values: []        # for value_type enum
+```
+
+**REQ-CAT-1.** The generator SHALL read each record from its section `#### {ID} {Title}` in `decisions.md`: the `Phase`, `Criticality`, `Needed by`, `Owner`, `Guidance`, and `FS pack outcome` fields. The `Needed by` field is the only source of the stage.
+
+**REQ-CAT-2.** The generator SHALL fail when a stage table of Section 4.1 of the register lists a record at a stage that differs from its `Needed by` field, or when a record is in no table. The stage tables are generated views of the record fields. They are not a second source.
+
+**REQ-CAT-3.** A record has `value_type: free-text` unless `governance/catalog/decision-value-types.yaml` states another type for its identifier. The template ships this overlay file with an entry for each record that a tool reads as a value (Appendix E), and for PH-01 (`iri`, ends with `/`). `onto-gov decisions check` validates an outcome against the type (REQ-GATE-2).
+
+### H.2 Owners and groups (identity reference adapter)
+
+```yaml
+# governance/owners.yaml
+format: owners/1
+people:
+  - { id: "alice", name: "Alice Example", roles: [domain-owner] }
+groups:
+  - { id: "standards-governance-team", members: ["alice"] }
+paths:                             # input of the code owner file
+  - pattern: "/semantic-model/shared/ontologies/core/"
+    owners: ["standards-governance-team"]        # any one of these approves for GitHub
+    required_approvals: ["standards-governance-team", "council"]   # every group must approve
+```
+
+**REQ-OWN-1.** `onto-gov owners check` SHALL verify that every owner in a manifest resolves to a person or group, and that each pull request has an approval from every group of `required_approvals` for each changed path. A code owner file cannot state "all of these groups". The generated code owner file lists all `owners` of a path on one line, and the check enforces the joint rule.
+
+**REQ-OWN-2.** `onto-gov owners check` SHALL write the code owner file to `.github/CODEOWNERS` (Repository Design Specification).
+
+### H.3 Adapter selection
+
+```yaml
+# governance/config/adapters.yaml
+format: adapters/1
+toolkit_image: "{image-registry}/{toolkit-image}@sha256:<64 hex digits>"
+adapters:
+  identity:         { kind: file,   path: governance/owners.yaml }
+  source-control:   { kind: github }
+  work-tracking:    { kind: file,   path: governance/work-items/ }
+  messaging:        { kind: file,   path: build/notifications/ }
+  data-catalog:     { kind: file,   path: build/catalog/ }
+  tool-registry:    { kind: file,   path: registries/tools.yaml }
+  policy-service:   { kind: file,   path: registries/scopes.yaml }
+  taxonomy-source:  { kind: file,   path: inbox/taxonomies/ }
+  artifact-source:  { kind: file,   path: vendor/ }
+  signing:          { kind: file,   path: build/keys/ }
+  artifact-store:   { kind: file,   path: build/releases/ }
+  triple-store:     { kind: embedded, path: build/graph/ }
+  portal:           { kind: file,   path: build/docs/ }
+  llm:              { kind: off }
+  ai-runner:        { kind: off }
+  runtime-feedback: { kind: file,   path: inbox/runtime-feedback/ }
+```
+
+`kind: file`, `embedded`, and `github` name the reference adapters. `kind: off` is valid only for `llm` and `ai-runner`. Any other kind names an enterprise adapter, which needs contract tests that pass (REQ-CTL-7).
+
+### H.4 Registries
+
+```yaml
+# registries/tools.yaml
+format: tool-registry/1
+tools:
+  - { id: "agreement-list", kind: http, endpoint: "https://api.example/tools/agreement-list", owner: "provider-team" }
+  - { id: "party-profile", kind: mcp, server: "mcp.example", tool: "PartyProfile", owner: "provider-team" }
+```
+
+```yaml
+# registries/scopes.yaml
+format: scope-registry/1
+scopes:
+  - { name: "fixture.agreement.read", owner: "security-team", status: approved }
+```
+
+```yaml
+# registries/consumers.yaml
+format: consumer-registry/1
+consumers:
+  - id: "advice-agent"
+    owner: "ai-platform-team"
+    uses_terms: ["https://onto.example/test/dom/agreement/agr/ServiceAgreement"]
+    uses_tools: ["agreement-list"]
+    contract_tests: ["tests/consumers/advice-agent/"]
+```
+
+**REQ-REG-1.** The file-based registry is an index that `onto-gov` rebuilds on each run from the manifests, the module files, the decision file, `governance/owners.yaml`, and the registry files above (REQ-GM-3). It writes the index to `build/registry/index.json`. Nobody commits or edits the index. Each key query of Section 19.2 reads the index.
+
+### H.5 Work items and runtime feedback
+
+```yaml
+# governance/work-items/WI-0001.yaml
+format: work-item/1
+id: WI-0001
+type: finding                 # finding | parameter-decision | release-task | runtime-signal | upgrade
+key: "V-29:agrri:TotalMonthlyFees-v1"    # the idempotency key (REQ-CTL-6)
+title: "Formula input has no tool"
+owner: "business-rule-owner"
+status: open                  # open | in-progress | closed
+created_on: "2026-12-03"
+evidence: "build/reports/onto-check.json#/findings/3"
+```
+
+A second run with the same `key` updates the existing file and creates no new file (REQ-CTL-6).
+
+```json
+{"format":"runtime-signal/1","signal":"no-tool-in-scope","class":"https://onto.example/dom/agreement/agr/ServiceAgreement","count":4,"at":"2026-12-03T10:00:00Z"}
+```
+
+Each line of a file in `inbox/runtime-feedback/` is one JSON object like this one. The signal names are the rows of Section 20.2.
+
+### H.6 Locks
+
+```yaml
+# governance/template.lock
+format: template-lock/1
+template_version: "1.0.0"
+framework_version: "4.2"
+pack: financial-services
+pack_version: "1.0.0"
+files:
+  - { path: "source/apps/cli/onto_gov/cli.py", class: template-owned, sha256: "<64 hex digits>" }
+  - { path: "fixtures/financial-services/README.md", class: pack-owned, sha256: "<64 hex digits>" }
+```
+
+```yaml
+# governance/agents.lock
+format: agents-lock/1
+targets: [claude-code, cursor, github-copilot]
+files:
+  - { path: ".claude/skills/onto-review/SKILL.md", source: "source/skills/onto-review/SKILL.md", sha256: "<64 hex digits>" }
+```
+
+`class` is `template-owned` or `pack-owned` (REQ-UPG-1). The digest is SHA-256 over the file bytes.
+
+### H.7 Pack decision file
+
+The decision file of a pack (`docs/domains/{pack}/decisions.yaml` in the distribution, `packs/{pack}/decisions.yaml` in the template) keeps its `decisions` list. It has two more keys. `onto-gov init --pack` reads the file.
+
+```yaml
+pack: financial-services
+pack_version: "1.0.0"
+framework_version: "4.2"
+supports_template_versions: ">=1.0.0 <2.0.0"
+decisions: []                        # the pack outcomes, as in earlier versions
+external_releases:                   # REQ-LIC-3; the releases that the pack fixture was tested with
+  - id: omg-commons
+    purpose: foundation ontology (Q27)
+    release: "TBD-BEFORE-STAGE-A9"
+    url: "TBD-BEFORE-STAGE-A9"
+    sha256: "TBD-BEFORE-STAGE-A9"
+  - id: fibo-production
+    purpose: industry reference ontology (Q28)
+    release: "TBD-BEFORE-STAGE-A9"
+    url: "TBD-BEFORE-STAGE-A9"
+    sha256: "TBD-BEFORE-STAGE-A9"
+staging:                             # content that init does not copy into the enterprise model
+  baseline_rules: catalog/baseline/  # copied to federated/domains/ when the domain owner confirms the domain (Phase 1)
+```
+
+**REQ-PACK-1.** Stage A9 SHALL replace each `TBD-BEFORE-STAGE-A9` value with a real release identifier, URL, and checksum. The framework owner supplies them. `onto-gov init` fails when a value is still `TBD-BEFORE-STAGE-A9`. The pack release pins are the default of PH-02. The enterprise confirms or replaces them in Phase 0, Stage 3.
+
+**REQ-PACK-2.** `onto-gov init` gets each release in `external_releases` into `vendor/` through the artifact source adapter, and verifies its checksum. It fails closed on a mismatch. It SHALL NOT copy baseline rule content into `semantic-model/federated/domains/`. The fixture of the pack holds that content as samples (`test_only: true`) until the domain owner confirms a domain (Phase 1).
+
+## Appendix I. JVM runner protocol
+
+FEEL-Scala, DMN-Scala, ROBOT, ELK, and HermiT are JVM libraries. The Python CLIs call them through one JVM runner in the toolkit image. A fresh JVM for each call costs seconds, so the runner serves many requests in one process.
+
+**REQ-JVM-1.** The toolkit image SHALL contain one executable, `onto-jvm`. Its source is in `source/pipelines/toolkit-image/jvm-runner/`. It has the pinned libraries of Table 25-2 on its class path.
+
+**REQ-JVM-2.** A Python CLI SHALL start at most one `onto-jvm` process for each CLI run. It sends requests over standard input as JSON Lines. The runner answers each request with one JSON line on standard output, in request order. The runner writes logs only to standard error.
+
+**REQ-JVM-3.** A request is `{"id": "<string>", "op": "<operation>", "args": { }}`. A response is `{"id": "<string>", "ok": true, "result": { }}` or `{"id": "<string>", "ok": false, "error": {"code": "<code>", "message": "<text>"}}`. An error code is `BAD_REQUEST`, `UNSUPPORTED`, `ENGINE_ERROR`, or `TIMEOUT`.
+
+**REQ-JVM-4.** The runner SHALL support these operations:
+
+| Operation | Arguments | Result |
+|---|---|---|
+| `owl.profile` | `files`, `profile` (`EL` or `RL`) | `in_profile` and the list of violating axioms |
+| `owl.reason` | `files`, `reasoner` (`elk` or `hermit`) | `consistent`, `unsatisfiable`, and the inferred subsumptions |
+| `owl.explain` | `files`, `axiom` | The justification of the axiom |
+| `owl.extract`, `owl.merge` | `files`, the ROBOT options | The path of the output file |
+| `feel.parse` | `expression`, `kind` (`expression` or `condition`) | `ok`, and `subset_violations` against Ontology Appendix H.4 |
+| `feel.eval` | `expression`, `vars`, `functions` | The value |
+| `dmn.validate` | `file` | `ok` and the findings |
+| `dmn.eval` | `file`, `inputs` | The outputs |
+
+**REQ-JVM-5.** The runner SHALL be deterministic. It sorts every list in a result, and it sets no clock-dependent value in a result.
+
+**REQ-JVM-6.** A request has a time limit from the parameter P-20 (test time budgets). The runner answers `TIMEOUT` and keeps serving. When the runner dies, the CLI starts it once more and repeats the request. When it dies again, the CLI exits with code 2.
+
+**REQ-JVM-7.** The Python wrapper is `source/libs/jvm/`. It offers one context manager. CLIs SHALL NOT start JVM tools in any other way (REQ-TK-2). The tests of the wrapper start the runner and run one request of each operation.

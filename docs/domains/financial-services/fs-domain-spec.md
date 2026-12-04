@@ -5,7 +5,7 @@
 | Item | Value |
 |---|---|
 | Document | Financial Services Domain Pack Specification |
-| Version | 4.1 |
+| Version | 4.2 |
 | Status | Draft for review |
 | Scope | The financial-services content that the distribution ships for an enterprise Phase 0: the decisions that the pack makes, the foundation and industry ontologies, the core extension, the candidate domains, the baseline rule types and hints, and the worked example |
 | Framework documents | [Ontology Design Specification](../../ontology-design-spec.md) v4.1; [Governance and Tooling Design Specification](../../governance-tooling-design-spec.md) v4.1; [Test Design Specification](../../test-design-spec.md); [Decision register](../../decisions.md); [Adopter phase guide](../../adopter-phase-guide.md) |
@@ -73,7 +73,7 @@ The pack gives:
 - the notes for the financial-services runtime design (Section 8);
 - the worked example, which is the reference fixture of the Phase 0 build (Section 9).
 
-The pack does not decide enterprise-specific values: the base IRI, the owners, the pinned FIBO release, the source systems, and the other Phase 0 records of the [decision register](../../decisions.md). The [Phase 0 build](./phase-0-build.md) lists them. Phase 1 and later phases are specific to each enterprise. They are not part of the pack.
+The pack does not decide enterprise-specific values: the base IRI, the owners, the confirmed FIBO and Commons releases (the pack names tested releases as the default of PH-02, REQ-FIBO-6), the source systems, and the other Phase 0 records of the [decision register](../../decisions.md). The [Phase 0 build](./phase-0-build.md) lists them. Phase 1 and later phases are specific to each enterprise. They are not part of the pack.
 
 ## 2. Decisions made by this pack
 
@@ -130,6 +130,8 @@ flowchart LR
 | ALIGN | States the relationship between a domain term and a FIBO term (exact, close, broader, narrower, related) without a logical commitment in the domain module. | Alignment module | Standards governance team, with the domain steward |
 
 **REQ-FIBO-1.** The enterprise SHALL use only FIBO ontologies with Release maturity, from a pinned FIBO Production release `{{PH-02}}`.
+
+**REQ-FIBO-6.** The pack SHALL name the FIBO Production release and the OMG Commons release that its fixture was tested with, each with a URL and a SHA-256 checksum, in the `external_releases` list of its decision file (Governance and Tooling Specification Appendix H.7, REQ-LIC-3). `onto-gov init` gets these releases into `vendor/`. They are the default of PH-02. The enterprise confirms or replaces them in Phase 0, Stage 3.
 
 **REQ-FIBO-2.** The enterprise SHALL NOT import all of FIBO. Extraction modules hold only the terms that the core or an alignment uses.
 
@@ -325,7 +327,7 @@ PD v2.2 and the MVP backlog still contain availability and latency figures and a
 | MVP-070 Concentration rule | Decision rule instance with generated DMN. |
 | MVP-032 Bundle CI | Module pipeline with the checks of WP-G3, then V-25 to V-31 and V-40. |
 | MVP-114, MVP-115 Rule and formula engines | Read executables from the rule catalog view. Record rule instance metadata in the audit. |
-| New: Standards layer v1 | Core, RTV, CRV 1.2, TLV 1.1, `ent`. |
+| New: Standards layer v1 | Core, RTV, CRV 1.2, TLV 1.2, `ent`. |
 | New: Working ABox builder | Ontology Design Specification Section 11.6 in the runtime. |
 | New: Retrieval test runner | V-31 and the runtime retrieval step share one implementation. |
 | New: Generators v1 | SHACL, formula contract, DMN. |
@@ -1045,7 +1047,8 @@ parents:
     - "https://onto.example/test/dom/account/acct/0.1.0/"
     - "https://onto.example/test/dom/holdings/hld/0.1.0/"
     - "https://onto.example/test/dom/tax/tax/0.1.0/"
-steward: "{{sub-domain steward}}"
+owner: "fixture-owner"
+steward: "fixture-steward"
 maturity: Provisional
 ```
 
@@ -1060,10 +1063,10 @@ iri: "https://onto.example/test/bind/example-provider/household-planning/"
 version: "0.1.0"
 subdomains:
   - "https://onto.example/test/sub/household-wealth-planning/hwp/"
-owner: "{{data provider}}"
+owner: "fixture-data-provider"
 imports:
   - "https://onto.example/test/sub/household-wealth-planning/hwp/0.1.0/"
-  - "https://onto.example/std/tlv/1.1.0/"
+  - "https://onto.example/std/tlv/1.2.0/"
 tools:
   - CustomerProfile
   - WealthPlanning
@@ -1073,7 +1076,7 @@ mappings:
   - mappings/wealth-planning.rml.ttl
   - mappings/account-data.rml.ttl
 mapping_language: "RML"   # framework default D-42
-instance_iri_policy: "{{PH-10}}"
+instance_iri_policy: "fixture: IRI = {binding IRI}/{class}/{source key}"   # a fixture value. PH-10 decides it for an enterprise.
 recorded_samples:            # synthetic values only; used by check V-40
   - samples/customer-profile/*.json
   - samples/wealth-planning/*.json
