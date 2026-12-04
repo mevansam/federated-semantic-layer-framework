@@ -1,0 +1,53 @@
+# Runbook: Stage A5: Reference fixture
+
+| Item | Value |
+|---|---|
+| Plan | [bootstrap-build-plan.md – Stage A5](../bootstrap-build-plan.md#stage-a5-reference-fixture) (the plan wins when this runbook disagrees) |
+| Depends on | A2, A3, A4 |
+| Branch | `build/a5-fixture` |
+| Pull request title | `Stage A5: Reference fixture` |
+| Allowed paths | `bootstrap-build/fixtures/reference/`, `bootstrap-build/source/tests/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml` |
+
+**Purpose.** Build the domain-neutral reference fixture "service agreements" and run it in CI on every change.
+
+## 1. Interview
+
+This stage needs no input from the owner. Confirm with the owner that the stage can start.
+
+## 2. Read
+
+Read only these sections:
+
+- [Ontology Section 18 (reference fixture)](../ontology-design-spec.md#18-reference-fixture-service-agreements)
+- [Ontology Appendix E (fixture manifests)](../ontology-design-spec.md#appendix-e-module-manifest-templates)
+- [Ontology WP-O8](../ontology-design-spec.md#wp-o8-build-the-reference-fixture)
+
+## 3. Checkpoints
+
+Commit after each checkpoint passes (`git commit -s`), and record it in the build state.
+
+| # | Checkpoint | Build | Command |
+|---|---|---|---|
+| 1 | Modules | The fixture modules of Section 18.2, with the token `{base}`. | `bootstrap-build/scripts/accept a5 modules` |
+| 2 | Data, samples, tool definitions | Synthetic test data, recorded samples, and recorded tool definitions. | `bootstrap-build/scripts/accept a5 data` |
+| 3 | Tests and CI | The tests of Table 18-3, in the template CI on every change, with no decision file. | `bootstrap-build/scripts/accept a5 tests` |
+
+## 4. Acceptance
+
+Copied from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a5/`, and name the condition in the test. Run all of them with `bootstrap-build/scripts/accept a5`.
+
+> - The acceptance conditions of WP-O8.
+> - The fixture runs in the template CI on every change, with no decision file. Steps that need P-20 run without their own time limit (REQ-CFG-5).
+> - `onto-gov init --base https://example.org/` renders the fixture with that base, and the fixture passes (REQ-UPG-8).
+> - The YARRRML form and the RML Turtle form of each fixture mapping give the same triples.
+
+## 5. Stop and ask the owner when
+
+- an answer of the interview is missing or does not validate;
+- a command fails two times for the same cause;
+- this runbook and the plan disagree, or a specification is wrong or incomplete (propose a fix for a working set);
+- the work needs a path outside the allowed paths, or a value that no input, decision, or specification gives.
+
+## 6. Done
+
+Set `status: review` and open the pull request. The stage is `done` when the owner merges it. The next stage in the order is **A6**.

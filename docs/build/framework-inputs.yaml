@@ -1,0 +1,79 @@
+# Values that Track A needs from the framework owner (bootstrap build plan, Section 3).
+# The skill framework-build-stage asks for each value in the interview of the stage
+# that needs it, and records it here with the date and 'by: owner'.
+# Never put a credential, token, or password in this file. Credentials stay in
+# environment variables or in the CI secret store.
+schema: framework-inputs/1
+inputs:
+  # IRI root of RTV, CRV, TLV, ent, and nav. https, ends with /, not https://onto.example/.
+  framework_base:
+    value: null
+    needed_before: A4
+    source: "D-50; Ontology Section 5.1"
+    recorded: null
+    by: null
+  rounding_mode:
+    value: null
+    recommended: round half even
+    needed_before: A3
+    source: "Ontology Appendix H.2, step 5"
+    recorded: null
+    by: null
+  # Stage A4 builds the five definitions as drafts. Confirm now or at Stage A11.
+  crv_draft_definitions:
+    terms: [crv:path, crv:trigger, crv:severity, crv:effect, crv:OutputBinding]
+    status: null   # null | confirmed
+    changed_text: {}
+    needed_before: A11
+    source: "Ontology Appendix G"
+    recorded: null
+    by: null
+  pack_pins:
+    needed_before: A9
+    source: "Governance REQ-PACK-1; docs/domains/financial-services/decisions.yaml"
+    financial-services:
+      fibo:
+        release: null
+        url: null
+        sha256: null   # the agent computes it from the download
+        recorded: null
+        by: null
+      omg_commons:
+        release: null
+        url: null
+        sha256: null   # the agent computes it from the download
+        recorded: null
+        by: null
+  # owner/name of {template-repository}.
+  template_repository:
+    value: null
+    needed_before: A11
+    source: "D-49; Governance REQ-DIST-1"
+    recorded: null
+    by: null
+  # {image-registry}.
+  image_registry:
+    value: null
+    needed_before: A11
+    source: "D-49; Governance REQ-DIST-3"
+    recorded: null
+    by: null
+  template_version:
+    value: null
+    recommended: 1.0.0
+    needed_before: A11
+    source: "D-44"
+    recorded: null
+    by: null
+  coding_agents_for_acceptance:
+    value: []   # claude-code, cursor, github-copilot
+    needed_before: A10
+    source: "REQ-EVAL-3; agent skills specification"
+    recorded: null
+    by: null
+  github_test_repository:
+    value: null   # optional; owner/name only, token in GITHUB_TOKEN
+    needed_before: A8
+    source: "Governance Table 25-4 (source control adapter)"
+    recorded: null
+    by: null

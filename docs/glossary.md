@@ -331,6 +331,10 @@ The standards layer is the top set of modules that every domain builds on. The s
 | Industry reference ontology | An ontology of one industry that a core extension or a canonical ontology adopts or aligns to (Q28). |
 | Bootstrap-build template | The base repository that the distribution ships. An enterprise creates its repository from it with `onto-gov init`. |
 | Track A, Track B | Track A builds the template once. Track B is the work of one enterprise with the template, phase by phase (D-33). |
+| Stage runbook | A file `docs/build/stage-a<N>.md` that gives a coding agent the interview questions, the sections to read, the checkpoints, and the acceptance commands of one Track A stage. The bootstrap build plan is its source and wins when they disagree (REQ-RUN-1). |
+| Build state file | The file `docs/build/build-state.yaml`. It records the status of each Track A stage and checkpoint, so that a coding agent can continue in a new session. |
+| Framework inputs file | The file `docs/build/framework-inputs.yaml`. It records the values that the framework owner supplies to Track A, with the date and who gave them. It holds no credentials. |
+| Checkpoint | A part of a Track A stage that a coding agent builds, tests with one command, and commits before it continues. |
 | Common tooling layer | The standalone validation tools and CLIs, and the workflows with their adapters, that every enterprise uses (Governance Section 25). |
 | Reference adapter | A file-based implementation of an adapter interface. The template ships one for each interface. |
 | Decision file | `governance/decisions.yaml`: the outcomes of the enterprise decisions, each with an ODR (D-34). |

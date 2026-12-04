@@ -1,0 +1,428 @@
+# Build state of Track A (bootstrap build plan, Stages A0 to A11).
+# Coding agents have no memory between sessions. This file is the memory.
+# Only the skill framework-build-stage changes it, on the branch of the stage,
+# and the owner reviews each change in the pull request of the stage.
+# Status values: pending | interviewing | building | review | done | blocked
+# A stage becomes done only after the owner merges its pull request.
+schema: build-state/1
+plan: docs/bootstrap-build-plan.md
+inputs_file: docs/build/framework-inputs.yaml
+order: [A0, A1, A4, A2, A3, A5, A6, A7, A8, A9, A10, A11]
+stages:
+  A0:
+    name: "Setup"
+    runbook: docs/build/stage-a0.md
+    branch: build/a0-setup
+    status: pending
+    depends_on: []
+    inputs:
+      generator_path:
+        value: null
+        recorded: null
+        by: null
+      a0_python:
+        value: null
+        recorded: null
+        by: null
+      dco_scope:
+        value: null
+        recorded: null
+        by: null
+      branch_protection:
+        value: null
+        recorded: null
+        by: null
+    checkpoints:
+      - id: 1
+        name: "Folders"
+        status: pending
+        commit: null
+      - id: 2
+        name: "Sign-off check"
+        status: pending
+        commit: null
+      - id: 3
+        name: "Catalog generator"
+        status: pending
+        commit: null
+    acceptance:
+      command: "python -m pytest tools -q"
+      result: null
+      run: null
+    pull_request: null
+    blocked_by: []
+    notes:
+      - "LICENSE, NOTICE, and CONTRIBUTING.md exist already (commit 3cd5899). Stage A0 does not change them."
+  A1:
+    name: "Skeleton, toolkit image, onto-gov, and CI"
+    runbook: docs/build/stage-a1.md
+    branch: build/a1-skeleton
+    status: pending
+    depends_on: [A0]
+    inputs:
+      python_base:
+        value: null
+        recorded: null
+        by: null
+      java_runtime:
+        value: null
+        recorded: null
+        by: null
+      dev_image:
+        value: null
+        recorded: null
+        by: null
+    checkpoints:
+      - id: 1
+        name: "Layout"
+        status: pending
+        commit: null
+      - id: 2
+        name: "Toolkit image and test runner"
+        status: pending
+        commit: null
+      - id: 3
+        name: "onto-gov init, rebase, selftest"
+        status: pending
+        commit: null
+      - id: 4
+        name: "onto-gov decisions and gates"
+        status: pending
+        commit: null
+      - id: 5
+        name: "Registry and owners"
+        status: pending
+        commit: null
+      - id: 6
+        name: "Third-party notices and license check"
+        status: pending
+        commit: null
+      - id: 7
+        name: "CI workflows"
+        status: pending
+        commit: null
+    acceptance:
+      command: "bootstrap-build/scripts/accept a1"
+      result: null
+      run: null
+    pull_request: null
+    blocked_by: []
+    notes: []
+  A4:
+    name: "Standards content"
+    runbook: docs/build/stage-a4.md
+    branch: build/a4-standards
+    status: pending
+    depends_on: [A1]
+    inputs: {}
+    checkpoints:
+      - id: 1
+        name: "RTV"
+        status: pending
+        commit: null
+      - id: 2
+        name: "CRV"
+        status: pending
+        commit: null
+      - id: 3
+        name: "TLV"
+        status: pending
+        commit: null
+      - id: 4
+        name: "ent and nav"
+        status: pending
+        commit: null
+      - id: 5
+        name: "Neutral core"
+        status: pending
+        commit: null
+      - id: 6
+        name: "Meta-shapes and templates"
+        status: pending
+        commit: null
+    acceptance:
+      command: "bootstrap-build/scripts/accept a4"
+      result: null
+      run: null
+    pull_request: null
+    blocked_by: []
+    notes: []
+  A2:
+    name: "Module checks, the test runner, and the mapping runner"
+    runbook: docs/build/stage-a2.md
+    branch: build/a2-checks
+    status: pending
+    depends_on: [A4]
+    inputs:
+      jvm_start_report:
+        value: null
+        recorded: null
+        by: null
+    checkpoints:
+      - id: 1
+        name: "JVM runner"
+        status: pending
+        commit: null
+      - id: 2
+        name: "Closure builder"
+        status: pending
+        commit: null
+      - id: 3
+        name: "onto-check module"
+        status: pending
+        commit: null
+      - id: 4
+        name: "onto-map"
+        status: pending
+        commit: null
+      - id: 5
+        name: "onto-diff"
+        status: pending
+        commit: null
+      - id: 6
+        name: "onto-test and onto-scaffold"
+        status: pending
+        commit: null
+    acceptance:
+      command: "bootstrap-build/scripts/accept a2"
+      result: null
+      run: null
+    pull_request: null
+    blocked_by: []
+    notes: []
+  A3:
+    name: "Generators and authoring converters"
+    runbook: docs/build/stage-a3.md
+    branch: build/a3-generators
+    status: pending
+    depends_on: [A2]
+    inputs: {}
+    checkpoints:
+      - id: 1
+        name: "onto-gen"
+        status: pending
+        commit: null
+      - id: 2
+        name: "onto-convert"
+        status: pending
+        commit: null
+      - id: 3
+        name: "rule test kind, V-10, V-11"
+        status: pending
+        commit: null
+    acceptance:
+      command: "bootstrap-build/scripts/accept a3"
+      result: null
+      run: null
+    pull_request: null
+    blocked_by: []
+    notes: []
+  A5:
+    name: "Reference fixture"
+    runbook: docs/build/stage-a5.md
+    branch: build/a5-fixture
+    status: pending
+    depends_on: [A2, A3, A4]
+    inputs: {}
+    checkpoints:
+      - id: 1
+        name: "Modules"
+        status: pending
+        commit: null
+      - id: 2
+        name: "Data, samples, tool definitions"
+        status: pending
+        commit: null
+      - id: 3
+        name: "Tests and CI"
+        status: pending
+        commit: null
+    acceptance:
+      command: "bootstrap-build/scripts/accept a5"
+      result: null
+      run: null
+    pull_request: null
+    blocked_by: []
+    notes: []
+  A6:
+    name: "Integration, graph, taxonomy, detection, and impact"
+    runbook: docs/build/stage-a6.md
+    branch: build/a6-integration
+    status: pending
+    depends_on: [A5]
+    inputs: {}
+    checkpoints:
+      - id: 1
+        name: "onto-check integration"
+        status: pending
+        commit: null
+      - id: 2
+        name: "onto-graph"
+        status: pending
+        commit: null
+      - id: 3
+        name: "onto-tax"
+        status: pending
+        commit: null
+      - id: 4
+        name: "onto-detect and onto-impact"
+        status: pending
+        commit: null
+    acceptance:
+      command: "bootstrap-build/scripts/accept a6"
+      result: null
+      run: null
+    pull_request: null
+    blocked_by: []
+    notes: []
+  A7:
+    name: "Release and documentation"
+    runbook: docs/build/stage-a7.md
+    branch: build/a7-release-tooling
+    status: pending
+    depends_on: [A6]
+    inputs: {}
+    checkpoints:
+      - id: 1
+        name: "onto-release"
+        status: pending
+        commit: null
+      - id: 2
+        name: "onto-docs"
+        status: pending
+        commit: null
+    acceptance:
+      command: "bootstrap-build/scripts/accept a7"
+      result: null
+      run: null
+    pull_request: null
+    blocked_by: []
+    notes: []
+  A8:
+    name: "Workflows and reference adapters"
+    runbook: docs/build/stage-a8.md
+    branch: build/a8-workflows
+    status: pending
+    depends_on: [A1, A7]
+    inputs: {}
+    checkpoints:
+      - id: 1
+        name: "Interfaces"
+        status: pending
+        commit: null
+      - id: 2
+        name: "Reference adapters and contract tests"
+        status: pending
+        commit: null
+      - id: 3
+        name: "Workflows"
+        status: pending
+        commit: null
+    acceptance:
+      command: "bootstrap-build/scripts/accept a8"
+      result: null
+      run: null
+    pull_request: null
+    blocked_by: []
+    notes: []
+  A9:
+    name: "Domain packs"
+    runbook: docs/build/stage-a9.md
+    branch: build/a9-packs
+    status: pending
+    depends_on: [A5, A8]
+    inputs: {}
+    checkpoints:
+      - id: 1
+        name: "Pack content"
+        status: pending
+        commit: null
+      - id: 2
+        name: "Pins"
+        status: pending
+        commit: null
+      - id: 3
+        name: "init --pack"
+        status: pending
+        commit: null
+    acceptance:
+      command: "bootstrap-build/scripts/accept a9"
+      result: null
+      run: null
+    pull_request: null
+    blocked_by: []
+    notes: []
+  A10:
+    name: "Agent skills and agents"
+    runbook: docs/build/stage-a10.md
+    branch: build/a10-agent-skills
+    status: pending
+    depends_on: [A8, A9]
+    inputs: {}
+    checkpoints:
+      - id: 1
+        name: "AGENTS.md of the template"
+        status: pending
+        commit: null
+      - id: 2
+        name: "Skill and agent sources"
+        status: pending
+        commit: null
+      - id: 3
+        name: "onto-agent render"
+        status: pending
+        commit: null
+      - id: 4
+        name: "Extractors"
+        status: pending
+        commit: null
+      - id: 5
+        name: "onto-agent run and CI"
+        status: pending
+        commit: null
+      - id: 6
+        name: "Maintainer skills"
+        status: pending
+        commit: null
+    acceptance:
+      command: "bootstrap-build/scripts/accept a10"
+      result: null
+      run: null
+    pull_request: null
+    blocked_by: []
+    notes: []
+  A11:
+    name: "Template release"
+    runbook: docs/build/stage-a11.md
+    branch: build/a11-release
+    status: pending
+    depends_on: [A10]
+    inputs:
+      publication_access:
+        value: null
+        recorded: null
+        by: null
+    checkpoints:
+      - id: 1
+        name: "Versions and notes"
+        status: pending
+        commit: null
+      - id: 2
+        name: "onto-gov upgrade"
+        status: pending
+        commit: null
+      - id: 3
+        name: "Self-test and licenses"
+        status: pending
+        commit: null
+      - id: 4
+        name: "Publication"
+        status: pending
+        commit: null
+    acceptance:
+      command: "bootstrap-build/scripts/accept a11"
+      result: null
+      run: null
+    pull_request: null
+    blocked_by: []
+    notes: []

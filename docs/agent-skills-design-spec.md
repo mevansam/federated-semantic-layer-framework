@@ -438,6 +438,10 @@ These skills are for the framework maintainers. They are in the distribution rep
 | `framework-new-domain-pack` | Make a domain pack for a new industry: foundation ontology, industry ontology, core extension, baseline rules, fixture, Phase 0 build, and pack decisions. |
 | `framework-spec-maintenance` | Make a new working set in `docs/tmp/{MMDDYYYY-HHMM}/`, update the decision register, check links, identifiers, Turtle, and diagrams, and copy the approved set to `docs/`. |
 | `framework-peer-review` | Review a working set and file the review in the folder of that set. |
+| `framework-build-stage` | Build the next stage of Track A with the owner: select the stage from `docs/build/build-state.yaml`, interview the owner by the stage runbook, build the checkpoints, run the acceptance commands, and open the pull request (bootstrap build plan, Section 4.1). |
+| `framework-review-stage` | Review the pull request of a Track A stage in a new session, against the plan and the runbook. It runs the acceptance commands again and changes nothing. |
+
+`framework-build-stage` and `framework-review-stage` are necessary before `onto-agent render` exists. Until Stage A10, they are written directly in `.claude/skills/` of the distribution repository, which Claude Code, Cursor, and GitHub Copilot read. Stage A10 moves them to `source/skills/framework-*/` and renders them with the other skills of this section.
 
 ## 5. Ontology candidates from source code
 

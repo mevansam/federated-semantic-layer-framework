@@ -1,0 +1,54 @@
+# Runbook: Stage A6: Integration, graph, taxonomy, detection, and impact
+
+| Item | Value |
+|---|---|
+| Plan | [bootstrap-build-plan.md – Stage A6](../bootstrap-build-plan.md#stage-a6-integration-graph-taxonomy-detection-and-impact) (the plan wins when this runbook disagrees) |
+| Depends on | A5 |
+| Branch | `build/a6-integration` |
+| Pull request title | `Stage A6: Integration, graph, taxonomy, detection, and impact` |
+| Allowed paths | `bootstrap-build/source/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml` |
+
+**Purpose.** Build `onto-check integration`, `onto-graph`, `onto-tax`, `onto-detect`, and `onto-impact`.
+
+## 1. Interview
+
+This stage needs no input from the owner. Confirm with the owner that the stage can start.
+
+## 2. Read
+
+Read only these sections:
+
+- [Governance Section 12 (integration and enterprise checks)](../governance-tooling-design-spec.md#12-validation-checks)
+- [Governance Section 13 (conflict detection)](../governance-tooling-design-spec.md#13-conflict-and-ambiguity-detection)
+- [Governance Appendix F (semantic model build and load)](../governance-tooling-design-spec.md#appendix-f-semantic-model-build-and-load-design)
+- [Ontology Section 14 (taxonomy hub)](../ontology-design-spec.md#14-taxonomy-hub)
+- [Governance Section 19 (governance metadata model and key queries)](../governance-tooling-design-spec.md#19-governance-metadata-model)
+- Graph load checks GL-01 to GL-17 (in Governance Appendix F)
+
+## 3. Checkpoints
+
+Commit after each checkpoint passes (`git commit -s`), and record it in the build state.
+
+| # | Checkpoint | Build | Command |
+|---|---|---|---|
+| 1 | onto-check integration | V-21 to V-24, V-33, and the enterprise-level checks. | `bootstrap-build/scripts/accept a6 integration` |
+| 2 | onto-graph | The embedded store, the graph load checks, and the query pack. | `bootstrap-build/scripts/accept a6 graph` |
+| 3 | onto-tax | File ingest, validation, and diff. | `bootstrap-build/scripts/accept a6 tax` |
+| 4 | onto-detect and onto-impact | The deterministic detection rules; impact analysis. | `bootstrap-build/scripts/accept a6 detect_impact` |
+
+## 4. Acceptance
+
+Copied from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a6/`, and name the condition in the test. Run all of them with `bootstrap-build/scripts/accept a6`.
+
+> the integration build of the reference fixture passes GL-01 to GL-17 on the embedded store. The detector finds a prepared label collision and a prepared rule overlap.
+
+## 5. Stop and ask the owner when
+
+- an answer of the interview is missing or does not validate;
+- a command fails two times for the same cause;
+- this runbook and the plan disagree, or a specification is wrong or incomplete (propose a fix for a working set);
+- the work needs a path outside the allowed paths, or a value that no input, decision, or specification gives.
+
+## 6. Done
+
+Set `status: review` and open the pull request. The stage is `done` when the owner merges it. The next stage in the order is **A7**.

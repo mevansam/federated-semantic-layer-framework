@@ -20,6 +20,7 @@
 - [2. Outcome](#2-outcome)
 - [3. Approval gate and framework decisions](#3-approval-gate-and-framework-decisions)
 - [4. Stages](#4-stages)
+  - [4.1 Running a stage with a coding agent](#41-running-a-stage-with-a-coding-agent)
   - [Stage A0: Setup](#stage-a0-setup)
   - [Stage A1: Skeleton, toolkit image, `onto-gov`, and CI](#stage-a1-skeleton-toolkit-image-onto-gov-and-ci)
   - [Stage A2: Module checks, the test runner, and the mapping runner](#stage-a2-module-checks-the-test-runner-and-the-mapping-runner)
@@ -102,6 +103,8 @@ The [decision register](./decisions.md) gives each record in full.
 | The release, URL, and SHA-256 checksum of each external release that a pack pins, for example FIBO and the OMG Commons Ontology Library | Stage A9 | Governance REQ-PACK-1 |
 | The names `{template-repository}` and `{image-registry}` | Stage A11 | D-49, Governance REQ-DIST-1, REQ-DIST-3 |
 
+The file `docs/build/framework-inputs.yaml` records each input with its value, the date, and who gave it. Section 4.1 tells how a coding agent asks for each input.
+
 ## 4. Stages
 
 Stage A4 runs before Stage A2, because the module checks of A2 need the vocabularies and shapes of A4. The stage numbers are names. The diagram gives the order. Each stage starts when the stages that point to it have passed their acceptance.
@@ -125,6 +128,27 @@ flowchart LR
   A9 --> A10
   A10 --> A11["A11 Template release"]
 ```
+
+### 4.1 Running a stage with a coding agent
+
+A coding agent can build each stage. The agent interviews the owner for the inputs of the stage, builds the stage in checkpoints, and opens a pull request. The owner reviews and merges it. These files in the distribution repository support this:
+
+| File | Purpose |
+|---|---|
+| `AGENTS.md` (repository root) | The rules for each coding agent in the distribution repository: the owner decides, no invented values, checks decide what is done, the plan wins |
+| `docs/build/stage-a0.md` to `docs/build/stage-a11.md` | One runbook for each stage: the interview questions with recommended answers, the sections to read, the checkpoints, and the acceptance commands |
+| `docs/build/build-state.yaml` | The status of each stage and checkpoint. Coding agents have no memory between sessions, so this file is the memory. |
+| `docs/build/framework-inputs.yaml` | The owner inputs of Section 3 |
+| Skill `framework-build-stage` | Selects the next stage, interviews the owner one question at a time, builds the checkpoints, runs the acceptance commands, and opens the pull request |
+| Skill `framework-review-stage` | Reviews the pull request of a stage in a new session, against the plan and the runbook, and changes nothing |
+
+**REQ-RUN-1.** This plan is the source of each runbook. When a runbook and this plan disagree, this plan is correct. The agent stops and reports the difference, and the runbook is corrected in a working set.
+
+**REQ-RUN-2.** A stage is done only when the owner merges its pull request. A coding agent does not merge, push to `main`, or publish. At Stage A11, the agent stops before the publication and waits for the owner.
+
+**REQ-RUN-3.** No credential is written to a file of the repository. The agent reads credentials only from environment variables or from the CI secret store.
+
+To start, the owner opens the distribution repository in a coding agent and says "run the next build stage". The owner runs `framework-review-stage` in a new session before each merge. Until Stage A10, the two skills are in `.claude/skills/` of the distribution repository. Claude Code, Cursor, and GitHub Copilot read this folder. Stage A10, step 8, moves them to `source/skills/framework-*/`.
 
 ### Stage A0: Setup
 
@@ -295,14 +319,14 @@ Stage A2 runs the other checks of these modules with `onto-check module`.
 
 **Actions:**
 
-1. Write `AGENTS.md` with the ground rules, the CLIs, the folder ownership, and the writing standard (REQ-PKG-3).
+1. Write `AGENTS.md` with the ground rules, the CLIs, the folder ownership, and the writing standard (REQ-PKG-6).
 2. Build the source of each Tier 1 and Tier 2 skill in `source/skills/onto-*/`, with its scripts, references, assets, output schema for headless runs, and acceptance cases (REQ-SKL-1 to REQ-SKL-3).
 3. Add the source extractors to the toolkit image, with the framework patterns. Build the source model writer, the coverage report, and the contract tests of the extractor plug-in interface (D-48, agent skills Section 5, REQ-SRC-7, REQ-SRC-8).
 4. Write the agent sources in `source/agents/` and `targets.yaml`. Build `onto-agent render` with the folder selection of REQ-PKG-3, the lock file `governance/agents.lock`, and the target-specific fields (REQ-PKG-1 to REQ-PKG-7, REQ-AGD-1).
 5. Build `onto-agent run` with the runner adapter for Claude Code, Cursor, and GitHub Copilot, the input bundle, the output validation, and the reuse of completed runs (D-47, REQ-HL-8). Write the runner image recipe in `source/pipelines/agent-runner/` (REQ-HL-7). The reference runner adapter is off.
 6. Add `.github/workflows/agents.yml` and `ci/jenkins/Jenkinsfile.agents`.
 7. Add the sample sources and the sample glossary to the reference fixture (REQ-EVAL-2).
-8. Put the sources of the skills for framework maintainers in `source/skills/framework-*/` of the distribution repository, and render them for the coding agents of the maintainers.
+8. Put the sources of the skills for framework maintainers in `source/skills/framework-*/` of the distribution repository, and render them for the coding agents of the maintainers. Move `framework-build-stage` and `framework-review-stage` from `.claude/skills/` to `source/skills/` (Section 4.1). After the render, the maintainers see each skill once (REQ-PKG-3).
 
 **Acceptance:**
 

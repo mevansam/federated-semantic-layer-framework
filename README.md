@@ -129,7 +129,7 @@ The distribution is this repository: the specifications in `docs/`, and the temp
 ### Before you start
 
 - **Approval gate.** The plan needs the framework decisions of its Section 3. All of them are decided in version 4.2. A change to a framework decision is a change of the framework, in a new framework version.
-- **Owner inputs.** The framework owner supplies these values on time ([bootstrap build plan](./docs/bootstrap-build-plan.md), Section 3): the value of `{framework-base}` before Stage A4, the rounding mode before Stage A3, the pinned FIBO and Commons releases at Stage A9, and the names `{template-repository}` and `{image-registry}` and the five draft CRV definitions before Stage A11.
+- **Owner inputs.** The framework owner supplies these values on time ([bootstrap build plan](./docs/bootstrap-build-plan.md), Section 3): the value of `{framework-base}` before Stage A4, the rounding mode before Stage A3, the pinned FIBO and Commons releases at Stage A9, and the names `{template-repository}` and `{image-registry}` and the five draft CRV definitions before Stage A11. [`docs/build/framework-inputs.yaml`](./docs/build/framework-inputs.yaml) records each value.
 - **Tools.** Git with a commit sign-off (`git commit -s`), a container runtime, and GitHub Actions. Stage A1 builds the toolkit image, so you do not install Python or JVM tools on your computer.
 - **Working rules for the specifications.** Make each new version of the specifications in a new folder `docs/tmp/{MMDDYYYY-HHMM}/`. `docs/tmp/` is a working area: Git ignores it. When the owner approves a version, copy it in place to `docs/` and commit it. Record every decision in [`docs/decisions.md`](./docs/decisions.md) only.
 
@@ -179,7 +179,18 @@ For each stage:
 
 Do not invent values. When a step needs an enterprise value, the template keeps a placeholder, and the tool stops with exit code 2 until the enterprise decides it.
 
-**Coding agents can do the stages.** The plan and the specifications are written to be executed. Give the coding agent the stage section and the specification sections that it names. The agent must work in `bootstrap-build/`, make the acceptance tests pass, and open a pull request. A person reviews and merges it. After Stage A10, the skills for framework maintainers (`framework-spec-maintenance`, `framework-new-domain-pack`, `framework-peer-review`) help with this work.
+### With a coding agent
+
+A coding agent can build each stage with you. It interviews you for the inputs of the stage, one question at a time, builds the stage in checkpoints, and opens a pull request. You review and merge it ([bootstrap build plan](./docs/bootstrap-build-plan.md), Section 4.1).
+
+1. Open this repository in Claude Code, Cursor, or GitHub Copilot. The agent reads [`AGENTS.md`](./AGENTS.md).
+2. Say "run the next build stage". The skill `framework-build-stage` reads [`docs/build/build-state.yaml`](./docs/build/build-state.yaml), selects the stage, and follows its runbook in [`docs/build/`](./docs/build/stage-a0.md).
+3. Answer the questions. Each question has a recommended answer and the reason for it. The agent records your answers in `docs/build/framework-inputs.yaml` or `docs/build/build-state.yaml`.
+4. Say "go" when the agent shows the plan of the stage. The agent commits after each checkpoint passes.
+5. When the agent opens the pull request, start a new session and say "review stage A<N>". The skill `framework-review-stage` runs the acceptance commands again and reports the findings.
+6. Merge the pull request. The next session continues with the next stage.
+
+The agent does not merge, push to `main`, publish, or write a credential to a file. It stops and asks when a value is missing, when a command fails two times, or when a runbook and the plan disagree. After Stage A10, the other skills for framework maintainers (`framework-spec-maintenance`, `framework-new-domain-pack`, `framework-peer-review`) also help.
 
 ### Step 2: Add a domain pack (optional)
 
@@ -219,7 +230,10 @@ federated-semantic-layer-framework/
   LICENSE                   Apache License, Version 2.0
   NOTICE                    copyright notice
   CONTRIBUTING.md           contribution rules, with the Developer Certificate of Origin
+  AGENTS.md                 rules for coding agents in this repository
+  .claude/skills/           framework-build-stage, framework-review-stage (until Stage A10)
   docs/                     specifications (start with docs/README.md)
+    build/                  stage runbooks, build state, owner inputs (Track A with a coding agent)
     domains/                domain pack documents, for example financial-services/
     tmp/                    working versions; ignored by Git
   bootstrap-build/          the template (built in Track A; not built yet)
