@@ -16,7 +16,7 @@ Ask one question at a time. Give the recommended answer first. Record each answe
 
 | # | Question | Recommended answer | Why the stage needs it | Record in | Validate |
 |---|---|---|---|---|---|
-| 1 | Which coding agents can the agent use to run the skill acceptance cases? | All three (Claude Code, Cursor, GitHub Copilot) when you have access. At least one is necessary. Credentials stay in the environment. | REQ-EVAL-3 needs a discovery check in each supported coding agent, and the release notes name the coding agents that ran the cases. | framework-inputs: `coding_agents_for_acceptance` | The agent runs a discovery smoke test in each named coding agent. |
+| 1 | Which coding agents can the agent use to run the skill acceptance cases? | Claude Code, both Grok Build apps (desktop app and terminal app), and GitHub Copilot, when you have access. At least one is necessary. Credentials stay in the environment. | REQ-EVAL-3 needs a discovery check in each supported coding agent, and the release notes name the coding agents that ran the cases. | framework-inputs: `coding_agents_for_acceptance` | The agent runs a discovery smoke test in each named coding agent (for the Grok Build terminal app, `grok inspect`), and reports each folder that differs from `targets.yaml`. |
 
 ## 2. Read
 
@@ -43,11 +43,11 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 Copied from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a10/`, and name the condition in the test. Run all of them with `bootstrap-build/scripts/accept a10`.
 
 > - Each skill passes its acceptance cases with at least one coding agent (REQ-EVAL-1, REQ-EVAL-4).
-> - For each combination of selected coding agents in agent skills Section 3.2, `onto-agent render` generates the folders of the table there. Claude Code, Cursor, and GitHub Copilot each discover every skill and agent once (REQ-PKG-3, REQ-EVAL-3).
+> - For each combination of selected coding agents in agent skills Section 3.2, `onto-agent render` generates the folders of the table there. Claude Code, the two Grok Build apps, and GitHub Copilot each discover every skill and agent once (REQ-PKG-3, REQ-EVAL-3). Before the first release, the discovery folders of each app are confirmed and `targets.yaml` is corrected where a vendor changed them.
 > - When a coding agent is removed from Q36, the next render removes only the files that it generated for it (REQ-PKG-4).
 > - A generated file that differs from the render of its source fails the template CI (REQ-PKG-5, REQ-AGD-1).
 > - With the reference runner adapter, `onto-agent run` does nothing and exits with code 0. With a configured runner, an invalid output does not reach the repository, a run over the time limit writes a work item, a second run on the same input bundle returns the first result, and a draft pull request is opened by the bot identity, which cannot approve it (REQ-HL-4, REQ-HL-6, REQ-HL-8, REQ-HL-9).
-> - The distribution contains no coding-agent CLI. The runner image recipe builds a runner image for each of the three coding agents (REQ-HL-7).
+> - The distribution contains no coding-agent CLI. The runner image recipe builds a runner image for each of the three runners: Claude Code, the Grok Build terminal app, and GitHub Copilot (REQ-HL-7).
 > - `onto-from-code` does not run, build, or connect to anything in the sample sources, and it skips a sample file that holds a test secret (REQ-SRC-2, REQ-SRC-4).
 > - The coverage report lists each sample file as recognized or skipped, with the reason (REQ-SRC-7).
 > - A sample plug-in extractor that writes a valid source model passes the contract tests and is used. One that writes an invalid source model is rejected (REQ-SRC-8).

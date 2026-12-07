@@ -39,7 +39,7 @@ You need:
 - A GitHub organization for the enterprise repository. GitHub Actions is the first CI target. Other CI services call the same CLIs.
 - A container runtime, and the toolkit image of the template version. Every CLI runs in the toolkit image. Each template release publishes the image and gives its digest. Your enterprise can use the published image, mirror it to its own registry, or build it from the recipe in `source/pipelines/toolkit-image/` (decision Q22).
 - The people of Phase 0: a sponsor; an interim council, which accepts the Stage 0 decisions until the semantic governance council is chartered in Stage 1; the standards governance team, the platform team, and the first domain owners ([adopter phase guide](./docs/adopter-phase-guide.md), Section 2).
-- Optional: Claude Code, Cursor, or GitHub Copilot, to use the agent skills of the template.
+- Optional: Claude Code, Grok Build (desktop app, formerly Cursor, or terminal app), or GitHub Copilot, to use the agent skills of the template.
 
 ### Step 1: Select a domain pack
 
@@ -87,7 +87,7 @@ Phase 0 has six stages, 0 to 5. Each stage ends at a gate: `onto-gov phase check
 
 The [adopter phase guide](./docs/adopter-phase-guide.md), Section 3, gives each stage in full. With the financial-services pack, use the [financial-services Phase 0 build](./docs/domains/financial-services/phase-0-build.md). The [decision register](./docs/decisions.md), Section 4, lists every enterprise decision by phase and stage.
 
-**Help from agent skills.** In Claude Code, Cursor, or GitHub Copilot, the `onto-bootstrap` skill (or the `onto-phase-0-facilitator` agent) guides the decisions of each stage. It explains each question and the pack outcome, writes the decision file entry and the draft ODR, and runs the phase check. People still make and accept each decision. See the [agent skills and agents design specification](./docs/agent-skills-design-spec.md).
+**Help from agent skills.** In Claude Code, Grok Build, or GitHub Copilot, the `onto-bootstrap` skill (or the `onto-phase-0-facilitator` agent) guides the decisions of each stage. It explains each question and the pack outcome, writes the decision file entry and the draft ODR, and runs the phase check. People still make and accept each decision. See the [agent skills and agents design specification](./docs/agent-skills-design-spec.md).
 
 ### Step 4: Plan Phase 1 and later phases
 
@@ -183,7 +183,7 @@ Do not invent values. When a step needs an enterprise value, the template keeps 
 
 A coding agent can build each stage with you. It interviews you for the inputs of the stage, one question at a time, builds the stage in checkpoints, and opens a pull request. You review and merge it ([bootstrap build plan](./docs/bootstrap-build-plan.md), Section 4.1).
 
-1. Open this repository in Claude Code, Cursor, or GitHub Copilot. The agent reads [`AGENTS.md`](./AGENTS.md).
+1. Open this repository in Claude Code, Grok Build (desktop app or terminal app), or GitHub Copilot. The agent reads [`AGENTS.md`](./AGENTS.md) and finds the skills in `.claude/skills/`.
 2. Say "run the next build stage". The skill `framework-build-stage` reads [`docs/build/build-state.yaml`](./docs/build/build-state.yaml), selects the stage, and follows its runbook in [`docs/build/`](./docs/build/stage-a0.md).
 3. Answer the questions. Each question has a recommended answer and the reason for it. The agent records your answers in `docs/build/framework-inputs.yaml` or `docs/build/build-state.yaml`.
 4. Say "go" when the agent shows the plan of the stage. The agent commits after each checkpoint passes.
@@ -208,7 +208,7 @@ Stage A11 makes a release. Do these steps for each release:
 
 1. **Version.** Give the template a semantic version and state the framework version that it implements. Give each pack its own version and state the template versions that it supports. The toolkit image has the version of the template.
 2. **Upgrade path.** Write the migration step of each change to an enterprise-owned file format. Run the upgrade test from the previous template version.
-3. **Self-test.** Create one repository with each pack and one with `--pack none`, and run their CI. Run the discovery check and the acceptance cases of the agent skills in Claude Code, Cursor, and GitHub Copilot.
+3. **Self-test.** Create one repository with each pack and one with `--pack none`, and run their CI. Run the discovery check and the acceptance cases of the agent skills in Claude Code, both Grok Build apps, and GitHub Copilot.
 4. **Licenses.** Generate the third-party notices. Confirm and record the license of each external release that a pack pins. Confirm that no pack contains external ontology files.
 5. **Release notes.** List the framework version, the template version, the toolkit image digest, the tool versions, the packs and their versions, the supported template versions, and the coding agents and versions that ran the skill acceptance cases.
 6. **Publish.** Tag the release in this repository. Then:

@@ -292,8 +292,9 @@ The standards layer is the top set of modules that every domain builds on. The s
 | File ownership class | Template-owned, pack-owned, or enterprise-owned. It states which files `onto-gov upgrade` may change (Governance Table 25-6). |
 | Agent skill | A folder with a `SKILL.md` file in the Agent Skills format. It holds the steps, scripts, and templates of one task. Its source is in `source/skills/`; `onto-agent render` generates it for each coding agent target. The template skills are named `onto-*` (D-45). |
 | Agent (role assistant) | A coding-agent configuration for one role, with a set of skills and a limited write scope, for example `onto-domain-modeler`. Repository controls enforce its scope (REQ-AGD-3). |
-| Coding agent target | A coding agent that `onto-agent render` generates skill and agent files for: Claude Code, Cursor, or GitHub Copilot (Q36). `source/agents/targets.yaml` lists the folders that each one reads. |
-| `AGENTS.md` | The instruction file at the repository root that Claude Code, Cursor, and GitHub Copilot read (REQ-PKG-3). |
+| Coding agent target | A coding agent that `onto-agent render` generates skill and agent files for: Claude Code, the Grok Build desktop app, the Grok Build terminal app, or GitHub Copilot (Q36). `source/agents/targets.yaml` lists the folders that each one reads. |
+| `AGENTS.md` | The instruction file at the repository root that Claude Code, Grok Build, and GitHub Copilot read (REQ-PKG-6). |
+| Grok Build | A coding agent with two apps: the desktop app (named Cursor until 2026-11-30) and the terminal app (`grok`). The two apps read different folders, so `onto-agent render` has one target for each (D-46). |
 | Headless run | A run of a skill in CI without a person, through `onto-agent run` and the AI runner adapter. It is advisory (REQ-HL-1). |
 | Input bundle | The deterministic inputs of a headless run (reports, diffs, registry extracts) that the CLIs prepare before the model runs. |
 | Source model | The intermediate format that the source extractors of `onto-from-code` write: entities, fields, relations, enums, and endpoints, with source locations. |

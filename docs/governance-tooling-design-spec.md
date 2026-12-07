@@ -1571,7 +1571,7 @@ The common tooling layer is the set of tools, CLIs, and workflows that every ent
 - **Standalone validation tools.** They need only the repository and the toolkit image. They run the same way on a laptop and in CI. The template ships all of them.
 - **Workflows that need enterprise systems.** They route work, notify people, publish, and load. Each one reaches enterprise systems only through an adapter. The template ships a file-based reference adapter for each adapter, so that every workflow runs end to end before an enterprise system is connected (D-36).
 
-The template also ships agent skills and agents that help people use the layer, in Claude Code, Cursor, and GitHub Copilot, and headless in CI. They prepare work and call the CLIs. They do not replace a check or a decision. The [Agent skills and agents design specification](./agent-skills-design-spec.md) defines them (D-45 to D-48).
+The template also ships agent skills and agents that help people use the layer, in Claude Code, Grok Build, and GitHub Copilot, and headless in CI. They prepare work and call the CLIs. They do not replace a check or a decision. The [Agent skills and agents design specification](./agent-skills-design-spec.md) defines them (D-45 to D-48).
 
 ```mermaid
 flowchart LR
@@ -1695,7 +1695,7 @@ The code of each adapter interface, its file-based reference adapter, and its co
 | Triple store | Load, swap, query, and drop named graphs | Embedded store | Enterprise triple store (P-17) |
 | Portal hosting | Publish a static site | `build/docs/` | Enterprise portal |
 | LLM service | Ask a model for candidate findings | None (off) | Enterprise model gateway |
-| AI runner | Run a skill headless with an input bundle and a model; return the output | None (off) | Claude Code, Cursor CLI, or GitHub Copilot CLI with the model of the enterprise (Q34), in a runner image that the enterprise builds from the template recipe |
+| AI runner | Run a skill headless with an input bundle and a model; return the output | None (off) | Claude Code, the Grok Build terminal app (`grok`), or GitHub Copilot CLI with the model of the enterprise (Q34), in a runner image that the enterprise builds from the template recipe |
 | Runtime feedback | Read runtime signals | `inbox/runtime-feedback/` | Runtime platform |
 
 **REQ-CTL-7.** Each adapter interface SHALL have a contract test suite in the template. A new enterprise adapter SHALL pass the same contract tests as the reference adapter before the configuration selects it.
@@ -1775,7 +1775,7 @@ An enterprise repository starts as a copy of the template. A repository made fro
 | Pack-owned | The core extension of the pack (`core-{pack}/`), the pack fixture (`fixtures/{pack}/`), the external releases that the pack pins in `vendor/`, and the pack skill sources (`source/skills/{pack}-*/`) | `onto-gov upgrade --pack-version` only |
 | Enterprise-owned | All other content, for example the core (`semantic-model/shared/ontologies/core/`), the extraction and alignment modules, the function library additions (`function-library-enterprise.yaml`), the other `semantic-model/` content, `governance/decisions.yaml`, the owners, the ODRs, `docs/`, `registries/`, and `extensions/` (for example enterprise extractors) | The enterprise, through pull requests |
 
-The skill and agent folders of the coding agents (`.claude/`, `.cursor/`, `.agents/`, `.github/skills/`, `.github/agents/`) are generated from the sources by `onto-agent render`. They have no class of their own: nobody edits them, and the render after an upgrade regenerates them (agent skills REQ-PKG-5).
+The skill and agent folders of the coding agents (`.claude/`, `.cursor/`, `.grok/`, `.agents/`, `.github/skills/`, `.github/agents/`) are generated from the sources by `onto-agent render`. They have no class of their own: nobody edits them, and the render after an upgrade regenerates them (agent skills REQ-PKG-5).
 
 **REQ-UPG-1.** The file `governance/template.lock` SHALL record the template version, the pack and its version, and a digest of each template-owned and pack-owned file. `onto-gov init` creates it. `onto-gov upgrade` updates it. Nobody edits it by hand.
 
@@ -2798,7 +2798,7 @@ files:
 ```yaml
 # governance/agents.lock
 format: agents-lock/1
-targets: [claude-code, cursor, copilot]   # the keys of source/agents/targets.yaml
+targets: [claude-code, grok-build-desktop, grok-build-terminal, copilot]   # the keys of source/agents/targets.yaml
 files:
   - { path: ".claude/skills/onto-review/SKILL.md", source: "source/skills/onto-review/SKILL.md", sha256: "<64 hex digits>" }
 ```

@@ -68,7 +68,7 @@ flowchart LR
 
 This guide does not set durations. Program leadership sets them (P-14).
 
-**Agent skills.** In each phase, people can use the agent skills and agents of the template in Claude Code, Cursor, or GitHub Copilot ([Agent skills and agents design specification](./agent-skills-design-spec.md)). For example, `onto-bootstrap` guides the decisions of each Phase 0 stage, `onto-new-subdomain` creates a sub-domain, and `onto-from-code` finds candidates in source code. The skills prepare the work. The checks and the owners still decide. Headless runs in CI start only after the enterprise decides Q34 and Q35.
+**Agent skills.** In each phase, people can use the agent skills and agents of the template in Claude Code, Grok Build, or GitHub Copilot ([Agent skills and agents design specification](./agent-skills-design-spec.md)). For example, `onto-bootstrap` guides the decisions of each Phase 0 stage, `onto-new-subdomain` creates a sub-domain, and `onto-from-code` finds candidates in source code. The skills prepare the work. The checks and the owners still decide. Headless runs in CI start only after the enterprise decides Q34 and Q35.
 
 ## 3. Phase 0 without a domain pack
 

@@ -148,7 +148,7 @@ A coding agent can build each stage. The agent interviews the owner for the inpu
 
 **REQ-RUN-3.** No credential is written to a file of the repository. The agent reads credentials only from environment variables or from the CI secret store.
 
-To start, the owner opens the distribution repository in a coding agent and says "run the next build stage". The owner runs `framework-review-stage` in a new session before each merge. Until Stage A10, the two skills are in `.claude/skills/` of the distribution repository. Claude Code, Cursor, and GitHub Copilot read this folder. Stage A10, step 8, moves them to `source/skills/framework-*/`.
+To start, the owner opens the distribution repository in a coding agent and says "run the next build stage". The owner runs `framework-review-stage` in a new session before each merge. Until Stage A10, the two skills are in `.claude/skills/` of the distribution repository. Claude Code, Grok Build (both apps), and GitHub Copilot read this folder. Stage A10, step 8, moves them to `source/skills/framework-*/`.
 
 ### Stage A0: Setup
 
@@ -323,7 +323,7 @@ Stage A2 runs the other checks of these modules with `onto-check module`.
 2. Build the source of each Tier 1 and Tier 2 skill in `source/skills/onto-*/`, with its scripts, references, assets, output schema for headless runs, and acceptance cases (REQ-SKL-1 to REQ-SKL-3).
 3. Add the source extractors to the toolkit image, with the framework patterns. Build the source model writer, the coverage report, and the contract tests of the extractor plug-in interface (D-48, agent skills Section 5, REQ-SRC-7, REQ-SRC-8).
 4. Write the agent sources in `source/agents/` and `targets.yaml`. Build `onto-agent render` with the folder selection of REQ-PKG-3, the lock file `governance/agents.lock`, and the target-specific fields (REQ-PKG-1 to REQ-PKG-7, REQ-AGD-1).
-5. Build `onto-agent run` with the runner adapter for Claude Code, Cursor, and GitHub Copilot, the input bundle, the output validation, and the reuse of completed runs (D-47, REQ-HL-8). Write the runner image recipe in `source/pipelines/agent-runner/` (REQ-HL-7). The reference runner adapter is off.
+5. Build `onto-agent run` with the runner adapter for Claude Code, the Grok Build terminal app, and GitHub Copilot, the input bundle, the output validation, and the reuse of completed runs (D-47, REQ-HL-8). Write the runner image recipe in `source/pipelines/agent-runner/` (REQ-HL-7). The reference runner adapter is off.
 6. Add `.github/workflows/agents.yml` and `ci/jenkins/Jenkinsfile.agents`.
 7. Add the sample sources and the sample glossary to the reference fixture (REQ-EVAL-2).
 8. Put the sources of the skills for framework maintainers in `source/skills/framework-*/` of the distribution repository, and render them for the coding agents of the maintainers. Move `framework-build-stage` and `framework-review-stage` from `.claude/skills/` to `source/skills/` (Section 4.1). After the render, the maintainers see each skill once (REQ-PKG-3).
@@ -331,11 +331,11 @@ Stage A2 runs the other checks of these modules with `onto-check module`.
 **Acceptance:**
 
 - Each skill passes its acceptance cases with at least one coding agent (REQ-EVAL-1, REQ-EVAL-4).
-- For each combination of selected coding agents in agent skills Section 3.2, `onto-agent render` generates the folders of the table there. Claude Code, Cursor, and GitHub Copilot each discover every skill and agent once (REQ-PKG-3, REQ-EVAL-3).
+- For each combination of selected coding agents in agent skills Section 3.2, `onto-agent render` generates the folders of the table there. Claude Code, the two Grok Build apps, and GitHub Copilot each discover every skill and agent once (REQ-PKG-3, REQ-EVAL-3). Before the first release, the discovery folders of each app are confirmed and `targets.yaml` is corrected where a vendor changed them.
 - When a coding agent is removed from Q36, the next render removes only the files that it generated for it (REQ-PKG-4).
 - A generated file that differs from the render of its source fails the template CI (REQ-PKG-5, REQ-AGD-1).
 - With the reference runner adapter, `onto-agent run` does nothing and exits with code 0. With a configured runner, an invalid output does not reach the repository, a run over the time limit writes a work item, a second run on the same input bundle returns the first result, and a draft pull request is opened by the bot identity, which cannot approve it (REQ-HL-4, REQ-HL-6, REQ-HL-8, REQ-HL-9).
-- The distribution contains no coding-agent CLI. The runner image recipe builds a runner image for each of the three coding agents (REQ-HL-7).
+- The distribution contains no coding-agent CLI. The runner image recipe builds a runner image for each of the three runners: Claude Code, the Grok Build terminal app, and GitHub Copilot (REQ-HL-7).
 - `onto-from-code` does not run, build, or connect to anything in the sample sources, and it skips a sample file that holds a test secret (REQ-SRC-2, REQ-SRC-4).
 - The coverage report lists each sample file as recognized or skipped, with the reason (REQ-SRC-7).
 - A sample plug-in extractor that writes a valid source model passes the contract tests and is used. One that writes an invalid source model is rejected (REQ-SRC-8).

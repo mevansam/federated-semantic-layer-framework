@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-These instructions are for every coding agent that works in this repository: Claude Code, Cursor (with any model), GitHub Copilot, and others. Read this file at the start of each session.
+These instructions are for every coding agent that works in this repository: Claude Code, Grok Build (desktop app or terminal app, with any model), GitHub Copilot, and others. Read this file at the start of each session.
 
 ## What this repository is
 

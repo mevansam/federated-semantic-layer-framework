@@ -41,7 +41,7 @@ Phase 1 and later builds are specific to each enterprise. They are not in the di
 | [governance-tooling-design-spec.md](./governance-tooling-design-spec.md) | How do teams govern, check, build, load, and release the ontology? Which tools, CLIs, workflows, and adapters do this? | Large |
 | [test-design-spec.md](./test-design-spec.md) | How does each module test its meaning, rules, and bindings? | Medium |
 | [repository-design-spec.md](./repository-design-spec.md) | What is the layout of the distribution and of an enterprise repository? Who owns each folder? | Short |
-| [agent-skills-design-spec.md](./agent-skills-design-spec.md) | Which agent skills and agents does the template give? How do they work in Claude Code, Cursor, and GitHub Copilot, and headless in CI? | Medium |
+| [agent-skills-design-spec.md](./agent-skills-design-spec.md) | Which agent skills and agents does the template give? How do they work in Claude Code, Grok Build, and GitHub Copilot, and headless in CI? | Medium |
 | [bootstrap-build-plan.md](./bootstrap-build-plan.md) | How is the bootstrap-build template built (Track A)? | Medium |
 | [adopter-phase-guide.md](./adopter-phase-guide.md) | How does an enterprise build its repository, phase by phase (Track B)? | Medium |
 | [domains/financial-services/fs-domain-spec.md](./domains/financial-services/fs-domain-spec.md) | Which foundation, industry ontologies, core extension, domains, baseline rules, and fixture does the financial-services pack give? | Large |
@@ -74,7 +74,7 @@ Phase 1 and later builds are specific to each enterprise. They are not in the di
 **Agent Skills and Agents Design Specification**
 
 - Ground rules: the CLIs and CI are the gate; skills and agents propose, people decide.
-- Neutral sources of skills and agents, generated for Claude Code, Cursor, and GitHub Copilot; ownership of skills.
+- Neutral sources of skills and agents, generated for Claude Code, Grok Build, and GitHub Copilot; ownership of skills.
 - The contract of each Tier 1 and Tier 2 skill, and the agents that use them.
 - Ontology candidates from source code (SQL, OpenAPI, GraphQL, Protocol Buffers, dbt, Java, Python, JavaScript, and TypeScript).
 - Headless runs in CI (GitHub Actions, Jenkins), and acceptance cases.
