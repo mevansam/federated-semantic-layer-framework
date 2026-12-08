@@ -80,7 +80,7 @@ stages:
     runbook: docs/build/stage-a1.md
     slug: skeleton
     branch: finsvc-build/a1-skeleton
-    status: building
+    status: review
     depends_on: [A0]
     inputs:
       python_base:
@@ -98,36 +98,50 @@ stages:
     checkpoints:
       - id: 1
         name: "Layout"
-        status: pending
-        commit: null
+        status: passed
+        commit: f65c960
+        command: "bootstrap-build/scripts/accept a1 layout"
+        date: 2026-12-08
       - id: 2
         name: "Toolkit image and test runner"
-        status: pending
-        commit: null
+        status: passed
+        commit: 27149bd
+        command: "bootstrap-build/scripts/accept a1 image"
+        date: 2026-12-08
       - id: 3
         name: "onto-gov init, rebase, selftest"
-        status: pending
-        commit: null
+        status: passed
+        commit: 3de7415
+        command: "bootstrap-build/scripts/accept a1 init"
+        date: 2026-12-08
       - id: 4
         name: "onto-gov decisions and gates"
-        status: pending
-        commit: null
+        status: passed
+        commit: ae3eda1
+        command: "bootstrap-build/scripts/accept a1 gates"
+        date: 2026-12-08
       - id: 5
         name: "Registry and owners"
-        status: pending
-        commit: null
+        status: passed
+        commit: a360a13
+        command: "bootstrap-build/scripts/accept a1 owners"
+        date: 2026-12-08
       - id: 6
         name: "Third-party notices and license check"
-        status: pending
-        commit: null
+        status: passed
+        commit: 32fbf55
+        command: "bootstrap-build/scripts/accept a1 licenses"
+        date: 2026-12-08
       - id: 7
         name: "CI workflows"
-        status: pending
-        commit: null
+        status: passed
+        commit: b4ca453
+        command: "bootstrap-build/scripts/accept a1 ci"
+        date: 2026-12-08
     acceptance:
       command: "bootstrap-build/scripts/accept a1"
-      result: null
-      run: null
+      result: passed
+      run: 2026-12-08
     pull_request: null
     blocked_by: []
     notes: []
