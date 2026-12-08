@@ -7,44 +7,44 @@
 schema: build-settings/1
 settings:
   release_branch:          # the branch that receives the build after Stage A11
-    value: null
-    recorded: null
-    by: null
+    value: finsvc-main
+    recorded: 2026-12-08
+    by: owner
   integration_branch:      # the branch that collects the stages; each stage branch starts here
-    value: null
-    recorded: null
-    by: null
+    value: finsvc-distribution-build
+    recorded: 2026-12-08
+    by: owner
   stage_branch_pattern:    # tokens: {stage} (a0 ... a11), {slug} (from build-state.yaml)
-    value: null
+    value: "finsvc-build/{stage}-{slug}"
     recommended: "build/{stage}-{slug}"
-    recorded: null
-    by: null
+    recorded: 2026-12-08
+    by: owner
   review_mode:             # pull-request | local
-    value: null
+    value: pull-request
     recommended: pull-request
-    recorded: null
-    by: null
+    recorded: 2026-12-08
+    by: owner
   agent_may_push:          # yes | no (stage branches only)
-    value: null
+    value: "yes"
     recommended: "yes"
-    recorded: null
-    by: null
+    recorded: 2026-12-08
+    by: owner
   coding_agent:            # for example: GitHub Copilot, VS Code agent mode
-    value: null
-    recorded: null
-    by: null
+    value: "Grok Build (desktop app)"
+    recorded: 2026-12-08
+    by: owner
   models:
-    build: null
-    review: null
-    recorded: null
-    by: null
+    build: Auto
+    review: "Claude Opus"
+    recorded: 2026-12-08
+    by: owner
   python:                  # the Python of Stage A0
-    value: null
+    value: venv/
     recommended: venv/
-    recorded: null
-    by: null
+    recorded: 2026-12-08
+    by: owner
   container_runtime:       # docker | later
-    value: null
+    value: docker
     recommended: docker
-    recorded: null
-    by: null
+    recorded: 2026-12-08
+    by: owner
