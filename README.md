@@ -181,16 +181,17 @@ Do not invent values. When a step needs an enterprise value, the template keeps 
 
 ### With a coding agent
 
-A coding agent can build each stage with you. It interviews you for the inputs of the stage, one question at a time, builds the stage in checkpoints, and opens a pull request. You review and merge it ([bootstrap build plan](./docs/bootstrap-build-plan.md), Section 4.1).
+A coding agent can build each stage with you. It interviews you for the inputs of the stage, one question at a time, builds the stage in checkpoints on its own branch, and opens a pull request into the integration branch that you choose. You review and merge it ([bootstrap build plan](./docs/bootstrap-build-plan.md), Section 4.1).
 
 1. Open this repository in Claude Code, Grok Build (desktop app or terminal app), or GitHub Copilot. The agent reads [`AGENTS.md`](./AGENTS.md) and finds the skills in `.claude/skills/`.
-2. Say "run the next build stage". The skill `framework-build-stage` reads [`docs/build/build-state.yaml`](./docs/build/build-state.yaml), selects the stage, and follows its runbook in [`docs/build/`](./docs/build/stage-a0.md).
-3. Answer the questions. Each question has a recommended answer and the reason for it. The agent records your answers in `docs/build/framework-inputs.yaml` or `docs/build/build-state.yaml`.
-4. Say "go" when the agent shows the plan of the stage. The agent commits after each checkpoint passes.
-5. When the agent opens the pull request, start a new session and say "review stage A<N>". The skill `framework-review-stage` runs the acceptance commands again and reports the findings.
-6. Merge the pull request. The next session continues with the next stage.
+2. Say "run the next build stage". The first time, the skill `framework-build-stage` asks the setup questions of [`docs/build/setup.md`](./docs/build/setup.md): the release branch, the integration branch (the build does not need to use the default branch), the stage branch pattern, the review mode, the coding agent and the models, and the local tools. It records them in [`docs/build/build-settings.yaml`](./docs/build/build-settings.yaml).
+3. The skill reads [`docs/build/build-state.yaml`](./docs/build/build-state.yaml), selects the stage, and follows its runbook in [`docs/build/`](./docs/build/stage-a0.md).
+4. Answer the questions. Each question has a recommended answer and the reason for it. The agent records your answers in `docs/build/framework-inputs.yaml` or `docs/build/build-state.yaml`.
+5. Say "go" when the agent shows the plan of the stage. The agent creates the stage branch from the integration branch, and commits after each checkpoint passes.
+6. When the agent opens the pull request, start a new session and say "review stage A<N>". The skill `framework-review-stage` runs the acceptance commands again and reports the findings.
+7. Merge the pull request into the integration branch. The next session continues with the next stage. After Stage A11, merge the integration branch into the release branch before the publication.
 
-The agent does not merge, push to `main`, publish, or write a credential to a file. It stops and asks when a value is missing, when a command fails two times, or when a runbook and the plan disagree. After Stage A10, the other skills for framework maintainers (`framework-spec-maintenance`, `framework-new-domain-pack`, `framework-peer-review`) also help.
+The agent does not merge, push to the integration branch or the release branch, publish, or write a credential to a file. It stops and asks when a value is missing, when a command fails two times, or when a runbook and the plan disagree. After Stage A10, the other skills for framework maintainers (`framework-spec-maintenance`, `framework-new-domain-pack`, `framework-peer-review`) also help.
 
 ### Step 2: Add a domain pack (optional)
 

@@ -136,6 +136,7 @@ A coding agent can build each stage. The agent interviews the owner for the inpu
 | File | Purpose |
 |---|---|
 | `AGENTS.md` (repository root) | The rules for each coding agent in the distribution repository: the owner decides, no invented values, checks decide what is done, the plan wins |
+| `docs/build/build-settings.yaml` and `docs/build/setup.md` | How the build proceeds: the release branch, the integration branch, the stage branch pattern, the review mode, the coding agent, the models, and the local tools. The setup runbook asks for them once, before Stage A0. |
 | `docs/build/stage-a0.md` to `docs/build/stage-a11.md` | One runbook for each stage: the interview questions with recommended answers, the sections to read, the checkpoints, and the acceptance commands |
 | `docs/build/build-state.yaml` | The status of each stage and checkpoint. Coding agents have no memory between sessions, so this file is the memory. |
 | `docs/build/framework-inputs.yaml` | The owner inputs of Section 3 |
@@ -144,11 +145,13 @@ A coding agent can build each stage. The agent interviews the owner for the inpu
 
 **REQ-RUN-1.** This plan is the source of each runbook. When a runbook and this plan disagree, this plan is correct. The agent stops and reports the difference, and the runbook is corrected in a working set.
 
-**REQ-RUN-2.** A stage is done only when the owner merges its pull request. A coding agent does not merge, push to `main`, or publish. At Stage A11, the agent stops before the publication and waits for the owner.
+**REQ-RUN-2.** A stage is done only when the owner merges its stage branch into the integration branch. A coding agent does not merge, push to the integration branch or the release branch, or publish. At Stage A11, the agent stops before the publication and waits for the owner.
 
 **REQ-RUN-3.** No credential is written to a file of the repository. The agent reads credentials only from environment variables or from the CI secret store.
 
-To start, the owner opens the distribution repository in a coding agent and says "run the next build stage". The owner runs `framework-review-stage` in a new session before each merge. Until Stage A10, the two skills are in `.claude/skills/` of the distribution repository. Claude Code, Grok Build (both apps), and GitHub Copilot read this folder. Stage A10, step 8, moves them to `source/skills/framework-*/`.
+**REQ-RUN-4.** No runbook, skill, or check of the distribution repository uses a fixed branch name. The build uses three branches from `build-settings.yaml`: each stage branch (`stage_branch_pattern`) starts from the integration branch (`integration_branch`) and merges into it; after Stage A11, the owner merges the integration branch into the release branch (`release_branch`), and the release is tagged and published from the release branch.
+
+To start, the owner opens the distribution repository in a coding agent and says "run the next build stage". The first time, the agent asks the setup questions of `docs/build/setup.md` and records the answers in `build-settings.yaml`. The owner runs `framework-review-stage` in a new session before each merge. Until Stage A10, the two skills are in `.claude/skills/` of the distribution repository. Claude Code, Grok Build (both apps), and GitHub Copilot read this folder. Stage A10, step 8, moves them to `source/skills/framework-*/`.
 
 ### Stage A0: Setup
 
@@ -348,7 +351,7 @@ Stage A2 runs the other checks of these modules with `onto-check module`.
 2. Build `onto-gov upgrade` and `governance/template.lock` (Governance Section 25.7).
 3. Run the template self-test (`onto-gov selftest`): create one repository with each pack and one with no pack, and run their CI. Run the discovery check and the acceptance cases of the skills (REQ-EVAL-3).
 4. For each pack, confirm and record the license of each pinned external release, for example FIBO and the OMG Commons Ontology Library (Governance REQ-LIC-4). Confirm that no pack contains external ontology files (REQ-LIC-3).
-5. Tag the release in the distribution repository. Build the toolkit image from the recipe and publish it to `{image-registry}` with the template version (REQ-DIST-3).
+5. The owner merges the integration branch into the release branch (REQ-RUN-4). Tag the release on the release branch of the distribution repository. Build the toolkit image from the recipe and publish it to `{image-registry}` with the template version (REQ-DIST-3).
 6. Copy `bootstrap-build/` at the release tag to `{template-repository}`, commit and tag it with the template version, and mark it as a GitHub template repository, under the Apache License, Version 2.0 (Q32, REQ-DIST-1). At the first release, the framework owner sets `{template-repository}` and `{image-registry}` (D-49).
 
 **Acceptance:**

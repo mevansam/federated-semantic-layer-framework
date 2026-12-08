@@ -9,7 +9,7 @@ description: >-
   that built the stage.
 license: Apache-2.0
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   owner-class: framework
 ---
 
@@ -19,9 +19,11 @@ You did not build this stage. Check it as an independent reviewer. Follow `AGENT
 
 ## Step 1: Collect
 
-1. Read `docs/build/build-state.yaml`. Find the stage, its branch, and its pull request.
-2. Check out the branch of the stage.
-3. Read the runbook `docs/build/stage-a<N>.md`, and the stage in `docs/bootstrap-build-plan.md`, Section 4.
+1. Read `docs/build/build-settings.yaml` for the integration branch and the review mode. Do not assume a branch name.
+2. Read `docs/build/build-state.yaml`. Find the stage, its branch, and its pull request (with `review_mode: pull-request`).
+3. Check out the branch of the stage. Compare it with the integration branch: the changes to review are the commits of the stage branch that are not in the integration branch.
+4. Confirm that the stage branch starts from the integration branch, and that the pull request (if any) goes into the integration branch. A different base is a finding.
+5. Read the runbook `docs/build/stage-a<N>.md`, and the stage in `docs/bootstrap-build-plan.md`, Section 4.
 
 ## Step 2: Run the acceptance again
 
@@ -33,7 +35,7 @@ You did not build this stage. Check it as an independent reviewer. Follow `AGENT
 For each item, record `ok` or a finding:
 
 1. **Coverage.** Each acceptance condition of the plan has a test, and the test checks the condition, not a weaker one.
-2. **Scope.** The changes are inside the paths of the runbook. No file in `docs/` changed, except `docs/build/build-state.yaml` and `docs/build/framework-inputs.yaml`.
+2. **Scope.** The changes are inside the paths of the runbook. No file in `docs/` changed, except `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml`, and `docs/build/build-settings.yaml`. No file outside `bootstrap-build/` names a branch that is not in `build-settings.yaml` (for example a workflow of this repository that uses `main` when the settings give another name).
 3. **No invented values.** Search the changes for values that no input, decision, or specification gives: base IRIs, versions, checksums, names, numbers. Placeholders that the specifications define (for example `{base}`, `TBD-BEFORE-STAGE-A9`) are correct where the plan keeps them.
 4. **Inputs.** The work reads owner inputs from `framework-inputs.yaml` or from a decision. It does not copy them into code as constants, unless the runbook says so.
 5. **Specifications.** The work follows the requirements that the runbook names. Name each requirement that the work breaks, with the file and line.

@@ -4,9 +4,9 @@
 |---|---|
 | Plan | [bootstrap-build-plan.md – Stage A10](../bootstrap-build-plan.md#stage-a10-agent-skills-and-agents) (the plan wins when this runbook disagrees) |
 | Depends on | A8, A9 |
-| Branch | `build/a10-agent-skills` |
-| Pull request title | `Stage A10: Agent skills and agents` |
-| Allowed paths | `bootstrap-build/`, `source/skills/`, `.claude/skills/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml` |
+| Branch | From the setting `stage_branch_pattern` of `build-settings.yaml`, with `{stage}` = `a10` and `{slug}` = `agent-skills` (for example `build/a10-agent-skills`). Start it from the integration branch. |
+| Pull request | Into the integration branch (setting `integration_branch`), when `review_mode` is `pull-request`. Title: `Stage A10: Agent skills and agents` |
+| Allowed paths | `bootstrap-build/`, `source/skills/`, `.claude/skills/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml`, `docs/build/build-settings.yaml` |
 
 **Purpose.** Build `AGENTS.md` of the template, the skills and agents, `onto-agent`, the source extractors, the runner image recipe, and the CI wrappers.
 
@@ -61,4 +61,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request. The stage is `done` when the owner merges it. The next stage in the order is **A11**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A11**.

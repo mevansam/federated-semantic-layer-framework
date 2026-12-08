@@ -4,9 +4,9 @@
 |---|---|
 | Plan | [bootstrap-build-plan.md – Stage A6](../bootstrap-build-plan.md#stage-a6-integration-graph-taxonomy-detection-and-impact) (the plan wins when this runbook disagrees) |
 | Depends on | A5 |
-| Branch | `build/a6-integration` |
-| Pull request title | `Stage A6: Integration, graph, taxonomy, detection, and impact` |
-| Allowed paths | `bootstrap-build/source/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml` |
+| Branch | From the setting `stage_branch_pattern` of `build-settings.yaml`, with `{stage}` = `a6` and `{slug}` = `integration` (for example `build/a6-integration`). Start it from the integration branch. |
+| Pull request | Into the integration branch (setting `integration_branch`), when `review_mode` is `pull-request`. Title: `Stage A6: Integration, graph, taxonomy, detection, and impact` |
+| Allowed paths | `bootstrap-build/source/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml`, `docs/build/build-settings.yaml` |
 
 **Purpose.** Build `onto-check integration`, `onto-graph`, `onto-tax`, `onto-detect`, and `onto-impact`.
 
@@ -51,4 +51,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request. The stage is `done` when the owner merges it. The next stage in the order is **A7**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A7**.

@@ -4,9 +4,9 @@
 |---|---|
 | Plan | [bootstrap-build-plan.md – Stage A5](../bootstrap-build-plan.md#stage-a5-reference-fixture) (the plan wins when this runbook disagrees) |
 | Depends on | A2, A3, A4 |
-| Branch | `build/a5-fixture` |
-| Pull request title | `Stage A5: Reference fixture` |
-| Allowed paths | `bootstrap-build/fixtures/reference/`, `bootstrap-build/source/tests/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml` |
+| Branch | From the setting `stage_branch_pattern` of `build-settings.yaml`, with `{stage}` = `a5` and `{slug}` = `fixture` (for example `build/a5-fixture`). Start it from the integration branch. |
+| Pull request | Into the integration branch (setting `integration_branch`), when `review_mode` is `pull-request`. Title: `Stage A5: Reference fixture` |
+| Allowed paths | `bootstrap-build/fixtures/reference/`, `bootstrap-build/source/tests/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml`, `docs/build/build-settings.yaml` |
 
 **Purpose.** Build the domain-neutral reference fixture "service agreements" and run it in CI on every change.
 
@@ -50,4 +50,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request. The stage is `done` when the owner merges it. The next stage in the order is **A6**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A6**.

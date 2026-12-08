@@ -4,9 +4,9 @@
 |---|---|
 | Plan | [bootstrap-build-plan.md – Stage A3](../bootstrap-build-plan.md#stage-a3-generators-and-authoring-converters) (the plan wins when this runbook disagrees) |
 | Depends on | A2 |
-| Branch | `build/a3-generators` |
-| Pull request title | `Stage A3: Generators and authoring converters` |
-| Allowed paths | `bootstrap-build/source/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml` |
+| Branch | From the setting `stage_branch_pattern` of `build-settings.yaml`, with `{stage}` = `a3` and `{slug}` = `generators` (for example `build/a3-generators`). Start it from the integration branch. |
+| Pull request | Into the integration branch (setting `integration_branch`), when `review_mode` is `pull-request`. Title: `Stage A3: Generators and authoring converters` |
+| Allowed paths | `bootstrap-build/source/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml`, `docs/build/build-settings.yaml` |
 
 **Purpose.** Build `onto-gen` and `onto-convert`, the `rule` test kind, and checks V-10 and V-11.
 
@@ -55,4 +55,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request. The stage is `done` when the owner merges it. The next stage in the order is **A5**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A5**.

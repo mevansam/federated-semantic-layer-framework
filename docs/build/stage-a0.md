@@ -4,13 +4,13 @@
 |---|---|
 | Plan | [bootstrap-build-plan.md – Stage A0](../bootstrap-build-plan.md#stage-a0-setup) (the plan wins when this runbook disagrees) |
 | Depends on | nothing |
-| Branch | `build/a0-setup` |
-| Pull request title | `Stage A0: Setup` |
-| Allowed paths | `bootstrap-build/`, `tools/`, `.github/workflows/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml` |
+| Branch | From the setting `stage_branch_pattern` of `build-settings.yaml`, with `{stage}` = `a0` and `{slug}` = `setup` (for example `build/a0-setup`). Start it from the integration branch. |
+| Pull request | Into the integration branch (setting `integration_branch`), when `review_mode` is `pull-request`. Title: `Stage A0: Setup` |
+| Allowed paths | `bootstrap-build/`, `tools/`, `.github/workflows/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml`, `docs/build/build-settings.yaml` |
 
 **Purpose.** Create the `bootstrap-build/` folder, the sign-off check of this repository, and the decision catalog generator.
 
-**Note.** `LICENSE`, `NOTICE`, and `CONTRIBUTING.md` exist already (commit `3cd5899`). Stage A0 does not change them.
+**Note.** `LICENSE`, `NOTICE`, and `CONTRIBUTING.md` exist already (commit `3cd5899`). Stage A0 does not change them. Run the commands of Stage A0 with the Python of the setting `python` of `build-settings.yaml`. When `build-settings.yaml` has no values, run the setup runbook `docs/build/setup.md` first.
 
 ## 1. Interview
 
@@ -19,9 +19,8 @@ Ask one question at a time. Give the recommended answer first. Record each answe
 | # | Question | Recommended answer | Why the stage needs it | Record in | Validate |
 |---|---|---|---|---|---|
 | 1 | Where does the decision catalog generator live? | `tools/catalog-generator/` at the root of this repository. | Only the distribution builds the catalog. Enterprises receive the generated catalog, not the generator, so the generator stays outside `bootstrap-build/`. | build-state: `inputs.generator_path` | A path under `tools/`. |
-| 2 | Which Python runs Stage A0, before the toolkit image exists (Stage A1)? | The Python of the local virtual environment `venv/` of this repository, with `pytest` and `PyYAML` installed in it. | Stage A1 builds the toolkit image. Stage A0 needs only a small Python script and its tests. | build-state: `inputs.a0_python` | `python --version` and `python -m pytest --version` run. |
-| 3 | Which commits does the sign-off check cover? | Every commit of a pull request, and every push to `main` after the merge of Stage A0. Commits before Stage A0 are not checked. | Earlier commits have no uniform sign-off. A check of the full history would always fail. | build-state: `inputs.dco_scope` | One of the two scopes, or another scope that the owner states. |
-| 4 | Will you protect `main` so that it needs a pull request and the sign-off check? | Yes. The owner sets it in the GitHub settings of the repository after the check exists. | The agent cannot change repository settings. Branch protection makes rule 1 of `AGENTS.md` a control, not only an instruction. | build-state: `inputs.branch_protection` | `yes`, with the date that the owner set it, or `later`. |
+| 2 | Which commits does the sign-off check cover? | Every commit of a pull request, and every push to the integration branch and the release branch (`build-settings.yaml`) after the merge of Stage A0. Commits before Stage A0 are not checked. | Earlier commits have no uniform sign-off. A check of the full history would always fail. | build-state: `inputs.dco_scope` | One of the two scopes, or another scope that the owner states. |
+| 3 | Will you protect the integration branch and the release branch so that they need a pull request and the sign-off check? | Yes. The owner sets it in the GitHub settings of the repository after the check exists. | The agent cannot change repository settings. Branch protection makes rule 1 of `AGENTS.md` a control, not only an instruction. | build-state: `inputs.branch_protection` | `yes`, with the date that the owner set it, or `later`. |
 
 ## 2. Read
 
@@ -39,7 +38,7 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 | # | Checkpoint | Build | Command |
 |---|---|---|---|
 | 1 | Folders | Create `bootstrap-build/` with a short `README.md` that states that Stages A1 to A11 build it. Create `tools/`. | `test -d bootstrap-build && test -d tools` |
-| 2 | Sign-off check | Write `tools/ci/check_signoff.py`: it reads the commits of a range and fails on a commit without a `Signed-off-by:` line. Write its tests with prepared commit messages. Add `.github/workflows/dco.yml` that runs it on pull requests and on pushes to `main`, with the scope of the interview. | `python -m pytest tools/ci -q` |
+| 2 | Sign-off check | Write `tools/ci/check_signoff.py`: it reads the commits of a range and fails on a commit without a `Signed-off-by:` line. Write its tests with prepared commit messages. Add `.github/workflows/dco.yml` that runs it on pull requests and on pushes to the integration branch and the release branch, with the branch names of `build-settings.yaml` and the scope of the interview. | `python -m pytest tools/ci -q` |
 | 3 | Catalog generator | Write `tools/catalog-generator/` by REQ-CAT-1 and REQ-CAT-2. It reads the enterprise records of `docs/decisions.md` and writes `bootstrap-build/governance/catalog/decision-catalog.yaml` in the format of Governance Appendix H.1. Write tests: the record count, the fields of one known record, and a prepared register copy in which a stage table and a "Needed by" field disagree. Add a CI job that regenerates the catalog and fails when the committed file differs. | `python -m pytest tools/catalog-generator -q` |
 
 ## 4. Acceptance
@@ -59,8 +58,8 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 
 ## 6. Owner actions
 
-- After the merge, protect `main` in the GitHub settings: require a pull request and the `dco` check.
+- After the merge, protect the integration branch and the release branch in the GitHub settings: require a pull request and the `dco` check.
 
 ## 7. Done
 
-Set `status: review` and open the pull request. The stage is `done` when the owner merges it. The next stage in the order is **A1**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A1**.

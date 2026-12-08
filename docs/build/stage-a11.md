@@ -4,9 +4,9 @@
 |---|---|
 | Plan | [bootstrap-build-plan.md – Stage A11](../bootstrap-build-plan.md#stage-a11-template-release) (the plan wins when this runbook disagrees) |
 | Depends on | A10 |
-| Branch | `build/a11-release` |
-| Pull request title | `Stage A11: Template release` |
-| Allowed paths | `bootstrap-build/`, `.github/workflows/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml` |
+| Branch | From the setting `stage_branch_pattern` of `build-settings.yaml`, with `{stage}` = `a11` and `{slug}` = `release` (for example `build/a11-release`). Start it from the integration branch. |
+| Pull request | Into the integration branch (setting `integration_branch`), when `review_mode` is `pull-request`. Title: `Stage A11: Template release` |
+| Allowed paths | `bootstrap-build/`, `.github/workflows/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml`, `docs/build/build-settings.yaml` |
 
 **Purpose.** Version, self-test, check the licenses, and publish the first template release.
 
@@ -41,7 +41,7 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 | 1 | Versions and notes | Version the template and each pack; write the release notes. | `bootstrap-build/scripts/accept a11 versions` |
 | 2 | onto-gov upgrade | `upgrade` and the upgrade and rendering tests. | `bootstrap-build/scripts/accept a11 upgrade` |
 | 3 | Self-test and licenses | `onto-gov selftest` with each pack and none; skill discovery and acceptance; license confirmation of each pinned release. | `bootstrap-build/scripts/accept a11 selftest` |
-| 4 | Publication | Only after the owner says "publish": tag the release, publish the image, copy `bootstrap-build/` to the template repository, tag it, and mark it as a template repository. | `bootstrap-build/scripts/accept a11 publication` |
+| 4 | Publication | Only after the owner merged the integration branch into the release branch and says "publish": tag the release on the release branch, publish the image, copy `bootstrap-build/` to the template repository, tag it, and mark it as a template repository. | `bootstrap-build/scripts/accept a11 publication` |
 
 ## 4. Acceptance
 
@@ -65,8 +65,9 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 ## 6. Owner actions
 
 - Create the template repository, and put the publication token in the CI secret store.
+- After the merge of Stage A11, merge the integration branch into the release branch (settings `integration_branch` and `release_branch`).
 - Say "publish" after you review the release notes and the self-test results.
 
 ## 7. Done
 
-Set `status: review` and open the pull request. The stage is `done` when the owner merges it. The next stage in the order is **none: Track A is complete**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **none: Track A is complete**.

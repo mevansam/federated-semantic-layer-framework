@@ -4,9 +4,9 @@
 |---|---|
 | Plan | [bootstrap-build-plan.md – Stage A2](../bootstrap-build-plan.md#stage-a2-module-checks-the-test-runner-and-the-mapping-runner) (the plan wins when this runbook disagrees) |
 | Depends on | A4 |
-| Branch | `build/a2-checks` |
-| Pull request title | `Stage A2: Module checks, the test runner, and the mapping runner` |
-| Allowed paths | `bootstrap-build/source/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml` |
+| Branch | From the setting `stage_branch_pattern` of `build-settings.yaml`, with `{stage}` = `a2` and `{slug}` = `checks` (for example `build/a2-checks`). Start it from the integration branch. |
+| Pull request | Into the integration branch (setting `integration_branch`), when `review_mode` is `pull-request`. Title: `Stage A2: Module checks, the test runner, and the mapping runner` |
+| Allowed paths | `bootstrap-build/source/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml`, `docs/build/build-settings.yaml` |
 
 **Purpose.** Build the JVM runner, `onto-check module`, the closure builder, `onto-map`, `onto-diff`, `onto-test`, and `onto-scaffold`.
 
@@ -83,4 +83,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request. The stage is `done` when the owner merges it. The next stage in the order is **A3**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A3**.

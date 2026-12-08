@@ -4,9 +4,9 @@
 |---|---|
 | Plan | [bootstrap-build-plan.md – Stage A7](../bootstrap-build-plan.md#stage-a7-release-and-documentation) (the plan wins when this runbook disagrees) |
 | Depends on | A6 |
-| Branch | `build/a7-release-tooling` |
-| Pull request title | `Stage A7: Release and documentation` |
-| Allowed paths | `bootstrap-build/source/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml` |
+| Branch | From the setting `stage_branch_pattern` of `build-settings.yaml`, with `{stage}` = `a7` and `{slug}` = `release-tooling` (for example `build/a7-release-tooling`). Start it from the integration branch. |
+| Pull request | Into the integration branch (setting `integration_branch`), when `review_mode` is `pull-request`. Title: `Stage A7: Release and documentation` |
+| Allowed paths | `bootstrap-build/source/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml`, `docs/build/build-settings.yaml` |
 
 **Purpose.** Build `onto-release assemble` and `verify`, the agent views, and `onto-docs build`.
 
@@ -47,4 +47,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request. The stage is `done` when the owner merges it. The next stage in the order is **A8**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A8**.

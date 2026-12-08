@@ -45,6 +45,8 @@ federated-semantic-layer-framework/
     bootstrap-build-plan.md         Track A
     adopter-phase-guide.md          Track B, with the phase plan template
     build/
+      build-settings.yaml           branches, review mode, coding agent, models, local tools
+      setup.md                      setup runbook: the questions of build-settings.yaml
       stage-a0.md ... stage-a11.md  runbooks of the Track A stages for coding agents
       build-state.yaml              status of each stage and checkpoint
       framework-inputs.yaml         owner inputs of Track A
@@ -63,7 +65,7 @@ federated-semantic-layer-framework/
                                     fixture; decisions from docs/domains/financial-services/
 ```
 
-The files in `docs/build/` let a coding agent build the Track A stages with the owner (bootstrap build plan, Section 4.1). The build state and the owner inputs change on the branch of each stage. The runbooks change only through a working set, like the specifications.
+The files in `docs/build/` let a coding agent build the Track A stages with the owner (bootstrap build plan, Section 4.1). The build settings, the build state, and the owner inputs change on the branch of each stage. The runbooks change only through a working set, like the specifications. No file of the distribution repository outside `bootstrap-build/` uses a fixed branch name: the build reads the release branch, the integration branch, and the stage branch pattern from `build-settings.yaml` (bootstrap build plan REQ-RUN-4).
 
 Store each working version of the documents in its own timestamped folder in `docs/tmp/{MMDDYYYY-HHMM}/`, with the reviews of that version. Copy the approved version in place to `docs/` and commit it. Do not change a timestamped folder after a later version exists.
 

@@ -1,0 +1,50 @@
+# How the Track A build proceeds (setup runbook: docs/build/setup.md).
+# The skill framework-build-stage asks these questions once, before Stage A0,
+# and records each answer with the date and 'by: owner'.
+# Every runbook and skill reads the branch names and the review mode from here.
+# No runbook, skill, or check uses a fixed branch name.
+# Never put a credential, token, or password in this file.
+schema: build-settings/1
+settings:
+  release_branch:          # the branch that receives the build after Stage A11
+    value: null
+    recorded: null
+    by: null
+  integration_branch:      # the branch that collects the stages; each stage branch starts here
+    value: null
+    recorded: null
+    by: null
+  stage_branch_pattern:    # tokens: {stage} (a0 ... a11), {slug} (from build-state.yaml)
+    value: null
+    recommended: "build/{stage}-{slug}"
+    recorded: null
+    by: null
+  review_mode:             # pull-request | local
+    value: null
+    recommended: pull-request
+    recorded: null
+    by: null
+  agent_may_push:          # yes | no (stage branches only)
+    value: null
+    recommended: "yes"
+    recorded: null
+    by: null
+  coding_agent:            # for example: GitHub Copilot, VS Code agent mode
+    value: null
+    recorded: null
+    by: null
+  models:
+    build: null
+    review: null
+    recorded: null
+    by: null
+  python:                  # the Python of Stage A0
+    value: null
+    recommended: venv/
+    recorded: null
+    by: null
+  container_runtime:       # docker | later
+    value: null
+    recommended: docker
+    recorded: null
+    by: null

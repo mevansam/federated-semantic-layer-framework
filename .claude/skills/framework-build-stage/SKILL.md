@@ -9,7 +9,7 @@ description: >-
   build", or asks what the next build step is.
 license: Apache-2.0
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   owner-class: framework
 ---
 
@@ -21,14 +21,25 @@ You build one stage of Track A. The owner decides. You prepare, build, and prove
 
 | File | Use |
 |---|---|
-| `docs/build/build-state.yaml` | The status of each stage. Read it first. Update it at each step below. |
+| `docs/build/build-settings.yaml` | How the build proceeds: the release branch, the integration branch, the stage branch pattern, the review mode, the coding agent, the models, and the local tools. Read it first. |
+| `docs/build/setup.md` | The setup runbook: the questions that fill `build-settings.yaml` |
+| `docs/build/build-state.yaml` | The status of each stage. Update it at each step below. |
 | `docs/build/stage-a<N>.md` | The runbook of the stage: questions, reading list, checkpoints, acceptance commands, stop conditions |
 | `docs/build/framework-inputs.yaml` | The values that the owner supplies. Read inputs from here only. |
 | `docs/bootstrap-build-plan.md` | The plan. It wins when it and a runbook disagree. |
 
+## Step 0: Check the settings
+
+1. Read `docs/build/build-settings.yaml`. When a setting has no value, run the setup runbook `docs/build/setup.md` before anything else: ask its questions one at a time, as in Step 2, and record the answers in `build-settings.yaml`.
+2. Use only the branch names of the settings. Never assume a branch name such as `main`. In this skill:
+   - the **release branch** is `release_branch`;
+   - the **integration branch** is `integration_branch`;
+   - the **stage branch** is `stage_branch_pattern` with `{stage}` (the stage in lower case, for example `a0`) and `{slug}` (the `slug` of the stage in `build-state.yaml`).
+3. Fetch the integration branch. Work from its latest commit.
+
 ## Step 1: Select the stage
 
-1. Read `docs/build/build-state.yaml`. For each stage with `status: review`, look at its `pull_request` (for example with `gh pr view`). When the owner merged it, set `status: done` for that stage. Make this change on the branch of the next stage, so that the owner sees it in the next pull request.
+1. Read `docs/build/build-state.yaml`. For each stage with `status: review`, check whether the owner merged it into the integration branch (with `review_mode: pull-request`, look at its `pull_request`, for example with `gh pr view`; with `review_mode: local`, check that the integration branch contains the stage branch). When it is merged, set `status: done` for that stage. Make this change on the branch of the next stage, so that the owner sees it with the next stage.
 2. When the owner named a stage, use it. Otherwise, take the first stage in `order` whose `status` is not `done`.
 3. Confirm that each stage in `depends_on` has `status: done`. If not, tell the owner which stage blocks it, and stop.
 4. When the stage has `status: building` or `review`, continue from the last checkpoint with `status: passed`. Tell the owner where you continue.
@@ -53,8 +64,8 @@ You build one stage of Track A. The owner decides. You prepare, build, and prove
 2. Show the owner:
    - the checkpoints, and the files and folders that each one creates;
    - the acceptance commands;
-   - the branch name of the runbook.
-3. Wait for the owner to say "go". Then set `status: building` and create the branch.
+   - the stage branch name, made from the settings, and the integration branch that it starts from.
+3. Wait for the owner to say "go". Then create the stage branch from the integration branch, record its name in `branch` of `build-state.yaml`, and set `status: building`. When `build-settings.yaml` has changes that are not committed, commit them first on the stage branch.
 
 ## Step 4: Build in checkpoints
 
@@ -73,18 +84,19 @@ For each checkpoint of the runbook, in order:
 2. Record each command, its result (`passed` or `failed`), and the date in `build-state.yaml`.
 3. When an acceptance item fails, go back to Step 4. Do not report the stage as complete.
 
-## Step 6: Open the pull request and stop
+## Step 6: Hand over and stop
 
-1. Set `status: review` in `build-state.yaml` and commit it on the branch.
-2. Open a pull request with the title of the runbook. In the description, list: the checkpoints, the acceptance commands and their results, the owner inputs that the stage used, and the open questions.
-3. Tell the owner to review the pull request, and to run `framework-review-stage` in a new session.
-4. Stop. The stage becomes `done` only when the owner merges the pull request. The next session records it (Step 1).
+1. Set `status: review` in `build-state.yaml` and commit it on the stage branch.
+2. With `review_mode: pull-request`: push the stage branch when `agent_may_push` is `yes` (otherwise ask the owner to push it), and open a pull request **into the integration branch** with the title of the runbook. In the description, list: the checkpoints, the acceptance commands and their results, the owner inputs that the stage used, the open questions, and the coding agent and the model (`build-settings.yaml`). Record the pull request in `build-state.yaml`.
+3. With `review_mode: local`: do not push. Tell the owner the name of the stage branch and the same list.
+4. Tell the owner to run `framework-review-stage` in a new session, with the review model of the settings.
+5. Stop. The stage becomes `done` only when the owner merges the stage branch into the integration branch. The next session records it (Step 1). Never push to the integration branch or the release branch, and never merge.
 
 ## Stop conditions
 
 Stop and ask the owner when:
 
-- an input is missing or does not validate;
+- a setting or an input is missing or does not validate;
 - a command fails two times for the same cause;
 - the runbook and the plan disagree;
 - the work needs a path outside the paths of the runbook;

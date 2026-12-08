@@ -1,26 +1,26 @@
 # Build state of Track A (bootstrap build plan, Stages A0 to A11).
 # Coding agents have no memory between sessions. This file is the memory.
 # Only the skill framework-build-stage changes it, on the branch of the stage,
-# and the owner reviews each change in the pull request of the stage.
+# and the owner reviews each change with the stage.
+# Branch names come from docs/build/build-settings.yaml.
 # Status values: pending | interviewing | building | review | done | blocked
-# A stage becomes done only after the owner merges its pull request.
+# A stage becomes done only after the owner merges it into the integration branch.
 schema: build-state/1
 plan: docs/bootstrap-build-plan.md
 inputs_file: docs/build/framework-inputs.yaml
+settings_file: docs/build/build-settings.yaml
+setup_runbook: docs/build/setup.md
 order: [A0, A1, A4, A2, A3, A5, A6, A7, A8, A9, A10, A11]
 stages:
   A0:
     name: "Setup"
     runbook: docs/build/stage-a0.md
-    branch: build/a0-setup
+    slug: setup
+    branch: null   # set when the branch is created, from stage_branch_pattern
     status: pending
     depends_on: []
     inputs:
       generator_path:
-        value: null
-        recorded: null
-        by: null
-      a0_python:
         value: null
         recorded: null
         by: null
@@ -56,7 +56,8 @@ stages:
   A1:
     name: "Skeleton, toolkit image, onto-gov, and CI"
     runbook: docs/build/stage-a1.md
-    branch: build/a1-skeleton
+    slug: skeleton
+    branch: null   # set when the branch is created, from stage_branch_pattern
     status: pending
     depends_on: [A0]
     inputs:
@@ -111,7 +112,8 @@ stages:
   A4:
     name: "Standards content"
     runbook: docs/build/stage-a4.md
-    branch: build/a4-standards
+    slug: standards
+    branch: null   # set when the branch is created, from stage_branch_pattern
     status: pending
     depends_on: [A1]
     inputs: {}
@@ -150,7 +152,8 @@ stages:
   A2:
     name: "Module checks, the test runner, and the mapping runner"
     runbook: docs/build/stage-a2.md
-    branch: build/a2-checks
+    slug: checks
+    branch: null   # set when the branch is created, from stage_branch_pattern
     status: pending
     depends_on: [A4]
     inputs:
@@ -193,7 +196,8 @@ stages:
   A3:
     name: "Generators and authoring converters"
     runbook: docs/build/stage-a3.md
-    branch: build/a3-generators
+    slug: generators
+    branch: null   # set when the branch is created, from stage_branch_pattern
     status: pending
     depends_on: [A2]
     inputs: {}
@@ -220,7 +224,8 @@ stages:
   A5:
     name: "Reference fixture"
     runbook: docs/build/stage-a5.md
-    branch: build/a5-fixture
+    slug: fixture
+    branch: null   # set when the branch is created, from stage_branch_pattern
     status: pending
     depends_on: [A2, A3, A4]
     inputs: {}
@@ -247,7 +252,8 @@ stages:
   A6:
     name: "Integration, graph, taxonomy, detection, and impact"
     runbook: docs/build/stage-a6.md
-    branch: build/a6-integration
+    slug: integration
+    branch: null   # set when the branch is created, from stage_branch_pattern
     status: pending
     depends_on: [A5]
     inputs: {}
@@ -278,7 +284,8 @@ stages:
   A7:
     name: "Release and documentation"
     runbook: docs/build/stage-a7.md
-    branch: build/a7-release-tooling
+    slug: release-tooling
+    branch: null   # set when the branch is created, from stage_branch_pattern
     status: pending
     depends_on: [A6]
     inputs: {}
@@ -301,7 +308,8 @@ stages:
   A8:
     name: "Workflows and reference adapters"
     runbook: docs/build/stage-a8.md
-    branch: build/a8-workflows
+    slug: workflows
+    branch: null   # set when the branch is created, from stage_branch_pattern
     status: pending
     depends_on: [A1, A7]
     inputs: {}
@@ -328,7 +336,8 @@ stages:
   A9:
     name: "Domain packs"
     runbook: docs/build/stage-a9.md
-    branch: build/a9-packs
+    slug: packs
+    branch: null   # set when the branch is created, from stage_branch_pattern
     status: pending
     depends_on: [A5, A8]
     inputs: {}
@@ -355,7 +364,8 @@ stages:
   A10:
     name: "Agent skills and agents"
     runbook: docs/build/stage-a10.md
-    branch: build/a10-agent-skills
+    slug: agent-skills
+    branch: null   # set when the branch is created, from stage_branch_pattern
     status: pending
     depends_on: [A8, A9]
     inputs: {}
@@ -394,7 +404,8 @@ stages:
   A11:
     name: "Template release"
     runbook: docs/build/stage-a11.md
-    branch: build/a11-release
+    slug: release
+    branch: null   # set when the branch is created, from stage_branch_pattern
     status: pending
     depends_on: [A10]
     inputs:

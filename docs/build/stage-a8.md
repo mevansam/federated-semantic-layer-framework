@@ -4,9 +4,9 @@
 |---|---|
 | Plan | [bootstrap-build-plan.md – Stage A8](../bootstrap-build-plan.md#stage-a8-workflows-and-reference-adapters) (the plan wins when this runbook disagrees) |
 | Depends on | A1, A7 |
-| Branch | `build/a8-workflows` |
-| Pull request title | `Stage A8: Workflows and reference adapters` |
-| Allowed paths | `bootstrap-build/source/libs/adapters/`, `bootstrap-build/source/libs/workflows/`, `bootstrap-build/registries/`, `bootstrap-build/inbox/`, `bootstrap-build/source/tests/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml` |
+| Branch | From the setting `stage_branch_pattern` of `build-settings.yaml`, with `{stage}` = `a8` and `{slug}` = `workflows` (for example `build/a8-workflows`). Start it from the integration branch. |
+| Pull request | Into the integration branch (setting `integration_branch`), when `review_mode` is `pull-request`. Title: `Stage A8: Workflows and reference adapters` |
+| Allowed paths | `bootstrap-build/source/libs/adapters/`, `bootstrap-build/source/libs/workflows/`, `bootstrap-build/registries/`, `bootstrap-build/inbox/`, `bootstrap-build/source/tests/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml`, `docs/build/build-settings.yaml` |
 
 **Purpose.** Build the adapter interfaces, the file-based reference adapters, the contract tests, and the workflows.
 
@@ -54,4 +54,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request. The stage is `done` when the owner merges it. The next stage in the order is **A9**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A9**.

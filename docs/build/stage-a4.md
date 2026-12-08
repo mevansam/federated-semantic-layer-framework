@@ -4,9 +4,9 @@
 |---|---|
 | Plan | [bootstrap-build-plan.md – Stage A4](../bootstrap-build-plan.md#stage-a4-standards-content) (the plan wins when this runbook disagrees) |
 | Depends on | A1 |
-| Branch | `build/a4-standards` |
-| Pull request title | `Stage A4: Standards content` |
-| Allowed paths | `bootstrap-build/semantic-model/`, `bootstrap-build/source/templates/`, `bootstrap-build/source/tests/acceptance/a4/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml` |
+| Branch | From the setting `stage_branch_pattern` of `build-settings.yaml`, with `{stage}` = `a4` and `{slug}` = `standards` (for example `build/a4-standards`). Start it from the integration branch. |
+| Pull request | Into the integration branch (setting `integration_branch`), when `review_mode` is `pull-request`. Title: `Stage A4: Standards content` |
+| Allowed paths | `bootstrap-build/semantic-model/`, `bootstrap-build/source/templates/`, `bootstrap-build/source/tests/acceptance/a4/`, and `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml`, `docs/build/build-settings.yaml` |
 
 **Purpose.** Create the standards vocabularies (RTV, CRV, TLV, `ent`, `nav`) under `{framework-base}`, the draft neutral core, the SHACL meta-shapes, and the module templates.
 
@@ -70,4 +70,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request. The stage is `done` when the owner merges it. The next stage in the order is **A2**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A2**.
