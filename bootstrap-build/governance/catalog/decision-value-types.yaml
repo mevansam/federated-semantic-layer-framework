@@ -1,0 +1,5 @@
+format: decision-value-types/1
+records:
+  PH-01:
+    value_type: iri
+    allowed_values: []
