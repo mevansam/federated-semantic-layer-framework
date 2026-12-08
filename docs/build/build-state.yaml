@@ -16,39 +16,45 @@ stages:
     name: "Setup"
     runbook: docs/build/stage-a0.md
     slug: setup
-    branch: null   # set when the branch is created, from stage_branch_pattern
-    status: pending
+    branch: finsvc-build/a0-setup
+    status: review
     depends_on: []
     inputs:
       generator_path:
-        value: null
-        recorded: null
-        by: null
+        value: tools/catalog-generator/
+        recorded: 2026-12-08
+        by: owner
       dco_scope:
-        value: null
-        recorded: null
-        by: null
+        value: pr-and-pushes-after-a0
+        recorded: 2026-12-08
+        by: owner
       branch_protection:
-        value: null
-        recorded: null
-        by: null
+        value: later
+        recorded: 2026-12-08
+        by: owner
     checkpoints:
       - id: 1
         name: "Folders"
-        status: pending
-        commit: null
+        status: passed
+        commit: f7a897a
+        command: "test -d bootstrap-build && test -d tools"
+        date: 2026-12-08
       - id: 2
         name: "Sign-off check"
-        status: pending
-        commit: null
+        status: passed
+        commit: 3d5f1b6
+        command: "venv/bin/python -m pytest tools/ci -q"
+        date: 2026-12-08
       - id: 3
         name: "Catalog generator"
-        status: pending
-        commit: null
+        status: passed
+        commit: 631cdc9
+        command: "venv/bin/python -m pytest tools/catalog-generator -q"
+        date: 2026-12-08
     acceptance:
-      command: "python -m pytest tools -q"
-      result: null
-      run: null
+      command: "venv/bin/python -m pytest tools -q"
+      result: passed
+      run: 2026-12-08
     pull_request: null
     blocked_by: []
     notes:
