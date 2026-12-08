@@ -1,0 +1,725 @@
+# Generated from docs/decisions.md by tools/catalog-generator/generate_catalog.py.
+# Do not edit by hand.
+format: decision-catalog/1
+framework_version: '4.2'
+records:
+- id: Q29
+  title: Domain pack
+  phase: 0
+  stage: 0
+  criticality: Critical
+  owner: Council; standards governance team
+  guidance: Choose the pack of the industry of the enterprise. Without a pack, the enterprise also decides
+    Q27, Q28, and Q30.
+  pack_outcomes:
+    financial-services: financial-services
+  value_type: free-text
+  allowed_values: []
+- id: Q27
+  title: Foundation ontology
+  phase: 0
+  stage: 0
+  criticality: Critical
+  owner: Standards governance team; council
+  guidance: Score the candidates with the criteria of Ontology Table 8-3 and record the scores in the
+    ODR.
+  pack_outcomes:
+    financial-services: OMG Commons Ontology Library
+  value_type: free-text
+  allowed_values: []
+- id: PH-01
+  title: Enterprise base IRI
+  phase: 0
+  stage: 0
+  criticality: Critical
+  owner: Standards governance team
+  guidance: Choose a stable HTTP IRI base under enterprise control. Do not use a host name of a system.
+    Record it in an Ontology Decision Record.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: Q21
+  title: Source-control, identity, and CI services
+  phase: 0
+  stage: 0
+  criticality: Critical
+  owner: Platform owners
+  guidance: '**Use this template** needs GitHub. An enterprise that uses other source control clones `{template-repository}`
+    at the release tag, pushes it to its own system, and runs `onto-gov init` there. Q21 then decides
+    where the repository lives and which CI runs it. Other CI services call the same CLIs (Governance
+    REQ-DIST-5).'
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: Q23
+  title: Access-control groups for code owners
+  phase: 0
+  stage: 1
+  criticality: High
+  owner: Platform owners; domain owners
+  guidance: Which identity groups map to the folder-level code owners of the repository?
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-03
+  title: Council meeting cadence
+  phase: 0
+  stage: 1
+  criticality: High
+  owner: Council charter
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: Q17
+  title: Owner of the use-case register
+  phase: 0
+  stage: 1
+  criticality: High
+  owner: Council
+  guidance: Who owns the use-case register and the maturity self-assessment (Section 20.5)?
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: Q36
+  title: Coding agents for the agent skills
+  phase: 0
+  stage: 1
+  criticality: High
+  owner: Platform team; developer tooling owner
+  guidance: Select the coding agents that the developers and the CI runner (Q34) use. When the Claude
+    Code setup does not read `AGENTS.md` (for example when it cannot load its feature settings), record
+    it; the render then generates a `CLAUDE.md` that imports `AGENTS.md`.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: Q22
+  title: Build and release locations
+  phase: 0
+  stage: 2
+  criticality: High
+  owner: Platform owners
+  guidance: 'Also decide where the toolkit image comes from: the published image, a mirror in the enterprise
+    registry, or an image that the enterprise builds from the recipe (Governance REQ-DIST-4).'
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: Q33
+  title: Adapter of each workflow
+  phase: 0
+  stage: 2
+  criticality: High
+  owner: Platform owners; workflow owners
+  guidance: Keep a reference adapter where no enterprise system is needed yet. A new enterprise adapter
+    must pass the contract tests (REQ-CTL-7). Revisit for Phase 1.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-20
+  title: Test time budgets
+  phase: 0
+  stage: 2
+  criticality: High
+  owner: Platform lead
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: Q35
+  title: Sources that agent skills may read and send to a model provider
+  phase: 0
+  stage: 2
+  criticality: High
+  owner: Security; data classification owner; council
+  guidance: Decide before anyone runs a harvesting skill, interactively or headless. The skills send the
+    source model and short extracts only (REQ-SRC-4). Exclude repositories with regulated content unless
+    the model provider is approved for it.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-02
+  title: Pinned external releases
+  phase: 0
+  stage: 3
+  criticality: High
+  owner: Standards governance team
+  guidance: Pin the releases of the foundation ontology and of each industry reference ontology. Use only
+    released modules (REQ-EXT-1). With a pack, the `external_releases` of the pack decision file are the
+    default (Governance and Tooling Specification REQ-PACK-1). Confirm or replace them.
+  pack_outcomes:
+    financial-services: Not decided by the pack. The pack names the FIBO and Commons releases that its
+      fixture was tested with.
+  value_type: free-text
+  allowed_values: []
+- id: PH-03
+  title: Verified external IRIs
+  phase: 0
+  stage: 3
+  criticality: High
+  owner: Standards governance team
+  guidance: Verify each adopted and aligned external IRI against the pinned release (REQ-EXT-4).
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-08
+  title: Core and core extension definitions
+  phase: 0
+  stage: 3
+  criticality: High
+  owner: Standards governance team
+  guidance: Confirm or replace the draft definitions of the neutral core that the template ships, and
+    the definitions of the core extension of the pack.
+  pack_outcomes:
+    financial-services: Draft definitions of `corefs` (pack Table 4-1)
+  value_type: free-text
+  allowed_values: []
+- id: PH-10
+  title: Instance IRI policy
+  phase: 0
+  stage: 3
+  criticality: High
+  owner: Standards governance team, with data providers
+  guidance: Define how payload mappings mint instance IRIs from source keys, so that facts from different
+    tools join (REQ-TLV-5). Sources such as planning, CRM, custody, and workplace systems seldom share
+    a natural key. Decide where the shared enterprise identifier comes from. One pattern is an identity
+    resolution tool that returns the enterprise identifier for a source key; other tools take it as a
+    `tlv:PriorToolOutput` input.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: Q28
+  title: Industry reference ontologies
+  phase: 0
+  stage: 3
+  criticality: High
+  owner: Standards governance team; domain owners
+  guidance: Score the candidates with the criteria of Ontology Table 8-3. Without a pack, decide it in
+    Stage 3. Record the outcome "none", with an ODR, when the enterprise adopts no industry ontology.
+  pack_outcomes:
+    financial-services: FIBO, Release-maturity ontologies, one pinned FIBO Production release
+  value_type: free-text
+  allowed_values: []
+- id: Q30
+  title: Core extension
+  phase: 0
+  stage: 3
+  criticality: High
+  owner: Standards governance team
+  guidance: Add only industry classes that many domains use (REQ-CORE-4).
+  pack_outcomes:
+    financial-services: '`corefs` with the classes of pack Table 4-1'
+  value_type: free-text
+  allowed_values: []
+- id: PH-04
+  title: Partitioning taxonomy source
+  phase: 0
+  stage: 4
+  criticality: High
+  owner: Taxonomy owner of the subject-area taxonomy
+  guidance: Register the source, its format, and its current version in the taxonomy hub.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-17
+  title: Intent, capability, journey, and data-concept scheme sources and owners
+  phase: 0
+  stage: 4
+  criticality: High
+  owner: Taxonomy owners, with product and domain owners
+  guidance: Register each approved scheme, its source, format, version, owner, and intended use. Keep
+    source ownership when the hub ingests the scheme.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: Q24
+  title: First domain
+  phase: 0
+  stage: 5
+  criticality: High
+  owner: Council; domain owners
+  guidance: The gate of Stage 5 needs an outcome (REQ-GATE-1). When the enterprise has not chosen the
+    first domain yet, record the outcome "deferred to Phase 1" with an ODR. Phase 1 planning then decides
+    it.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: Q9
+  title: Domain register
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Council; domain owners
+  guidance: Derive the domains from the partitioning taxonomy (D-04). The council confirms each row (PH-05,
+    PH-06).
+  pack_outcomes:
+    financial-services: The candidate domains of pack Table 5-1
+  value_type: free-text
+  allowed_values: []
+- id: Q31
+  title: Adoption of the baseline rule types
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Domain owners; business rule owners
+  guidance: Confirm, change, or remove each baseline type. Write real rule instances with authority and
+    effective dates. Do not release samples (D-41).
+  pack_outcomes:
+    financial-services: The baseline of pack Section 6, Provisional
+  value_type: free-text
+  allowed_values: []
+- id: Q-O8
+  title: Monetary and quantity attributes
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Standards governance team
+  guidance: Choose between a literal with a unit annotation and a quantity node.
+  pack_outcomes:
+    financial-services: Decimal literal with `ent:unit`; `corefs:MonetaryAmount` node only for more than
+      one currency
+  value_type: free-text
+  allowed_values: []
+- id: Q18
+  title: Lineage for risk and regulatory reporting
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Business owners; compliance
+  guidance: Will answers of the runtime platform feed risk or regulatory reporting?
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-05
+  title: Domain list and domain owners
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Enterprise Ontology Council
+  guidance: Confirm each row of Table 15-2 and name one accountable owner per domain.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-06
+  title: Canonical ontologies per domain
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Domain owner, council approves
+  guidance: Confirm the prefixes and the level-2 nodes that each canonical ontology covers.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-07
+  title: Sub-domains per domain
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Primary domain owner
+  guidance: List the sub-domains, their kind, their parents, and their stewards. Start with the sub-domains
+    that have data providers.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-09
+  title: Enterprise function library
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Standards governance team
+  guidance: List the functions that formulas may use (for example `days_between`, `years_between`, `add_months`).
+    Give each a definition in FEEL and test vectors.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-11
+  title: Authorization scope names
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Security team
+  guidance: Define the scope names that tool descriptors use and that on-behalf-of tokens carry.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-12
+  title: Reference scheme content
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Reference data owners
+  guidance: Supply the concepts of each reference scheme (tax treatment, engagement model, registration
+    type, filing status, goal health, holding term, and others).
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-13
+  title: Supported languages
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Standards governance team
+  guidance: List the languages for labels and retrieval cues.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-14
+  title: MCP server registry
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: AI platform team
+  guidance: Define where MCP servers are registered and how a tool descriptor refers to one.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-16
+  title: Product-domain views and owners
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Product or service owners, with domain owners
+  guidance: Register each product or service view and its published canonical and sub-domain modules.
+    Do not create a new ontology ownership area.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-18
+  title: Approved data catalog, enterprise data model metadata source, and DCAT exchange profile
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Data governance and platform owners
+  guidance: Identify the catalog and the data model metadata interface, the model-element identifiers,
+    and the links to data concepts and provider bindings.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: PH-19
+  title: Context scheme sources and owners (segment, channel, jurisdiction)
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Client segmentation owner, channel owner, and jurisdiction (legal or compliance) owner, with
+    taxonomy owners
+  guidance: Register each context scheme, its source, format, version, owner, and the source-system codes
+    that it maps to. Do not invent concepts or definitions.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-01
+  title: Enterprise release cadence
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Council
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-02
+  title: Release cut-off point
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Council
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-04
+  title: Forum cadences
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Council
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-05
+  title: Expedited review response time
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Council
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-07
+  title: Publication objection window
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Council
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-08
+  title: Minimum Provisional period
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Council
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-09
+  title: Minimum deprecation period
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Council
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-10
+  title: Minimum test cases per rule type
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Standards governance team
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-12
+  title: Standards review cadence
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Council
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-13
+  title: Metric targets
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Council, after a baseline period
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-14
+  title: Phase durations
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Program leadership
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-15
+  title: Taxonomy refresh cadences
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Taxonomy owner
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-16
+  title: Maximum expansion rounds
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: AI platform lead, approved by the council
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-17
+  title: Triple store
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Platform lead, approved by the council
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-18
+  title: Taxonomy-to-ontology mapping predicate
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Ontology lead, approved by the council
+  guidance: Choose from the SSSOM recommended predicates when the meaning fits (for example `rdfs:seeAlso`),
+    or define an enterprise annotation property. Never `oboInOwl:hasDbXref`.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-19
+  title: Test coverage thresholds
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Council, after a baseline period
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-21
+  title: Context combination limit
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Platform lead
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-22
+  title: OBQC rule thresholds
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: AI platform lead, approved by the council, after a baseline period
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-23
+  title: Intent selection threshold
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: AI platform lead, approved by the council, after a baseline period
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: Q34
+  title: Headless agent runs
+  phase: 1
+  stage: null
+  criticality: Medium
+  owner: Platform team; security; council
+  guidance: Select a runner and a model that the enterprise AI policy approves. Start with `onto-review`
+    on pull requests. Keep the reference runner adapter (off) until this record is decided. Store credentials
+    in the CI secret store (REQ-HL-3). Build the runner image from the template recipe (REQ-HL-7). Create
+    a bot identity that is not a code owner and cannot approve or merge (REQ-HL-9).
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-06
+  title: Finding response times
+  phase: 2+
+  stage: null
+  criticality: Low
+  owner: Council
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
+- id: P-11
+  title: AI detector review
+  phase: 2+
+  stage: null
+  criticality: Low
+  owner: Platform team, approved by the council
+  guidance: The owner decides the value and records it in the decision file of the enterprise, with an
+    ODR. `onto-gov config build` adds it to the governance configuration. The specifications propose no
+    value.
+  pack_outcomes:
+    financial-services: null
+  value_type: free-text
+  allowed_values: []
