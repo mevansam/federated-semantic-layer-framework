@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "$#" -lt 1 ]; then
+  echo "Usage: $0 <stage> [<checkpoint>]" >&2
+  exit 2
+fi
+
+STAGE="$1"
+CHECKPOINT="${2:-}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TEMPLATE_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+IMAGE="${ONTO_TOOLKIT_IMAGE:-finsvc-onto-toolkit:dev}"
+DOCKERFILE_DIR="${TEMPLATE_ROOT}/source/pipelines/toolkit-image"
+
+if [ "${REBUILD_IMAGE:-0}" = "1" ] || ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
+  echo "Building toolkit image ${IMAGE}..."
+  docker build -t "$IMAGE" "$DOCKERFILE_DIR"
+fi
+
+if [ -n "$CHECKPOINT" ]; then
+  TARGET="source/tests/acceptance/${STAGE}/test_${CHECKPOINT}.py"
+else
+  TARGET="source/tests/acceptance/${STAGE}"
+fi
+
+docker run --rm \
+  -v "${TEMPLATE_ROOT}:/workspace" \
+  -w /workspace \
+  "$IMAGE" \
+  pytest "$TARGET" -q
