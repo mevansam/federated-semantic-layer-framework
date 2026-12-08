@@ -142,7 +142,7 @@ stages:
       command: "bootstrap-build/scripts/accept a1"
       result: passed
       run: 2026-12-08
-    pull_request: null
+    pull_request: "https://github.com/mevansam/federated-semantic-layer-framework/pull/2"
     blocked_by: []
     notes: []
   A4:
