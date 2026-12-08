@@ -55,7 +55,7 @@ stages:
       command: "venv/bin/python -m pytest tools -q"
       result: passed
       run: 2026-12-08
-    pull_request: null
+    pull_request: "https://github.com/mevansam/federated-semantic-layer-framework/pull/1"
     blocked_by: []
     notes:
       - "LICENSE, NOTICE, and CONTRIBUTING.md exist already (commit 3cd5899). Stage A0 does not change them."
