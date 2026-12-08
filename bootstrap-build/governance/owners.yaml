@@ -1,0 +1,20 @@
+format: owners/1
+people:
+  - id: "standards-lead"
+    name: "Standards Lead"
+    roles: [standards-owner]
+  - id: "council-chair"
+    name: "Council Chair"
+    roles: [council-member]
+groups:
+  - id: "standards-governance-team"
+    members: ["standards-lead"]
+  - id: "council"
+    members: ["council-chair"]
+paths:
+  - pattern: "/semantic-model/shared/ontologies/core/"
+    owners: ["standards-governance-team"]
+    required_approvals: ["standards-governance-team", "council"]
+  - pattern: "/governance/"
+    owners: ["standards-governance-team", "council"]
+    required_approvals: ["council"]

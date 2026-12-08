@@ -1,0 +1,19 @@
+format: adapters/1
+toolkit_image: "finsvc-onto-toolkit:dev"
+adapters:
+  identity:         { kind: file,     path: governance/owners.yaml }
+  source-control:   { kind: github }
+  work-tracking:    { kind: file,     path: governance/work-items/ }
+  messaging:        { kind: file,     path: build/notifications/ }
+  data-catalog:     { kind: file,     path: build/catalog/ }
+  tool-registry:    { kind: file,     path: registries/tools.yaml }
+  policy-service:   { kind: file,     path: registries/scopes.yaml }
+  taxonomy-source:  { kind: file,     path: inbox/taxonomies/ }
+  artifact-source:  { kind: file,     path: vendor/ }
+  signing:          { kind: file,     path: build/keys/ }
+  artifact-store:   { kind: file,     path: build/releases/ }
+  triple-store:     { kind: embedded, path: build/graph/ }
+  portal:           { kind: file,     path: build/docs/ }
+  llm:              { kind: off }
+  ai-runner:        { kind: off }
+  runtime-feedback: { kind: file,     path: inbox/runtime-feedback/ }
