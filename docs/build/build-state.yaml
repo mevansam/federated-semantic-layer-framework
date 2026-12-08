@@ -17,7 +17,7 @@ stages:
     runbook: docs/build/stage-a0.md
     slug: setup
     branch: finsvc-build/a0-setup
-    status: review
+    status: done
     depends_on: []
     inputs:
       generator_path:
@@ -52,33 +52,49 @@ stages:
         command: "venv/bin/python -m pytest tools/catalog-generator -q"
         date: 2026-12-08
     acceptance:
-      command: "venv/bin/python -m pytest tools -q"
-      result: passed
-      run: 2026-12-08
+      - id: 1
+        condition: "The catalog has one entry for each enterprise record, with its phase, stage, criticality, and value type."
+        command: "venv/bin/python -m pytest tools/catalog-generator -q -k entries"
+        result: passed
+        run: 2026-12-08
+      - id: 2
+        condition: "The generator fails when a stage table and a Needed by field disagree."
+        command: "venv/bin/python -m pytest tools/catalog-generator -q -k disagree"
+        result: passed
+        run: 2026-12-08
+      - id: 3
+        condition: "A commit without a sign-off fails the CI of the distribution repository."
+        command: "venv/bin/python -m pytest tools/ci -q, and a test pull request with an unsigned commit that the dco workflow rejects"
+        result: deferred
+        run: null
+        deferred: 2026-12-08
+        by: owner
+        reason: "No branch protection yet."
     pull_request: "https://github.com/mevansam/federated-semantic-layer-framework/pull/1"
     blocked_by: []
     notes:
       - "LICENSE, NOTICE, and CONTRIBUTING.md exist already (commit 3cd5899). Stage A0 does not change them."
+      - "Owner deferred acceptance condition 3 on 2026-12-08. Reason: no branch protection yet. The unit tests passed (venv/bin/python -m pytest tools/ci -q, 5 passed). The unsigned-commit pull request was not run."
   A1:
     name: "Skeleton, toolkit image, onto-gov, and CI"
     runbook: docs/build/stage-a1.md
     slug: skeleton
-    branch: null   # set when the branch is created, from stage_branch_pattern
-    status: pending
+    branch: finsvc-build/a1-skeleton
+    status: building
     depends_on: [A0]
     inputs:
       python_base:
-        value: null
-        recorded: null
-        by: null
+        value: "python:3.12-slim"
+        recorded: 2026-12-08
+        by: owner
       java_runtime:
-        value: null
-        recorded: null
-        by: null
+        value: "openjdk-17-jre-headless"
+        recorded: 2026-12-08
+        by: owner
       dev_image:
-        value: null
-        recorded: null
-        by: null
+        value: "finsvc-onto-toolkit:dev"
+        recorded: 2026-12-08
+        by: owner
     checkpoints:
       - id: 1
         name: "Layout"
