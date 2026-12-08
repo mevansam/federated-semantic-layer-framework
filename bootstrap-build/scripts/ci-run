@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO="${1:-.}"
+
+if [ ! -f "${REPO}/governance/template.lock" ]; then
+  echo "CI state: uninitialized template repository (no governance/template.lock)."
+  onto-gov --repo "$REPO" selftest
+  exit 0
+fi
+
+echo "CI state: initialized enterprise repository (governance/template.lock present)."
+onto-gov --repo "$REPO" decisions check
+onto-gov --repo "$REPO" owners check
+python3 "${REPO}/source/pipelines/toolkit-image/check_licenses.py" --lock "${REPO}/source/pipelines/toolkit-image/toolkit.lock.yaml" --output "${REPO}/THIRD-PARTY-NOTICES.md" --check
+echo "Full pipeline passed."
