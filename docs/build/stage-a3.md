@@ -50,7 +50,7 @@ Each condition comes from the plan. Write one test for each condition in `bootst
 | 2 | V-10 fails on a rule test with a wrong expected result. |
 | 3 | V-11 finds a hand-edited generated file. |
 
-Also run the repository checks before the hand-over: the commands of the CI workflows of this repository (`.github/workflows/`), for example `python -m pytest tools -q` and `python tools/catalog-generator/generate_catalog.py --check`. Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
+Also run `tools/check` before the hand-over (from Stage A0 on), and record its result and the commit that it ran on in `repository_checks`. No step needs a CI service (Governance REQ-CI-1). Never skip the Git hooks (`--no-verify`). Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
 
 ## 5. Stop and ask the owner when
 

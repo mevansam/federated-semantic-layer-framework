@@ -1257,7 +1257,7 @@ The documentation portal is generated from the release. Each page shows the defi
 
 **REQ-CFG-4.** A tool SHALL read a parameter only when the step that needs it runs. A tool SHALL NOT stop at start because a parameter of another step is undecided. This lets Phase 0 run while most parameters are undecided.
 
-**REQ-CFG-5.** P-20 (test time budgets) is the one exception to the stop of REQ-CFG-3. When P-20 has no outcome, a tool runs without its own time limit, the time limit of the CI job applies, and the report states that the budget is undecided. A time limit only stops work. It does not change a result, so running without it is safe. The template CI and the reference fixture therefore run before any enterprise decision. Every other undecided parameter still stops the step that needs it.
+**REQ-CFG-5.** P-20 (test time budgets) is the one exception to the stop of REQ-CFG-3. When P-20 has no outcome, a tool runs without its own time limit, the time limit of the job that runs the pipeline applies (if any), and the report states that the budget is undecided. A time limit only stops work. It does not change a result, so running without it is safe. The template CI and the reference fixture therefore run before any enterprise decision. Every other undecided parameter still stops the step that needs it.
 
 ### 20.5 Use-case register and maturity self-assessment
 
@@ -1324,10 +1324,10 @@ flowchart LR
 |---|---|---|
 | WP-G1 Repositories, registry, configuration | Repository layout, file-based registry, decision file, configuration, `onto-gov` | Identity (owners), source control |
 | WP-G2 Toolkit image | Container image with pinned tools (D-35) | none |
-| WP-G3 Module pipeline | `onto-check` module checks, `onto-diff`, CI workflow | Source control (pull request comments, approvals) |
+| WP-G3 Module pipeline | `onto-check` module checks, `onto-diff`, the `pr` pipeline of `scripts/ci-run` | Source control (pull request comments, approvals) |
 | WP-G4 Tool, hint, and formula checks | `onto-check`, `onto-map` | Tool registry, policy service (endpoint and scope checks) |
 | WP-G5 Generators | `onto-gen` | none |
-| WP-G6 Integration pipeline | `onto-check integration`, CI workflow | none |
+| WP-G6 Integration pipeline | `onto-check integration`, the `integration` pipeline of `scripts/ci-run` | none |
 | WP-G7 Detector | `onto-detect` deterministic rules | LLM service (AI-assisted findings) |
 | WP-G8 Impact analyzer | `onto-impact` | none |
 | WP-G9 Workflow integration | File-based work items and notifications | Work tracking, messaging, calendar |
@@ -1345,7 +1345,7 @@ Each work package gives the dependencies, inputs, steps, outputs, and acceptance
 
 | Item | Content |
 |---|---|
-| Depends on | Enterprise source control, CI templates, and identity groups |
+| Depends on | Enterprise source control, identity groups, and the CI wrapper of the enterprise when it uses a CI service (Q21) |
 | Inputs | Sections 18, 19, 20.4; Appendix E |
 | Steps | 1. Create the template repository layout of the Repository Design Specification. 2. Create the registry schema from the metadata model of Section 19, including product-domain views and provider-binding locations and scopes. 3. Load the owners and groups from identity and access. 4. Create the governance configuration file from Appendix E with every parameter marked `undecided`. 5. Add CODEOWNERS rules generated from the registry. |
 | Outputs | Repositories or logical areas, registry, configuration file |
@@ -1525,7 +1525,7 @@ The work has two tracks (D-33). **Track A** builds the bootstrap-build template 
 
 | Phase | Outcomes | Work packages |
 |---|---|---|
-| Track A. Bootstrap build | The bootstrap-build template: all standalone tools and CLIs, the toolkit image, the reference adapters, the CI workflows, the standards vocabularies, the draft neutral core, the reference fixture, and the domain packs | WP-G1 to WP-G15 (the template parts, Table 22-1), WP-O2, WP-O8 |
+| Track A. Bootstrap build | The bootstrap-build template: all standalone tools and CLIs, the toolkit image, the reference adapters, the pipeline command and the optional CI wrappers, the standards vocabularies, the draft neutral core, the reference fixture, and the domain packs | WP-G1 to WP-G15 (the template parts, Table 22-1), WP-O2, WP-O8 |
 | 0. Foundations | Repository instantiated from the template. Council chartered. Decision file in force; the Phase 0 gate passes. Domain pack applied, or foundation ontology chosen. Standards layer confirmed. Extraction and alignment modules. Taxonomy hub with the partitioning taxonomy. Fixture of the pack passes. | WP-O1, WP-O3, WP-O4; configuration of the template |
 | 1. First domains | Canonical ontologies for the first domains. Sub-domains and provider binding modules for the first data providers. Rule and hint catalogs with generated executables. Enterprise adapters for the workflows that the enterprise needs. First enterprise release. | WP-O5 to WP-O7; adapters of WP-G9, WP-G11, WP-G13 |
 | 2. Federation at scale | Remaining domains. Line-of-business sub-domains. Lens taxonomies. Workflow integration. | Enterprise plan |
@@ -1614,6 +1614,16 @@ flowchart LR
 
 **REQ-CTL-6.** A workflow SHALL be idempotent. A second run with the same input gives no second work item, comment, or publication.
 
+**REQ-CI-1.** No check, gate, acceptance condition, or release step SHALL depend on a CI service. Each pipeline is one command that runs in the toolkit image: `scripts/ci-run <pipeline>` in the template, with the pipelines `pr`, `integration`, `release`, and `agents`; and `tools/check` in the distribution repository. A person, a Git hook, a scheduler, or a CI service can start it. In this specification, "CI" means a run of this command, by any of them.
+
+**REQ-CI-2.** A CI service is optional (Q21). The template ships wrappers for GitHub Actions (`ci/github/`) and Jenkins (`ci/jenkins/`). They are not active in a new repository. `onto-gov ci install <service>` copies the wrapper of the service to its place (for example `.github/workflows/`). A wrapper SHALL only call `scripts/ci-run`. It adds no check of its own.
+
+**REQ-CI-3.** Each run of `scripts/ci-run` SHALL write a run report to `.onto/reports/<pipeline>-<commit>.yaml` (not committed): the pipeline, the full commit hash, the date, the digest of the toolkit image, a clean-tree flag, and the result of each check. A pull request includes the summary of the report of its last commit.
+
+**REQ-CI-4.** The template ships Git hooks in `scripts/hooks/`: `pre-commit` runs fast checks of the staged files, and `pre-push` runs `scripts/ci-run pr`. `onto-gov hooks install` sets `core.hooksPath` to this folder. The hooks are a safety net; a person can skip them. The controls are the review, which runs the pipeline again on the last commit, and REQ-CI-5.
+
+**REQ-CI-5.** `scripts/ci-run release` SHALL run the full pipeline on the commit that it releases, on a clean working tree. A run report of another commit does not count for a release.
+
 ### 25.2 Standalone tools and CLIs
 
 The CLIs are one Python package with one entry point for each command group (D-35). The JVM tools run inside the toolkit image.
@@ -1622,7 +1632,7 @@ The CLIs are one Python package with one entry point for each command group (D-3
 
 | CLI | Purpose | Main commands | Checks and functions | Work package |
 |---|---|---|---|---|
-| `onto-gov` | Repository and decision management | `init --pack <pack> [--base <IRI>]`, `rebase --to <IRI>`, `decisions check`, `phase check <phase> [--stage <n>]`, `config build`, `config validate`, `odr new`, `owners check`, `owners build`, `selftest`, `upgrade --to <version> [--pack-version <version>]` | Instantiation from the template; rendering of template files with the enterprise base (REQ-UPG-8, REQ-UPG-9); the phase gate (Section 25.6); generation of the governance configuration; ODR templates; owner consistency and generation of the code owner file (Appendix H.2); the template self-test (REQ-DIST-5); template and pack upgrades (Section 25.7) | WP-G1 |
+| `onto-gov` | Repository and decision management | `init --pack <pack> [--base <IRI>]`, `rebase --to <IRI>`, `hooks install`, `ci install <service>`, `decisions check`, `phase check <phase> [--stage <n>]`, `config build`, `config validate`, `odr new`, `owners check`, `owners build`, `selftest`, `upgrade --to <version> [--pack-version <version>]` | Instantiation from the template; rendering of template files with the enterprise base (REQ-UPG-8, REQ-UPG-9); the phase gate (Section 25.6); generation of the governance configuration; ODR templates; owner consistency and generation of the code owner file (Appendix H.2); the template self-test (REQ-DIST-5); template and pack upgrades (Section 25.7) | WP-G1 |
 | `onto-scaffold` | New modules from templates | `module new --type <type>`, `binding new`, `view new`, `fixture new` | The templates of Ontology Design Specification Part E, with the manifest and the requirements record | WP-G1, WP-G3 |
 | `onto-check` | Validation checks | `module <path>`, `integration`, `release <candidate>` | V-01 to V-42 at module level; V-21 to V-24 and V-33 at integration level; V-39 on release candidates | WP-G3, WP-G4, WP-G6 |
 | `onto-diff` | Semantic diff | `diff <base> <head>` | Added, changed, and removed terms; change class (Section 8) | WP-G3 |
@@ -1705,7 +1715,7 @@ The code of each adapter interface, its file-based reference adapter, and its co
 | In the distribution | Not in the distribution |
 |---|---|
 | The framework specifications | Enterprise content: domains, sub-domains, rules, bindings |
-| The bootstrap-build template: CLIs, toolkit image recipe, CI workflows, reference adapters, adapter contract tests, standards vocabularies, draft neutral core, reference fixture, decision catalog | Enterprise adapters |
+| The bootstrap-build template: CLIs, toolkit image recipe, the pipeline command and the optional CI wrappers, reference adapters, adapter contract tests, standards vocabularies, draft neutral core, reference fixture, decision catalog | Enterprise adapters |
 | Domain packs with their Phase 0 builds, for example the financial-services pack | Phase 1 and later builds, which are specific to each enterprise |
 | The adopter phase guide and the phase plan template | Enterprise parameter values and decisions |
 | The agent skills and agents of the template, and the skills for framework maintainers | Enterprise skills and agents |
@@ -1717,18 +1727,18 @@ A GitHub template repository must be a full repository. The folder `bootstrap-bu
 
 **REQ-DIST-1.** Each template release SHALL copy the content of `bootstrap-build/` at the release tag of the distribution repository to the template repository (`{template-repository}`), commit it with the template version, and tag it with the template version. The template repository SHALL be marked as a GitHub template repository.
 
-**REQ-DIST-2.** Nobody SHALL change the template repository directly. A change goes through a pull request to the distribution repository and a new template release. The CI of the template repository runs the template self-test on each release commit.
+**REQ-DIST-2.** Nobody SHALL change the template repository directly. A change goes through a pull request to the distribution repository and a new template release. The release step of the distribution runs the template self-test on each release commit (REQ-CI-5).
 
 **REQ-DIST-3.** The recipe of the toolkit image SHALL be in `source/pipelines/toolkit-image/` of the template, with the lock file of its components (REQ-CTL-4). Each template release SHALL build the image from the recipe and publish it to the container registry of the distribution (`{image-registry}`), tagged with the template version. The release notes SHALL give the digest of the image. The published image SHALL contain the license texts of its components and a link to the source of each LGPL component (REQ-LIC-2).
 
 **REQ-DIST-4.** An enterprise SHALL refer to the toolkit image by digest. It MAY use the published image, mirror it to its own registry (Q22), or build the image from the recipe. Until Q22 has an outcome, the enterprise SHALL use the published image with the digest of the release notes. `onto-gov init` and the first CI runs need the image before Phase 0, Stage 2 decides its source. An image that the enterprise builds SHALL pass the template self-test before CI uses it. The governance configuration records the image reference, and the CI workflows read it from there.
 
-**REQ-DIST-5.** The CI workflows of the template SHALL find the state of the repository from the file `governance/template.lock`:
+**REQ-DIST-5.** `scripts/ci-run` SHALL find the state of the repository from the file `governance/template.lock`:
 
 1. **No `template.lock`.** This is the template repository, or a new repository that **Use this template** made and that `onto-gov init` did not initialize yet. CI SHALL run `onto-gov selftest` and nothing else. The self-test copies the repository to a temporary folder, runs `onto-gov init` there with each pack in `packs/` (none before Stage A9 of the bootstrap build plan) and with `--pack none`, and runs the full CI in each copy. It SHALL NOT change the repository. The CI summary SHALL state that the repository is not initialized and that the next step is `onto-gov init`.
-2. **`template.lock` present.** The repository is initialized. CI SHALL run the full pipeline.
+2. **`template.lock` present.** The repository is initialized. `scripts/ci-run` SHALL run the full pipeline.
 
-The first commit that **Use this template** makes therefore passes CI, and the template repository tests itself on each release commit (REQ-DIST-2).
+The first commit that **Use this template** makes therefore passes `scripts/ci-run`, and the template repository tests itself on each release commit (REQ-DIST-2).
 
 **Licensing (Q32)**
 
@@ -1740,7 +1750,7 @@ The first commit that **Use this template** makes therefore passes CI, and the t
 
 **REQ-LIC-4.** Before a pack is released, the release check SHALL confirm the license of each pinned external release and record it in the pack release notes. A pack SHALL NOT state or suggest that the owner of an external ontology or its trademark endorses the pack.
 
-**REQ-LIC-5.** Contributions to the distribution SHALL have a Developer Certificate of Origin sign-off on each commit. CI SHALL check the sign-off. The template does not apply this rule to enterprise repositories.
+**REQ-LIC-5.** Contributions to the distribution SHALL have a Developer Certificate of Origin sign-off on each commit. The `commit-msg` hook of the distribution repository rejects a commit without it, and `tools/check` checks each commit of a branch before the merge. The template does not apply this rule to enterprise repositories.
 
 ### 25.6 Decision file and phase gate
 
@@ -1771,7 +1781,7 @@ An enterprise repository starts as a copy of the template. A repository made fro
 
 | Class | Content | Changed by |
 |---|---|---|
-| Template-owned | `source/` (including the template skill and agent sources `source/skills/onto-*` and `source/agents/onto-*`), the CI workflows, the decision catalog, the schemas, the tests of the template, `AGENTS.md`, the framework vocabularies (`semantic-model/shared/ontologies/rtv/`, `crv/`, `tlv/`, and `ent/`, and `semantic-model/shared/taxonomies/navigation/`), the module and manifest templates (`semantic-model/shared/templates/`), the function library of the template (`semantic-model/shared/functions/function-library.yaml`), and the reference fixture (`fixtures/reference/`) | `onto-gov upgrade` only |
+| Template-owned | `source/` (including the template skill and agent sources `source/skills/onto-*` and `source/agents/onto-*`), `scripts/ci-run`, `scripts/hooks/`, the CI wrappers of `ci/`, the decision catalog, the schemas, the tests of the template, `AGENTS.md`, the framework vocabularies (`semantic-model/shared/ontologies/rtv/`, `crv/`, `tlv/`, and `ent/`, and `semantic-model/shared/taxonomies/navigation/`), the module and manifest templates (`semantic-model/shared/templates/`), the function library of the template (`semantic-model/shared/functions/function-library.yaml`), and the reference fixture (`fixtures/reference/`) | `onto-gov upgrade` only |
 | Pack-owned | The core extension of the pack (`core-{pack}/`), the pack fixture (`fixtures/{pack}/`), the external releases that the pack pins in `vendor/`, and the pack skill sources (`source/skills/{pack}-*/`) | `onto-gov upgrade --pack-version` only |
 | Enterprise-owned | All other content, for example the core (`semantic-model/shared/ontologies/core/`), the extraction and alignment modules, the function library additions (`function-library-enterprise.yaml`), the other `semantic-model/` content, `governance/decisions.yaml`, the owners, the ODRs, `docs/`, `registries/`, and `extensions/` (for example enterprise extractors) | The enterprise, through pull requests |
 
@@ -2939,6 +2949,6 @@ FEEL-Scala, DMN-Scala, ROBOT, ELK, and HermiT are JVM libraries. The Python CLIs
 
 **REQ-JVM-5.** The runner SHALL be deterministic. It sorts every list in a result, and it sets no clock-dependent value in a result.
 
-**REQ-JVM-6.** A request has a time limit from the parameter P-20 (test time budgets). When P-20 has no outcome, for example in the template CI of Track A or before Phase 0, Stage 2, the request has no time limit of its own. The time limit of the CI job then applies, and the report states that the budget is undecided (REQ-CFG-5). On a time limit, the runner answers `TIMEOUT` and keeps serving. When the runner dies, the CLI starts it once more and repeats the request. When it dies again, the CLI exits with code 2.
+**REQ-JVM-6.** A request has a time limit from the parameter P-20 (test time budgets). When P-20 has no outcome, for example in the template pipelines of Track A or before Phase 0, Stage 2, the request has no time limit of its own. The time limit of the job that runs the pipeline then applies, if any, and the report states that the budget is undecided (REQ-CFG-5). On a time limit, the runner answers `TIMEOUT` and keeps serving. When the runner dies, the CLI starts it once more and repeats the request. When it dies again, the CLI exits with code 2.
 
 **REQ-JVM-7.** The Python wrapper is `source/libs/jvm/`. It offers one context manager. CLIs SHALL NOT start JVM tools in any other way (REQ-TK-2). The tests of the wrapper start the runner and run one request of each operation.

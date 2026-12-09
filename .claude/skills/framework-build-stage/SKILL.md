@@ -9,7 +9,7 @@ description: >-
   build", or asks what the next build step is.
 license: Apache-2.0
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   owner-class: framework
 ---
 
@@ -36,6 +36,7 @@ You build one stage of Track A. The owner decides. You prepare, build, and prove
    - the **integration branch** is `integration_branch`;
    - the **stage branch** is `stage_branch_pattern` with `{stage}` (the stage in lower case, for example `a0`) and `{slug}` (the `slug` of the stage in `build-state.yaml`).
 3. Fetch the integration branch. Work from its latest commit.
+4. When `install_hooks` is `yes` and `tools/hooks/` exists, check that `git config core.hooksPath` is `tools/hooks`, and set it when it is not. Never skip a hook (`--no-verify`). No step of the build needs a CI service: run every check on this machine.
 
 ## Step 1: Select the stage
 
@@ -56,7 +57,7 @@ You build one stage of Track A. The owner decides. You prepare, build, and prove
    - validate the answer as the runbook says (for example, an IRI ends with `/`, a checksum has 64 hex characters);
    - write the answer to the file that the runbook names, with the date and `by: owner`.
 4. When the owner cannot answer a required question now, set the stage to `status: blocked`, write the question in `blocked_by`, and stop.
-5. Never write a credential to a file. When the runbook needs access (a token, a registry login), ask the owner to put it in the environment or the CI secret store, and check only that it works.
+5. Never write a credential to a file. When the runbook needs access (a token, a registry login), ask the owner to put it in an environment variable of the session or in the Git credential helper or container login, and check only that it works.
 
 ## Step 3: Show the plan and wait
 
@@ -83,7 +84,7 @@ For each checkpoint of the runbook, in order:
 1. For each acceptance condition of the runbook, run the command that proves it. Record the condition, the command, its result (`passed` or `failed`), and the date in the `acceptance` list of the stage in `build-state.yaml`. One entry for each condition; do not combine conditions in one entry.
 2. When a condition needs a step that the agent cannot do (for example a test pull request on GitHub), ask the owner to do it, and record the evidence that the owner gives (for example the URL of a run).
 3. Only the owner can defer a condition. Record `result: deferred`, the date, and the reason of the owner. Never defer a condition on your own.
-4. Run the repository checks: the commands of the CI workflows of this repository (`.github/workflows/`). Record the result in `repository_checks`. A generated file that is out of date is a failure.
+4. Run `tools/check` (from Stage A0 on) on the last commit of the stage branch, with a clean working tree. Record the result, the full commit hash, and the date in `repository_checks`. A generated file that is out of date is a failure. Include the output of `tools/check` in the pull request description.
 5. When a condition or a repository check fails, go back to Step 4. Do not report the stage as complete.
 
 ## Step 6: Hand over and stop

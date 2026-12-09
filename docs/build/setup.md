@@ -7,7 +7,7 @@
 | Records in | `docs/build/build-settings.yaml` |
 | Branch | None. The settings are committed as the first commit of the branch of Stage A0 (or of the next stage, when a setting changes later). |
 
-**Purpose.** Record how the build proceeds: which branches it uses, how the owner reviews each stage, which coding agent and models do the work, and which local tools are available. Every later step reads the branch names and the review mode from the settings file. No runbook, skill, or check uses a fixed branch name.
+**Purpose.** Record how the build proceeds: which branches it uses, how the owner reviews each stage, which coding agent and models do the work, which local tools are available, and whether the Git hooks are installed. The build needs no CI service: every check runs on this machine (Governance REQ-CI-1). Every later step reads the branch names and the review mode from the settings file. No runbook, skill, or check uses a fixed branch name.
 
 ## 1. Interview
 
@@ -24,6 +24,7 @@ Ask one question at a time. Give the recommended answer first. Validate each ans
 | 7 | Which model builds, and which model reviews? | The model of this session builds. A different model reviews, in a new session. | A different model finds different mistakes. | `models.build`, `models.review` | Two model names. The same name is allowed when the owner states it. When the app selects the model automatically, record `auto`, and name in each pull request the model that the app reports, if it reports one. |
 | 8 | Which Python runs Stage A0? | The virtual environment `venv/` of this repository, with `pytest` and `PyYAML` installed in it. | Stage A0 runs before the toolkit image exists (Stage A1). | `python` | `venv/bin/python --version` and `venv/bin/python -m pytest --version` run, and `import yaml` works. |
 | 9 | Is a container runtime available for Stage A1 and later? | Yes: Docker, or a compatible runtime with the `docker` command. | From Stage A1, every test runs in the toolkit image. | `container_runtime` | `docker info` runs. `later` is allowed; Stage A1 then stops until it runs. |
+| 10 | Shall the build install the Git hooks of this repository? | Yes. Stage A0 creates them (`tools/hooks/`), and the agent then runs `git config core.hooksPath tools/hooks`. The `commit-msg` hook rejects a commit without a sign-off, and the `pre-push` hook runs `tools/check`. | No CI service is necessary for the checks (Governance REQ-CI-1). The hooks catch a problem before it leaves this machine. | `install_hooks` | `yes` or `no`. |
 
 Also check, without recording a value: `git config user.name` and `git config user.email` are set (each commit has a sign-off), and `gh auth status` passes when `review_mode` is `pull-request`.
 

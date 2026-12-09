@@ -436,7 +436,7 @@ sequenceDiagram
 
 **REQ-TEST-17.** The module level SHALL NOT run tests with `reasoning: rl`. Those tests SHALL run at the integration level. The module level SHALL run `reasoning: full` only under the conditions of Section 11, inside the time budget of P-20.
 
-**Time budgets.** Each level has a time budget that the platform lead sets (P-20). A test that exceeds its timeout SHALL fail, not hang. Until P-20 is decided, the levels have no time budget of their own, and the time limit of the CI job applies (REQ-CFG-5).
+**Time budgets.** Each level has a time budget that the platform lead sets (P-20). A test that exceeds its timeout SHALL fail, not hang. Until P-20 is decided, the levels have no time budget of their own, and the time limit of the job that runs the pipeline applies, if any (REQ-CFG-5).
 
 ## 11. Reasoning profiles
 
@@ -648,7 +648,7 @@ flowchart LR
 | Failure | Action |
 |---|---|
 | Undecided parameter P-19 | Stop. Report the missing parameter (REQ-CFG-3). |
-| Undecided parameter P-20 | Run without a time budget of the level. The time limit of the CI job applies. Report that the budget is undecided (Governance and Tooling Specification REQ-CFG-5). |
+| Undecided parameter P-20 | Run without a time budget of the level. The time limit of the job that runs the pipeline applies, if any. Report that the budget is undecided (Governance and Tooling Specification REQ-CFG-5). |
 | Parse error in a test file | Mark the test `error`. Report the file and line. |
 | Reasoner timeout | Mark the test `error` with the timeout. Do not mark it `pass`. |
 | Reasoner out of its profile | Mark the test `error` and ask the author to use `reasoning: full`. |

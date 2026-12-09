@@ -33,6 +33,7 @@ Read only these sections:
 - [Governance Appendix G (decision file schema)](../governance-tooling-design-spec.md#appendix-g-decision-file-schema)
 - [Governance Appendix H (file formats)](../governance-tooling-design-spec.md#appendix-h-file-formats-of-the-decision-catalog-the-reference-adapters-and-the-locks)
 - Governance REQ-CFG-1 to REQ-CFG-5, REQ-OWN-1, REQ-OWN-2, REQ-CTL-4 (search for the identifiers)
+- [Governance REQ-CI-1 to REQ-CI-5 (pipelines without a CI service)](../governance-tooling-design-spec.md#251-principles)
 
 ## 3. Checkpoints
 
@@ -46,7 +47,7 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 | 4 | onto-gov decisions and gates | `decisions check`, `phase check`, `config build`, `config validate`, `odr new`, with the catalog of Stage A0. | `bootstrap-build/scripts/accept a1 gates` |
 | 5 | Registry and owners | The file-based registry; `governance/owners.yaml` (Appendix H.2); `owners check` and `owners build`. | `bootstrap-build/scripts/accept a1 owners` |
 | 6 | Third-party notices and license check | Generate the notices from the lock file; the license allowlist check with the allowlist of `framework-inputs.yaml` (REQ-LIC-2). The check has no exemption: the runtimes are checked too. | `bootstrap-build/scripts/accept a1 licenses` |
-| 7 | CI workflows | GitHub Actions workflows for pull requests, integration builds, and releases, as thin wrappers around the CLIs; the state detection of REQ-DIST-5. | `bootstrap-build/scripts/accept a1 ci` |
+| 7 | Pipelines, hooks, and CI wrappers | `scripts/ci-run` with the pipelines `pr`, `integration`, and `release`, the state detection of REQ-DIST-5, and the run report (REQ-CI-1, REQ-CI-3, REQ-CI-5); the Git hooks of `scripts/hooks/` and `onto-gov hooks install` (REQ-CI-4); the optional wrappers `ci/github/` and `ci/jenkins/`, which only call `scripts/ci-run`, and `onto-gov ci install` (REQ-CI-2). Do not create `bootstrap-build/.github/workflows/`. | `bootstrap-build/scripts/accept a1 ci` |
 
 ## 4. Acceptance
 
@@ -54,18 +55,20 @@ Each condition comes from the plan. Write one test for each condition in `bootst
 
 | # | Condition (from the plan) |
 |---|---|
-| 1 | `onto-gov init --pack none` creates a repository whose CI passes on an empty model. |
-| 2 | `onto-gov phase check 0` fails closed on an empty decision file and lists every missing record, Critical records first (REQ-GATE-1). |
-| 3 | With no decision file, a prepared step that needs P-20 runs in the template CI without its own time limit and reports that the budget is undecided (REQ-CFG-5). |
-| 4 | `onto-gov init --base https://example.org/` renders a prepared template file that holds the token `{base}` with that base, and `onto-gov rebase` changes it before the Stage 1 gate and refuses after it (REQ-UPG-8, REQ-UPG-9). |
-| 5 | `onto-gov owners check` runs without access to an enterprise system (REQ-OWN-1). |
-| 6 | In a repository without `governance/template.lock`, CI runs only `onto-gov selftest`, does not change the repository, and passes. The summary states that the next step is `onto-gov init`. After `init`, CI runs the full pipeline (REQ-DIST-5). |
-| 7 | `onto-gov config build` refuses an outcome without an ODR. |
-| 8 | A tool that needs an undecided value stops with exit code 2. A tool does not stop because a parameter of another step is undecided (REQ-CFG-4). |
-| 9 | The third-party notices file lists every component of the toolkit image with its license. A component with a license outside the allowlist fails the build. No component is exempt from the check. |
-| 10 | The recipe and the lock file give the same base image digest, and each component in the lock file has an exact version. |
+| 1 | `onto-gov init --pack none` creates a repository in which `scripts/ci-run pr` passes on an empty model, with no CI service. |
+| 2 | Each wrapper in `ci/` only calls `scripts/ci-run`. A new repository has no file in `.github/workflows/` until `onto-gov ci install github` puts the wrapper there. |
+| 3 | After `onto-gov hooks install`, a push stops when `scripts/ci-run pr` fails. Each run writes a run report with the commit and the image digest (REQ-CI-3). |
+| 4 | `onto-gov phase check 0` fails closed on an empty decision file and lists every missing record, Critical records first (REQ-GATE-1). |
+| 5 | With no decision file, a prepared step that needs P-20 runs in `scripts/ci-run pr` without its own time limit and reports that the budget is undecided (REQ-CFG-5). |
+| 6 | `onto-gov init --base https://example.org/` renders a prepared template file that holds the token `{base}` with that base, and `onto-gov rebase` changes it before the Stage 1 gate and refuses after it (REQ-UPG-8, REQ-UPG-9). |
+| 7 | `onto-gov owners check` runs without access to an enterprise system (REQ-OWN-1). |
+| 8 | In a repository without `governance/template.lock`, `scripts/ci-run` runs only `onto-gov selftest`, does not change the repository, and passes. The summary states that the next step is `onto-gov init`. After `init`, it runs the full pipeline (REQ-DIST-5). |
+| 9 | `onto-gov config build` refuses an outcome without an ODR. |
+| 10 | A tool that needs an undecided value stops with exit code 2. A tool does not stop because a parameter of another step is undecided (REQ-CFG-4). |
+| 11 | The third-party notices file lists every component of the toolkit image with its license. A component with a license outside the allowlist fails the build. No component is exempt from the check. |
+| 12 | The recipe and the lock file give the same base image digest, and each component in the lock file has an exact version. |
 
-Also run the repository checks before the hand-over: the commands of the CI workflows of this repository (`.github/workflows/`), for example `python -m pytest tools -q` and `python tools/catalog-generator/generate_catalog.py --check`. Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
+Also run `tools/check` before the hand-over (from Stage A0 on), and record its result and the commit that it ran on in `repository_checks`. No step needs a CI service (Governance REQ-CI-1). Never skip the Git hooks (`--no-verify`). Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
 
 ## 5. Stop and ask the owner when
 

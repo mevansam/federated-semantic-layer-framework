@@ -40,7 +40,7 @@ The glossary follows ASD-STE100 Simplified Technical English. If a definition he
 | API | Application programming interface | A defined way for software to ask another system for data or actions. |
 | ASD-STE100 | Aerospace and Defence Simplified Technical English | The writing standard for these documents. |
 | BPMN | Business Process Model and Notation | An OMG standard to model process steps and their order. |
-| CI | Continuous integration | An automatic build and test run on each change. |
+| CI | Continuous integration | A build and test run on each change. In this framework, a run of the pipeline command (`scripts/ci-run`, or `tools/check` in the distribution repository), which a person, a Git hook, a scheduler, or a CI service starts (Governance REQ-CI-1). |
 | CRV | Common Rule Vocabulary | The meta-model for knowledge rules. |
 | DCAT | Data Catalog Vocabulary | A W3C vocabulary for datasets and data services. |
 | DEP | Dependency rule | A rule on which module can import which module (for example, DEP-13). |
@@ -295,12 +295,16 @@ The standards layer is the top set of modules that every domain builds on. The s
 | Coding agent target | A coding agent that `onto-agent render` generates skill and agent files for: Claude Code, the Grok Build desktop app, the Grok Build terminal app, or GitHub Copilot (Q36). `source/agents/targets.yaml` lists the folders that each one reads. |
 | `AGENTS.md` | The instruction file at the repository root that Claude Code, Grok Build, and GitHub Copilot read (REQ-PKG-6). |
 | Grok Build | A coding agent with two apps: the desktop app (named Cursor until 2026-11-30) and the terminal app (`grok`). The two apps read different folders, so `onto-agent render` has one target for each (D-46). |
-| Headless run | A run of a skill in CI without a person, through `onto-agent run` and the AI runner adapter. It is advisory (REQ-HL-1). |
+| Headless run | A run of a skill without a person (the `agents` pipeline), through `onto-agent run` and the AI runner adapter. It is advisory (REQ-HL-1). |
 | Input bundle | The deterministic inputs of a headless run (reports, diffs, registry extracts) that the CLIs prepare before the model runs. |
 | Source model | The intermediate format that the source extractors of `onto-from-code` write: entities, fields, relations, enums, and endpoints, with source locations. |
 | Coverage report | The list of files that a run of `onto-from-code` read, recognized, and skipped, with the reasons (REQ-SRC-7). |
 | Extractor plug-in | An enterprise extractor for another source type, in `extensions/extractors/`. It writes the source model and passes its contract tests (REQ-SRC-8). |
-| Template self-test | `onto-gov selftest`: copies the repository to a temporary folder, runs `onto-gov init` with each pack and with no pack, and runs the full CI in each copy. CI runs it in a repository that is not initialized (REQ-DIST-5). |
+| Pipeline command | `scripts/ci-run <pipeline>` of the template (`pr`, `integration`, `release`, `agents`), or `tools/check` of the distribution repository. Every check, gate, and release step runs through it, with or without a CI service (Governance REQ-CI-1). |
+| Run report | The file that each run of `scripts/ci-run` writes: pipeline, commit, date, image digest, clean-tree flag, and the result of each check (Governance REQ-CI-3). |
+| Git hook | A script that Git runs on the machine of the person who commits, for example before a commit or a push. `onto-gov hooks install` sets the hooks of the template; they can be skipped, so they are a safety net, not a control (Governance REQ-CI-4). |
+| CI wrapper | An optional file for one CI service, in `ci/github/` or `ci/jenkins/`, that only calls `scripts/ci-run`. `onto-gov ci install <service>` puts it in place (Governance REQ-CI-2). |
+| Template self-test | `onto-gov selftest`: copies the repository to a temporary folder, runs `onto-gov init` with each pack and with no pack, and runs the full pipeline in each copy. `scripts/ci-run` runs it in a repository that is not initialized (REQ-DIST-5). |
 | Interim council | The people whom the sponsor names to accept the Stage 0 decisions of Phase 0, before the semantic governance council is chartered in Stage 1. The charter confirms their decisions. |
 | Template repository | The separate GitHub template repository, `{template-repository}`, to which each template release copies `bootstrap-build/`. Nobody changes it directly (REQ-DIST-1, REQ-DIST-2). |
 | Template lock file | `governance/template.lock`. It records the template and pack versions and a digest of each template-owned and pack-owned file (REQ-UPG-1). |

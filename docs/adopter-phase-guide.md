@@ -79,9 +79,10 @@ Do not create or change content until the owners approve the plan.
 ### Stage 0: Decisions
 
 1. Create and initialize the repository:
-   - On GitHub, select **Use this template** on `{template-repository}`. The first CI run only runs the self-test and states that the repository is not initialized (Governance REQ-DIST-5). An enterprise that does not use GitHub clones `{template-repository}` at the release tag and pushes it to its own source control (Q21).
+   - On GitHub, select **Use this template** on `{template-repository}`. Run `scripts/ci-run pr`: it only runs the self-test and states that the repository is not initialized (Governance REQ-DIST-5). An enterprise that does not use GitHub clones `{template-repository}` at the release tag and pushes it to its own source control (Q21).
    - Run `onto-gov init --pack none --base <PH-01>` in the published toolkit image, with the digest of the release notes (REQ-DIST-4). Leave out `--base` when PH-01 is not decided yet; Stage 1 then runs `rebase`.
-   - Commit. CI now runs the full pipeline on the empty model.
+   - Run `onto-gov hooks install`, so that each push runs `scripts/ci-run pr` (Governance REQ-CI-4). When the enterprise uses a CI service (Q21), run `onto-gov ci install github` or `onto-gov ci install jenkins`.
+   - Commit. `scripts/ci-run pr` now runs the full pipeline on the empty model.
 2. Make every decision of Phase 0, Stage 0 of the decision register (Section 4.1): Q29 (`init` records "none"), Q27, PH-01, and Q21. Without a pack, Q27 (the foundation ontology) is one of them. Use the selection criteria of Ontology Design Specification Section 8.3. The industry reference ontologies (Q28) and the core extension (Q30) belong to Stage 3.
 3. Record each outcome in the decision file, with an ODR. The sponsor and the interim council accept the ODRs of Stage 0, because the council charter comes in Stage 1. The charter confirms them.
 
@@ -98,12 +99,12 @@ Do not create or change content until the owners approve the plan.
 5. Generate the governance configuration from the decision file (`onto-gov config build`).
 6. Select the coding agents of the developers (Q36). Run `onto-agent render` and commit the generated skill and agent files.
 
-**Exit:** the CI of the new repository passes. `onto-gov owners check` passes. `onto-gov phase check 0 --stage 1` passes.
+**Exit:** `scripts/ci-run pr` passes in the new repository. `onto-gov owners check` passes. `onto-gov phase check 0 --stage 1` passes.
 
 ### Stage 2: Pipeline and adapters
 
 1. Confirm or replace the source of the toolkit image: the published image (used since `init`), a mirror in the enterprise registry, or an image built from the recipe (Q22, Governance REQ-DIST-4). Record its digest in the governance configuration.
-2. Run the template self-test in the enterprise CI: the reference fixture passes.
+2. Run the template self-test with `scripts/ci-run`, on a build machine or the CI service of the enterprise: the reference fixture passes.
 3. Choose the adapter of each workflow (Q33). Keep the file-based reference adapters where no enterprise system is needed yet.
 4. Set the test time budgets (P-20).
 5. Decide which source repositories and documents the agent skills may read, and what may go to a model provider (Q35).
@@ -134,7 +135,7 @@ Do not create or change content until the owners approve the plan.
 
 ### Stage 5: Fixture
 
-1. Run the reference fixture in the enterprise CI on every change.
+1. Run the reference fixture with `scripts/ci-run pr` on every change (Git hook, scheduler, or CI service).
 2. Decide the first domain (Q24). When the enterprise has not chosen it yet, record the outcome "deferred to Phase 1" with an ODR. Optionally, add a small enterprise fixture with synthetic data from the first domain.
 3. Run `onto-gov phase check 0 --stage 5`. It passes when every Phase 0 record has an outcome.
 

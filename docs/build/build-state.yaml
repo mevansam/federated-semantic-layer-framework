@@ -46,6 +46,10 @@ stages:
         name: "Catalog generator"
         status: pending
         commit: null
+      - id: 4
+        name: "tools/check and hooks"
+        status: pending
+        commit: null
     acceptance:
       - id: 1
         condition: "The catalog has one entry for each enterprise record of the register, with its phase, stage, criticality, and value type."
@@ -68,11 +72,11 @@ stages:
         result: null
         run: null
       - id: 5
-        condition: "A commit without a sign-off fails the CI of the distribution repository."
-        command: null
+        condition: "`tools/check` fails on a branch with a commit without a sign-off, and the `commit-msg` hook rejects such a commit (no CI service is necessary)."
+        command: "python -m pytest tools -q -k unsigned"
         result: null
         run: null
-    repository_checks: { result: null, run: null }
+    repository_checks: { result: null, commit: null, run: null }
     pull_request: null
     blocked_by: []
     notes:
@@ -123,61 +127,71 @@ stages:
         status: pending
         commit: null
       - id: 7
-        name: "CI workflows"
+        name: "Pipelines, hooks, and CI wrappers"
         status: pending
         commit: null
     acceptance:
       - id: 1
-        condition: "`onto-gov init --pack none` creates a repository whose CI passes on an empty model."
+        condition: "`onto-gov init --pack none` creates a repository in which `scripts/ci-run pr` passes on an empty model, with no CI service."
         command: null
         result: null
         run: null
       - id: 2
-        condition: "`onto-gov phase check 0` fails closed on an empty decision file and lists every missing record, Critical records first (REQ-GATE-1)."
+        condition: "Each wrapper in `ci/` only calls `scripts/ci-run`. A new repository has no file in `.github/workflows/` until `onto-gov ci install github` puts the wrapper there."
         command: null
         result: null
         run: null
       - id: 3
-        condition: "With no decision file, a prepared step that needs P-20 runs in the template CI without its own time limit and reports that the budget is undecided (REQ-CFG-5)."
+        condition: "After `onto-gov hooks install`, a push stops when `scripts/ci-run pr` fails. Each run writes a run report with the commit and the image digest (REQ-CI-3)."
         command: null
         result: null
         run: null
       - id: 4
-        condition: "`onto-gov init --base https://example.org/` renders a prepared template file that holds the token `{base}` with that base, and `onto-gov rebase` changes it before the Stage 1 gate and refuses after it (REQ-UPG-8, REQ-UPG-9)."
+        condition: "`onto-gov phase check 0` fails closed on an empty decision file and lists every missing record, Critical records first (REQ-GATE-1)."
         command: null
         result: null
         run: null
       - id: 5
-        condition: "`onto-gov owners check` runs without access to an enterprise system (REQ-OWN-1)."
+        condition: "With no decision file, a prepared step that needs P-20 runs in `scripts/ci-run pr` without its own time limit and reports that the budget is undecided (REQ-CFG-5)."
         command: null
         result: null
         run: null
       - id: 6
-        condition: "In a repository without `governance/template.lock`, CI runs only `onto-gov selftest`, does not change the repository, and passes. The summary states that the next step is `onto-gov init`. After `init`, CI runs the full pipeline (REQ-DIST-5)."
+        condition: "`onto-gov init --base https://example.org/` renders a prepared template file that holds the token `{base}` with that base, and `onto-gov rebase` changes it before the Stage 1 gate and refuses after it (REQ-UPG-8, REQ-UPG-9)."
         command: null
         result: null
         run: null
       - id: 7
-        condition: "`onto-gov config build` refuses an outcome without an ODR."
+        condition: "`onto-gov owners check` runs without access to an enterprise system (REQ-OWN-1)."
         command: null
         result: null
         run: null
       - id: 8
-        condition: "A tool that needs an undecided value stops with exit code 2. A tool does not stop because a parameter of another step is undecided (REQ-CFG-4)."
+        condition: "In a repository without `governance/template.lock`, `scripts/ci-run` runs only `onto-gov selftest`, does not change the repository, and passes. The summary states that the next step is `onto-gov init`. After `init`, it runs the full pipeline (REQ-DIST-5)."
         command: null
         result: null
         run: null
       - id: 9
-        condition: "The third-party notices file lists every component of the toolkit image with its license. A component with a license outside the allowlist fails the build. No component is exempt from the check."
+        condition: "`onto-gov config build` refuses an outcome without an ODR."
         command: null
         result: null
         run: null
       - id: 10
+        condition: "A tool that needs an undecided value stops with exit code 2. A tool does not stop because a parameter of another step is undecided (REQ-CFG-4)."
+        command: null
+        result: null
+        run: null
+      - id: 11
+        condition: "The third-party notices file lists every component of the toolkit image with its license. A component with a license outside the allowlist fails the build. No component is exempt from the check."
+        command: null
+        result: null
+        run: null
+      - id: 12
         condition: "The recipe and the lock file give the same base image digest, and each component in the lock file has an exact version."
         command: null
         result: null
         run: null
-    repository_checks: { result: null, run: null }
+    repository_checks: { result: null, commit: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -230,7 +244,7 @@ stages:
         command: null
         result: null
         run: null
-    repository_checks: { result: null, run: null }
+    repository_checks: { result: null, commit: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -382,7 +396,7 @@ stages:
         command: null
         result: null
         run: null
-    repository_checks: { result: null, run: null }
+    repository_checks: { result: null, commit: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -423,7 +437,7 @@ stages:
         command: null
         result: null
         run: null
-    repository_checks: { result: null, run: null }
+    repository_checks: { result: null, commit: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -455,7 +469,7 @@ stages:
         result: null
         run: null
       - id: 2
-        condition: "The fixture runs in the template CI on every change, with no decision file. Steps that need P-20 run without their own time limit (REQ-CFG-5)."
+        condition: "The fixture runs in `scripts/ci-run pr` of the template on every change, with no decision file. Steps that need P-20 run without their own time limit (REQ-CFG-5)."
         command: null
         result: null
         run: null
@@ -469,7 +483,7 @@ stages:
         command: null
         result: null
         run: null
-    repository_checks: { result: null, run: null }
+    repository_checks: { result: null, commit: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -509,7 +523,7 @@ stages:
         command: null
         result: null
         run: null
-    repository_checks: { result: null, run: null }
+    repository_checks: { result: null, commit: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -546,7 +560,7 @@ stages:
         command: null
         result: null
         run: null
-    repository_checks: { result: null, run: null }
+    repository_checks: { result: null, commit: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -587,7 +601,7 @@ stages:
         command: null
         result: null
         run: null
-    repository_checks: { result: null, run: null }
+    repository_checks: { result: null, commit: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -614,7 +628,7 @@ stages:
         commit: null
     acceptance:
       - id: 1
-        condition: "A repository created with `--pack financial-services` passes its CI."
+        condition: "A repository created with `--pack financial-services` passes `scripts/ci-run pr`."
         command: null
         result: null
         run: null
@@ -628,7 +642,7 @@ stages:
         command: null
         result: null
         run: null
-    repository_checks: { result: null, run: null }
+    repository_checks: { result: null, commit: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -682,7 +696,7 @@ stages:
         result: null
         run: null
       - id: 4
-        condition: "A generated file that differs from the render of its source fails the template CI (REQ-PKG-5, REQ-AGD-1)."
+        condition: "A generated file that differs from the render of its source fails `scripts/ci-run pr` (REQ-PKG-5, REQ-AGD-1)."
         command: null
         result: null
         run: null
@@ -711,7 +725,7 @@ stages:
         command: null
         result: null
         run: null
-    repository_checks: { result: null, run: null }
+    repository_checks: { result: null, commit: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -746,7 +760,7 @@ stages:
         commit: null
     acceptance:
       - id: 1
-        condition: "Every self-test repository passes its CI."
+        condition: "`scripts/ci-run pr` passes in every self-test repository."
         command: null
         result: null
         run: null
@@ -761,7 +775,7 @@ stages:
         result: null
         run: null
       - id: 4
-        condition: "A repository made with **Use this template** from `{template-repository}`, then `onto-gov init`, passes its CI with the published image."
+        condition: "A repository made with **Use this template** from `{template-repository}`, then `onto-gov init`, passes `scripts/ci-run pr` with the published image."
         command: null
         result: null
         run: null
@@ -771,7 +785,7 @@ stages:
         result: null
         run: null
       - id: 6
-        condition: "Upgrade test: a repository made from the previous template version (for the first release, from a pre-release build), with enterprise content and decisions added, is upgraded to the new version. It keeps all enterprise-owned content and passes CI. A local change to a template-owned file stops the upgrade for that file and is reported (REQ-UPG-4). A new check is advisory (REQ-UPG-6)."
+        condition: "Upgrade test: a repository made from the previous template version (for the first release, from a pre-release build), with enterprise content and decisions added, is upgraded to the new version. It keeps all enterprise-owned content and passes `scripts/ci-run pr`. A local change to a template-owned file stops the upgrade for that file and is reported (REQ-UPG-4). A new check is advisory (REQ-UPG-6)."
         command: null
         result: null
         run: null
@@ -780,7 +794,7 @@ stages:
         command: null
         result: null
         run: null
-    repository_checks: { result: null, run: null }
+    repository_checks: { result: null, commit: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []

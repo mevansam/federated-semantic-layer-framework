@@ -44,11 +44,11 @@ Each condition comes from the plan. Write one test for each condition in `bootst
 
 | # | Condition (from the plan) |
 |---|---|
-| 1 | A repository created with `--pack financial-services` passes its CI. |
+| 1 | A repository created with `--pack financial-services` passes `scripts/ci-run pr`. |
 | 2 | A pack with a `TBD-BEFORE-STAGE-A9` value fails the pack release check. |
 | 3 | The worked-example fixture passes the tests of the [financial-services Phase 0 build](../domains/financial-services/phase-0-build.md), Stage 5. |
 
-Also run the repository checks before the hand-over: the commands of the CI workflows of this repository (`.github/workflows/`), for example `python -m pytest tools -q` and `python tools/catalog-generator/generate_catalog.py --check`. Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
+Also run `tools/check` before the hand-over (from Stage A0 on), and record its result and the commit that it ran on in `repository_checks`. No step needs a CI service (Governance REQ-CI-1). Never skip the Git hooks (`--no-verify`). Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
 
 ## 5. Stop and ask the owner when
 

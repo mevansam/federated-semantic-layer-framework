@@ -158,7 +158,7 @@ The documentation of the Grok Build terminal app lists `.grok/skills/` and the C
 
 **REQ-PKG-4.** `onto-agent render` SHALL record the files that it generated in `governance/agents.lock`. When the enterprise removes a coding agent from Q36, the next render SHALL remove the files that it generated for that coding agent. It SHALL NOT remove a file that it did not generate.
 
-**REQ-PKG-5.** The generated files SHALL be committed, so that coding agents in editors and cloud agents find them without a render step. The CI SHALL fail when a generated file differs from the result of `onto-agent render` on its sources. Nobody edits a generated file.
+**REQ-PKG-5.** The generated files SHALL be committed, so that coding agents in editors and cloud agents find them without a render step. `scripts/ci-run pr` SHALL fail when a generated file differs from the result of `onto-agent render` on its sources. Nobody edits a generated file.
 
 **REQ-PKG-6.** The template SHALL have one instruction file, `AGENTS.md`, at the repository root. It SHALL NOT have a `CLAUDE.md`, because Claude Code then ignores `AGENTS.md`. `AGENTS.md` states the ground rules of Section 2, the CLIs, the folder ownership, and the writing standard. Claude Code reads `AGENTS.md` only when its `AGENTS.md` support is active. An enterprise whose Claude Code setup does not read `AGENTS.md` records this in Q36. `onto-agent render` then generates a `CLAUDE.md` that holds only an import of `AGENTS.md`.
 
@@ -593,7 +593,7 @@ shell: ["onto-*"]
 | `shell` | Listed in the instructions | Listed in the instructions | Listed in the instructions |
 | `write_scope` | Listed in the instructions | Listed in the instructions | Listed in the instructions |
 
-**REQ-AGD-1.** `onto-agent render` SHALL generate the agent files of each coding agent from `source/agents/`. The template CI SHALL fail when a generated agent file differs from its source.
+**REQ-AGD-1.** `onto-agent render` SHALL generate the agent files of each coding agent from `source/agents/`. `scripts/ci-run pr` SHALL fail when a generated agent file differs from its source.
 
 **REQ-AGD-2.** The instructions of each agent SHALL hold the ground rules of Section 2, its write scope, and its stop conditions.
 
@@ -637,13 +637,16 @@ The enterprise selects the triggers that run (Q34).
 
 ### 7.3 CI integration
 
-| CI service | What the template gives |
-|---|---|
-| GitHub Actions | `.github/workflows/agents.yml`: one job for each trigger of Section 7.2. Each job runs `onto-agent run` in the toolkit image. |
-| Jenkins | `ci/jenkins/Jenkinsfile.agents`: a declarative pipeline with the same stages. It runs `onto-agent run` in the toolkit image. |
-| Other CI services | `onto-agent run` is a normal command. Any CI service that runs the toolkit image can call it. |
+The `agents` pipeline of `scripts/ci-run` runs `onto-agent run` for a trigger of Section 7.2 (Governance REQ-CI-1). No CI service is necessary: a person or a scheduler can start it.
 
-The CI-specific files are thin wrappers around `onto-agent run`, as for the other CLIs (Bootstrap build plan Stage A1).
+| Start | What the template gives |
+|---|---|
+| A person or a scheduler | `scripts/ci-run agents --trigger <trigger>` in the toolkit image |
+| GitHub Actions (optional) | `ci/github/agents.yml`: one job for each trigger of Section 7.2. `onto-gov ci install github` puts it in `.github/workflows/`. |
+| Jenkins (optional) | `ci/jenkins/Jenkinsfile.agents`: a declarative pipeline with the same stages. `onto-gov ci install jenkins` puts it in place. |
+| Other CI services | Any CI service that runs the toolkit image can call `scripts/ci-run agents`. |
+
+The wrappers only call `scripts/ci-run` (Governance REQ-CI-2).
 
 ### 7.4 Rules
 
@@ -651,7 +654,7 @@ The CI-specific files are thin wrappers around `onto-agent run`, as for the othe
 
 **REQ-HL-2.** The runner adapter SHALL give the coding agent only the permissions that the skill needs: read access to the bundle, write access to the output folder, and the `onto-*` commands of the skill. It SHALL NOT give network access other than to the model provider.
 
-**REQ-HL-3.** The model provider credentials SHALL be in the secret store of the CI service. They SHALL NOT be in the repository or in the decision file.
+**REQ-HL-3.** The model provider credentials SHALL be in the secret store of the CI service, or in the environment of the person or scheduler that starts the run. They SHALL NOT be in the repository or in the decision file.
 
 **REQ-HL-4.** The reference runner adapter is off. A headless run does nothing until the enterprise selects a runner and a model (Q34).
 
@@ -754,7 +757,7 @@ Every headless skill writes one JSON file, `run-output.json`. The file follows t
 |---|---|---|
 | D-45 | The template distributes the skills and the agents of Tier 1 and Tier 2. Skills for framework maintainers stay in the distribution repository. | Decided |
 | D-46 | Packaging for Claude Code, Grok Build (desktop app and terminal app; formerly Cursor), and GitHub Copilot: neutral sources of skills and agents; `onto-agent render` generates the files of each selected coding agent, with exactly one copy for each; `AGENTS.md` as the only instruction file | Decided |
-| D-47 | Headless runs through `onto-agent run` and a runner adapter; GitHub Actions and Jenkins wrappers; deterministic input bundle and output validation; runner image built by the enterprise; no second run on the same input bundle; draft pull requests through a bot identity | Decided |
+| D-47 | Headless runs through `onto-agent run` and a runner adapter, started by the `agents` pipeline of `scripts/ci-run`; optional GitHub Actions and Jenkins wrappers; deterministic input bundle and output validation; runner image built by the enterprise; no second run on the same input bundle; draft pull requests through a bot identity | Decided |
 | D-48 | Source types of `onto-from-code`, the extractors in the toolkit image, the coverage report, and the extractor plug-in interface | Decided |
 | Q34 | Enterprise: the runner, the model, the triggers, the time limit, and the bot identity of headless runs | Open (enterprise) |
 | Q36 | Enterprise: the coding agents that `onto-agent render` generates files for | Open (enterprise; framework default: Claude Code, Grok Build, and GitHub Copilot) |

@@ -39,11 +39,11 @@ Each condition comes from the plan. Write one test for each condition in `bootst
 | # | Condition (from the plan) |
 |---|---|
 | 1 | The acceptance conditions of WP-O8. |
-| 2 | The fixture runs in the template CI on every change, with no decision file. Steps that need P-20 run without their own time limit (REQ-CFG-5). |
+| 2 | The fixture runs in `scripts/ci-run pr` of the template on every change, with no decision file. Steps that need P-20 run without their own time limit (REQ-CFG-5). |
 | 3 | `onto-gov init --base https://example.org/` renders the fixture with that base, and the fixture passes (REQ-UPG-8). |
 | 4 | The YARRRML form and the RML Turtle form of each fixture mapping give the same triples. |
 
-Also run the repository checks before the hand-over: the commands of the CI workflows of this repository (`.github/workflows/`), for example `python -m pytest tools -q` and `python tools/catalog-generator/generate_catalog.py --check`. Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
+Also run `tools/check` before the hand-over (from Stage A0 on), and record its result and the commit that it ran on in `repository_checks`. No step needs a CI service (Governance REQ-CI-1). Never skip the Git hooks (`--no-verify`). Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
 
 ## 5. Stop and ask the owner when
 

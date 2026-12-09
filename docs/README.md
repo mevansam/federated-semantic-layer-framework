@@ -23,7 +23,7 @@ flowchart LR
 
 - **Framework specifications.** What the model is, how it is governed and tested, and where files live. They are domain-neutral.
 - **Decision register.** The framework decisions with their outcomes, and the decisions that an enterprise makes before each phase.
-- **Bootstrap build plan (Track A).** The one-time build of the bootstrap-build template: the standalone validation tools and CLIs, the workflows with file-based reference adapters, the CI workflows, the agent skills and agents, the standards vocabularies, the draft neutral core, and the reference fixture.
+- **Bootstrap build plan (Track A).** The one-time build of the bootstrap-build template: the standalone validation tools and CLIs, the workflows with file-based reference adapters, the pipeline command `scripts/ci-run` with optional CI wrappers, the agent skills and agents, the standards vocabularies, the draft neutral core, and the reference fixture.
 - **Adopter phase guide (Track B).** How one enterprise uses the template, phase by phase, with a generic Phase 0 and a phase plan template.
 - **Domain packs.** The industry decisions and content for Phase 0. The distribution ships the financial-services pack.
 
@@ -73,11 +73,11 @@ Phase 1 and later builds are specific to each enterprise. They are not in the di
 
 **Agent Skills and Agents Design Specification**
 
-- Ground rules: the CLIs and CI are the gate; skills and agents propose, people decide.
+- Ground rules: the CLIs and the pipelines are the gate; skills and agents propose, people decide.
 - Neutral sources of skills and agents, generated for Claude Code, Grok Build, and GitHub Copilot; ownership of skills.
 - The contract of each Tier 1 and Tier 2 skill, and the agents that use them.
 - Ontology candidates from source code (SQL, OpenAPI, GraphQL, Protocol Buffers, dbt, Java, Python, JavaScript, and TypeScript).
-- Headless runs in CI (GitHub Actions, Jenkins), and acceptance cases.
+- Headless runs from the `agents` pipeline (any scheduler; optional wrappers for GitHub Actions and Jenkins), and acceptance cases.
 
 **Financial-services domain pack**
 

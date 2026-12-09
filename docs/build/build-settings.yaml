@@ -43,6 +43,11 @@ settings:
     recommended: venv/
     recorded: null
     by: null
+  install_hooks:           # yes | no: the Git hooks of tools/hooks/ (Stage A0 creates them)
+    value: null
+    recommended: "yes"
+    recorded: null
+    by: null
   container_runtime:       # docker | later
     value: null
     recommended: docker

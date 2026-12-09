@@ -7,7 +7,7 @@
 | Document | Bootstrap build plan |
 | Version | 4.2 |
 | Status | Draft for review |
-| Scope | The one-time build of the bootstrap-build template: the standalone tools and CLIs, the toolkit image, the workflows with their reference adapters, the CI workflows, the standards vocabularies, the draft neutral core, the reference fixture, and the packaging of the domain packs |
+| Scope | The one-time build of the bootstrap-build template: the standalone tools and CLIs, the toolkit image, the workflows with their reference adapters, the pipeline command with its Git hooks and optional CI wrappers, the standards vocabularies, the draft neutral core, the reference fixture, and the packaging of the domain packs |
 | Track | A (D-33). Each enterprise then uses the template in Track B ([adopter phase guide](./adopter-phase-guide.md)). |
 | Replaces | The tooling stages of Build Phase 0 of version 3.2 (Stages 2 and 3, and the tool parts of Stages 1 and 5) |
 | Writing standard | ASD-STE100 Simplified Technical English |
@@ -55,7 +55,7 @@ The template release contains:
 
 | Content | Specified in |
 |---|---|
-| The enterprise repository layout, with the CI workflows for pull requests, integration builds, and releases | Repository Design Specification |
+| The enterprise repository layout, with the pipeline command `scripts/ci-run` for pull requests, integration builds, releases, and agent runs, its Git hooks, and the optional CI wrappers | Repository Design Specification |
 | The CLIs of the common tooling layer (`onto-gov`, `onto-scaffold`, `onto-check`, `onto-diff`, `onto-map`, `onto-test`, `onto-gen`, `onto-convert`, `onto-tax`, `onto-graph`, `onto-detect`, `onto-impact`, `onto-release`, `onto-docs`, `onto-agent`) | Governance Table 25-1 |
 | The toolkit image with pinned Python and JVM tools | Governance Table 25-2, D-35, D-43 |
 | Every check of the check catalog (V-01 to V-42) and every load check (GL-01 to GL-17) | Governance Sections 12 and Appendix F |
@@ -67,7 +67,7 @@ The template release contains:
 | The module templates and manifest templates | Ontology Part E and Appendix E |
 | The reference fixture | Ontology Section 18 |
 | The domain packs, packaged for `onto-gov init --pack` | [Financial-services pack](./domains/financial-services/fs-domain-spec.md) |
-| The agent skills and agents, `AGENTS.md`, `onto-agent`, and the headless run wrappers for GitHub Actions and Jenkins | [Agent skills and agents design specification](./agent-skills-design-spec.md) |
+| The agent skills and agents, `AGENTS.md`, `onto-agent`, the `agents` pipeline, and its optional wrappers for GitHub Actions and Jenkins | [Agent skills and agents design specification](./agent-skills-design-spec.md) |
 
 The template does not contain enterprise content, enterprise adapters, enterprise decisions, or Phase 1 and later builds.
 
@@ -148,7 +148,7 @@ A coding agent can build each stage. The agent interviews the owner for the inpu
 
 **REQ-RUN-2.** A stage is done only when the owner merges its stage branch into the integration branch. A coding agent does not merge, push to the integration branch or the release branch, or publish. At Stage A11, the agent stops before the publication and waits for the owner.
 
-**REQ-RUN-3.** No credential is written to a file of the repository. The agent reads credentials only from environment variables or from the CI secret store.
+**REQ-RUN-3.** No credential is written to a file of the repository. The agent reads credentials only from environment variables or from the Git credential helper of the owner.
 
 **REQ-RUN-4.** No runbook, skill, or check of the distribution repository uses a fixed branch name. The build uses three branches from `build-settings.yaml`: each stage branch (`stage_branch_pattern`) starts from the integration branch (`integration_branch`) and merges into it; after Stage A11, the owner merges the integration branch into the release branch (`release_branch`), and the release is tagged and published from the release branch.
 
@@ -163,7 +163,7 @@ A coding agent can build each stage. The agent interviews the owner for the inpu
 
 The stage adds each component to the lock file with its exact version and license, regenerates the third-party notices, and passes the license check. At Stage A11, the image has every component of Table 25-2.
 
-**REQ-RUN-6.** The build state records each acceptance condition of a stage, with the command that proves it and the result. Before the agent hands a stage to the owner, it also runs the commands of the CI workflows of the distribution repository, and records the results. Only the owner can defer a condition, with a date and a reason. The owner merges a stage only after the review recommends the merge.
+**REQ-RUN-6.** The build state records each acceptance condition of a stage, with the command that proves it and the result. Before the agent hands a stage to the owner, it also runs `tools/check` (from Stage A0 on), and records the result with the commit that it ran on. No step of the build needs a CI service (Governance REQ-CI-1). When the setting `install_hooks` is `yes`, the agent installs the Git hooks of `tools/hooks/` when Stage A0 creates them, and never skips them (`--no-verify`). Only the owner can defer a condition, with a date and a reason. The owner merges a stage only after the review recommends the merge.
 
 To start, the owner opens the distribution repository in a coding agent and says "run the next build stage". The first time, the agent asks the setup questions of `docs/build/setup.md` and records the answers in `build-settings.yaml`. The owner runs `framework-review-stage` in a new session before each merge. Until Stage A10, the two skills are in `.claude/skills/` of the distribution repository. Claude Code, Grok Build (both apps), and GitHub Copilot read this folder. Stage A10, step 8, moves them to `source/skills/framework-*/`.
 
@@ -172,10 +172,10 @@ To start, the owner opens the distribution repository in a coding agent and says
 **Actions:**
 
 1. Create the folder `bootstrap-build/` in the distribution repository (D-37).
-2. Add `LICENSE` (Apache License, Version 2.0), `NOTICE`, and `CONTRIBUTING.md` with the Developer Certificate of Origin to the distribution repository. Add the sign-off check to its CI (Governance REQ-LIC-1, REQ-LIC-5).
+2. Add `LICENSE` (Apache License, Version 2.0), `NOTICE`, and `CONTRIBUTING.md` with the Developer Certificate of Origin to the distribution repository. Add `tools/check`, the pipeline command of the distribution repository: the sign-off check of each commit of the branch, the tests of `tools/`, and the catalog check; from Stage A1 on, also the template self-test. Add the Git hooks `tools/hooks/commit-msg` (sign-off) and `tools/hooks/pre-push` (`tools/check`) (Governance REQ-LIC-1, REQ-LIC-5, REQ-CI-1).
 3. Create the decision catalog generator: it reads the enterprise decision records of the [decision register](./decisions.md) and writes `governance/catalog/decision-catalog.yaml` with the schema of Governance Appendix H.1 (REQ-CAT-1, REQ-CAT-2). Copy the value types file of Governance Appendix H.1.1 to `governance/catalog/decision-value-types.yaml` (REQ-CAT-3). Pin the Python test dependencies of the distribution tools with exact versions in `tools/requirements.txt`.
 
-**Acceptance:** the catalog generator gives one entry for each enterprise record of the register, with its phase, stage, criticality, and value type. The value types are those of Governance Appendix H.1.1. It fails when a stage table and a "Needed by" field disagree, when a record has no Guidance field, and when a criticality is not Critical, High, Medium, or Low (REQ-CAT-2). A commit without a sign-off fails the CI of the distribution repository.
+**Acceptance:** the catalog generator gives one entry for each enterprise record of the register, with its phase, stage, criticality, and value type. The value types are those of Governance Appendix H.1.1. It fails when a stage table and a "Needed by" field disagree, when a record has no Guidance field, and when a criticality is not Critical, High, Medium, or Low (REQ-CAT-2). `tools/check` fails on a branch with a commit without a sign-off, and the `commit-msg` hook rejects such a commit.
 
 ### Stage A1: Skeleton, toolkit image, `onto-gov`, and CI
 
@@ -188,16 +188,18 @@ To start, the owner opens the distribution repository in a coding agent and says
 3. Build `onto-gov`: `init --pack [--base]`, `rebase`, `decisions check`, `phase check`, `config build`, `config validate`, `odr new`, `owners check`, `owners build`, and `selftest`. Store the template files that hold enterprise IRIs with the token `{base}`, and render them at `init` (Governance REQ-UPG-8, REQ-UPG-9).
 4. Build the file-based registry and the owners file. Generate the code owner file from the owners file with `onto-gov owners build` (Governance Appendix H.2).
 5. Generate the third-party notices file from the lock file of the toolkit image, and add the license allowlist check with the allowlist of the framework owner (Governance REQ-LIC-2).
-6. Add the GitHub Actions workflows for pull requests, integration builds, and releases. Keep the CI-specific part in a thin wrapper around the CLIs, so that other CI services can call the same commands.
+6. Write `scripts/ci-run` with the pipelines `pr`, `integration`, and `release`, the state detection of REQ-DIST-5, and the run report (Governance REQ-CI-1, REQ-CI-3, REQ-CI-5). Write the Git hooks of `scripts/hooks/` and `onto-gov hooks install` (REQ-CI-4). Write the optional wrappers `ci/github/` and `ci/jenkins/`, which only call `scripts/ci-run`, and `onto-gov ci install` (REQ-CI-2). No step of the template needs a CI service.
 
 **Acceptance:**
 
-- `onto-gov init --pack none` creates a repository whose CI passes on an empty model.
+- `onto-gov init --pack none` creates a repository in which `scripts/ci-run pr` passes on an empty model, with no CI service.
+- Each wrapper in `ci/` only calls `scripts/ci-run`. A new repository has no file in `.github/workflows/` until `onto-gov ci install github` puts the wrapper there.
+- After `onto-gov hooks install`, a push stops when `scripts/ci-run pr` fails. Each run writes a run report with the commit and the image digest (REQ-CI-3).
 - `onto-gov phase check 0` fails closed on an empty decision file and lists every missing record, Critical records first (REQ-GATE-1).
-- With no decision file, a prepared step that needs P-20 runs in the template CI without its own time limit and reports that the budget is undecided (REQ-CFG-5).
+- With no decision file, a prepared step that needs P-20 runs in `scripts/ci-run pr` without its own time limit and reports that the budget is undecided (REQ-CFG-5).
 - `onto-gov init --base https://example.org/` renders a prepared template file that holds the token `{base}` with that base, and `onto-gov rebase` changes it before the Stage 1 gate and refuses after it (REQ-UPG-8, REQ-UPG-9).
 - `onto-gov owners check` runs without access to an enterprise system (REQ-OWN-1).
-- In a repository without `governance/template.lock`, CI runs only `onto-gov selftest`, does not change the repository, and passes. The summary states that the next step is `onto-gov init`. After `init`, CI runs the full pipeline (REQ-DIST-5).
+- In a repository without `governance/template.lock`, `scripts/ci-run` runs only `onto-gov selftest`, does not change the repository, and passes. The summary states that the next step is `onto-gov init`. After `init`, it runs the full pipeline (REQ-DIST-5).
 - `onto-gov config build` refuses an outcome without an ODR.
 - A tool that needs an undecided value stops with exit code 2. A tool does not stop because a parameter of another step is undecided (REQ-CFG-4).
 - The third-party notices file lists every component of the toolkit image with its license. A component with a license outside the allowlist fails the build. No component is exempt from the check.
@@ -284,7 +286,7 @@ Stage A2 runs the other checks of these modules with `onto-check module`.
 **Acceptance:**
 
 - The acceptance conditions of WP-O8.
-- The fixture runs in the template CI on every change, with no decision file. Steps that need P-20 run without their own time limit (REQ-CFG-5).
+- The fixture runs in `scripts/ci-run pr` of the template on every change, with no decision file. Steps that need P-20 run without their own time limit (REQ-CFG-5).
 - `onto-gov init --base https://example.org/` renders the fixture with that base, and the fixture passes (REQ-UPG-8).
 - The YARRRML form and the RML Turtle form of each fixture mapping give the same triples.
 
@@ -329,7 +331,7 @@ Stage A2 runs the other checks of these modules with `onto-check module`.
 2. Replace each `TBD-BEFORE-STAGE-A9` value in `external_releases` of the pack decision file with a real release, URL, and SHA-256 checksum. The framework owner supplies them (Governance REQ-PACK-1).
 3. Make `onto-gov init --pack financial-services` apply the pack: copy the pack content, get the pinned external releases into `vendor/` and verify their checksums (REQ-LIC-3), write the pack outcomes into the decision file, and create an ODR draft for each one. Keep the baseline rules in the staging folder until Phase 1 (REQ-PACK-2).
 
-**Acceptance:** a repository created with `--pack financial-services` passes its CI. A pack with a `TBD-BEFORE-STAGE-A9` value fails the pack release check. The worked-example fixture passes the tests of the [financial-services Phase 0 build](./domains/financial-services/phase-0-build.md), Stage 5.
+**Acceptance:** a repository created with `--pack financial-services` passes `scripts/ci-run pr`. A pack with a `TBD-BEFORE-STAGE-A9` value fails the pack release check. The worked-example fixture passes the tests of the [financial-services Phase 0 build](./domains/financial-services/phase-0-build.md), Stage 5.
 
 ### Stage A10: Agent skills and agents
 
@@ -342,7 +344,7 @@ Stage A2 runs the other checks of these modules with `onto-check module`.
 3. Add the source extractors to the toolkit image, with the framework patterns. Build the source model writer, the coverage report, and the contract tests of the extractor plug-in interface (D-48, agent skills Section 5, REQ-SRC-7, REQ-SRC-8).
 4. Write the agent sources in `source/agents/` and `targets.yaml`. Build `onto-agent render` with the folder selection of REQ-PKG-3, the lock file `governance/agents.lock`, and the target-specific fields (REQ-PKG-1 to REQ-PKG-7, REQ-AGD-1).
 5. Build `onto-agent run` with the runner adapter for Claude Code, the Grok Build terminal app, and GitHub Copilot, the input bundle, the output validation, and the reuse of completed runs (D-47, REQ-HL-8). Write the runner image recipe in `source/pipelines/agent-runner/` (REQ-HL-7). The reference runner adapter is off.
-6. Add `.github/workflows/agents.yml` and `ci/jenkins/Jenkinsfile.agents`.
+6. Add the pipeline `agents` to `scripts/ci-run`, and the optional wrappers `ci/github/agents.yml` and `ci/jenkins/Jenkinsfile.agents` (Governance REQ-CI-2).
 7. Add the sample sources and the sample glossary to the reference fixture (REQ-EVAL-2).
 8. Put the sources of the skills for framework maintainers in `source/skills/framework-*/` of the distribution repository, and render them for the coding agents of the maintainers. Move `framework-build-stage` and `framework-review-stage` from `.claude/skills/` to `source/skills/` (Section 4.1). After the render, the maintainers see each skill once (REQ-PKG-3).
 
@@ -351,7 +353,7 @@ Stage A2 runs the other checks of these modules with `onto-check module`.
 - Each skill passes its acceptance cases with at least one coding agent (REQ-EVAL-1, REQ-EVAL-4).
 - For each combination of selected coding agents in agent skills Section 3.2, `onto-agent render` generates the folders of the table there. Claude Code, the two Grok Build apps, and GitHub Copilot each discover every skill and agent once (REQ-PKG-3, REQ-EVAL-3). Before the first release, the discovery folders of each app are confirmed and `targets.yaml` is corrected where a vendor changed them.
 - When a coding agent is removed from Q36, the next render removes only the files that it generated for it (REQ-PKG-4).
-- A generated file that differs from the render of its source fails the template CI (REQ-PKG-5, REQ-AGD-1).
+- A generated file that differs from the render of its source fails `scripts/ci-run pr` (REQ-PKG-5, REQ-AGD-1).
 - With the reference runner adapter, `onto-agent run` does nothing and exits with code 0. With a configured runner, an invalid output does not reach the repository, a run over the time limit writes a work item, a second run on the same input bundle returns the first result, and a draft pull request is opened by the bot identity, which cannot approve it (REQ-HL-4, REQ-HL-6, REQ-HL-8, REQ-HL-9).
 - The distribution contains no coding-agent CLI. The runner image recipe builds a runner image for each of the three runners: Claude Code, the Grok Build terminal app, and GitHub Copilot (REQ-HL-7).
 - `onto-from-code` does not run, build, or connect to anything in the sample sources, and it skips a sample file that holds a test secret (REQ-SRC-2, REQ-SRC-4).
@@ -364,19 +366,19 @@ Stage A2 runs the other checks of these modules with `onto-check module`.
 
 1. Version the template and each pack (D-44, Governance Table 25-5). Write the release notes, with the supported template versions.
 2. Build `onto-gov upgrade` and `governance/template.lock` (Governance Section 25.7).
-3. Run the template self-test (`onto-gov selftest`): create one repository with each pack and one with no pack, and run their CI. Run the discovery check and the acceptance cases of the skills (REQ-EVAL-3).
+3. Run the template self-test (`onto-gov selftest`): create one repository with each pack and one with no pack, and run `scripts/ci-run pr` in each. Run the discovery check and the acceptance cases of the skills (REQ-EVAL-3).
 4. For each pack, confirm and record the license of each pinned external release, for example FIBO and the OMG Commons Ontology Library (Governance REQ-LIC-4). Confirm that no pack contains external ontology files (REQ-LIC-3).
-5. The owner merges the integration branch into the release branch (REQ-RUN-4). Tag the release on the release branch of the distribution repository. Build the toolkit image from the recipe and publish it to `{image-registry}` with the template version (REQ-DIST-3).
+5. The owner merges the integration branch into the release branch (REQ-RUN-4). Steps 5 and 6 run in `tools/release/publish`, a local script that needs no CI service. It runs `tools/check` and the release pipeline on the release commit first (Governance REQ-CI-5), and reads credentials from environment variables or the Git credential helper (REQ-RUN-3). Tag the release on the release branch of the distribution repository. Build the toolkit image from the recipe and publish it to `{image-registry}` with the template version (REQ-DIST-3).
 6. Copy `bootstrap-build/` at the release tag to `{template-repository}`, commit and tag it with the template version, and mark it as a GitHub template repository, under the Apache License, Version 2.0 (Q32, REQ-DIST-1). At the first release, the framework owner sets `{template-repository}` and `{image-registry}` (D-49).
 
 **Acceptance:**
 
-- Every self-test repository passes its CI.
+- `scripts/ci-run pr` passes in every self-test repository.
 - The content of `{template-repository}` at the release tag is the same as `bootstrap-build/` at the release tag of the distribution repository (REQ-DIST-1).
 - The published toolkit image has the digest that the release notes give, and it contains the license texts (REQ-DIST-3).
-- A repository made with **Use this template** from `{template-repository}`, then `onto-gov init`, passes its CI with the published image.
+- A repository made with **Use this template** from `{template-repository}`, then `onto-gov init`, passes `scripts/ci-run pr` with the published image.
 - The release notes list the framework version, the template version, the toolkit image digest, the tool versions, the packs and their versions, the supported template versions, and the coding agents and versions that ran the skill acceptance cases.
-- Upgrade test: a repository made from the previous template version (for the first release, from a pre-release build), with enterprise content and decisions added, is upgraded to the new version. It keeps all enterprise-owned content and passes CI. A local change to a template-owned file stops the upgrade for that file and is reported (REQ-UPG-4). A new check is advisory (REQ-UPG-6).
+- Upgrade test: a repository made from the previous template version (for the first release, from a pre-release build), with enterprise content and decisions added, is upgraded to the new version. It keeps all enterprise-owned content and passes `scripts/ci-run pr`. A local change to a template-owned file stops the upgrade for that file and is reported (REQ-UPG-4). A new check is advisory (REQ-UPG-6).
 - Rendering test: the upgrade test repository has a base other than `https://onto.example/`. The upgrade renders the new template files with that base and reports no false local change (REQ-UPG-8).
 
 ## 5. Out of scope
@@ -390,7 +392,8 @@ Stage A2 runs the other checks of these modules with `onto-check module`.
 
 | Risk | Control |
 |---|---|
-| The template works only with GitHub | The CI part is a thin wrapper. Every workflow calls the CLIs, which have no CI dependency. |
+| The template works only with GitHub | The CLIs have no CI dependency. The optional CI wrappers only call `scripts/ci-run` (Governance REQ-CI-2). |
+| No CI service runs the checks (for example, GitHub Actions is disabled) | Every check runs through `scripts/ci-run` or `tools/check` (REQ-CI-1). Git hooks run them on each push. The review runs them again on the last commit, and the release runs them on the released commit (REQ-CI-4, REQ-CI-5). |
 | A reference adapter is used in production by mistake | `onto-gov phase check 1` reports each workflow that still uses a reference adapter. The enterprise accepts or replaces it. |
 | JVM and Python tools drift | One toolkit image with pinned versions (REQ-CTL-4). |
 | A pack drifts from the framework | The template self-test runs each pack fixture on every template change. |
