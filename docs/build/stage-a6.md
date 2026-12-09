@@ -38,9 +38,14 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 
 ## 4. Acceptance
 
-Copied from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a6/`, and name the condition in the test. Run all of them with `bootstrap-build/scripts/accept a6`.
+Each condition comes from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a6/`, and name the condition number in the test. Run all of them with `bootstrap-build/scripts/accept a6`.
 
-> the integration build of the reference fixture passes GL-01 to GL-17 on the embedded store. The detector finds a prepared label collision and a prepared rule overlap.
+| # | Condition (from the plan) |
+|---|---|
+| 1 | The integration build of the reference fixture passes GL-01 to GL-17 on the embedded store. |
+| 2 | The detector finds a prepared label collision and a prepared rule overlap. |
+
+Also run the repository checks before the hand-over: the commands of the CI workflows of this repository (`.github/workflows/`), for example `python -m pytest tools -q` and `python tools/catalog-generator/generate_catalog.py --check`. Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
 
 ## 5. Stop and ask the owner when
 
@@ -51,4 +56,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A7**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The owner merges it into the integration branch only after the review recommends the merge. The stage is `done` when the owner merges it. The next stage in the order is **A7**.

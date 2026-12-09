@@ -39,11 +39,15 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 
 ## 4. Acceptance
 
-Copied from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a8/`, and name the condition in the test. Run all of them with `bootstrap-build/scripts/accept a8`.
+Each condition comes from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a8/`, and name the condition number in the test. Run all of them with `bootstrap-build/scripts/accept a8`.
 
-> - Each reference adapter passes its contract tests.
-> - Each workflow runs end to end with the reference adapters, on a laptop and in CI.
-> - A second run of a workflow with the same input gives no second output (REQ-CTL-6).
+| # | Condition (from the plan) |
+|---|---|
+| 1 | Each reference adapter passes its contract tests. |
+| 2 | Each workflow runs end to end with the reference adapters, on a laptop and in CI. |
+| 3 | A second run of a workflow with the same input gives no second output (REQ-CTL-6). |
+
+Also run the repository checks before the hand-over: the commands of the CI workflows of this repository (`.github/workflows/`), for example `python -m pytest tools -q` and `python tools/catalog-generator/generate_catalog.py --check`. Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
 
 ## 5. Stop and ask the owner when
 
@@ -54,4 +58,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A9**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The owner merges it into the integration branch only after the review recommends the merge. The stage is `done` when the owner merges it. The next stage in the order is **A9**.

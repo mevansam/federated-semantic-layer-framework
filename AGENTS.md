@@ -15,7 +15,7 @@ This is the distribution repository of the Federated Semantic Layer Framework.
 
 1. **The owner decides.** Do not merge, push to the integration branch or the release branch, accept a decision, or mark a stage done. Hand the stage to the owner and stop. The branch names are in `docs/build/build-settings.yaml`. Do not assume a branch name such as `main`.
 2. **Do not invent values.** When a value is not in `docs/build/framework-inputs.yaml`, in a decision of `docs/decisions.md`, or in a specification, ask the owner. If the owner is not there, stop and write what is missing.
-3. **Checks decide what is done.** A stage or a checkpoint is done only when its commands pass. Record the command and its result. Do not report success that a command did not show.
+3. **Checks decide what is done.** A stage or a checkpoint is done only when its commands pass: each acceptance condition, and the commands of the CI workflows of this repository. Record each command and its result. Do not report success that a command did not show. Only the owner can defer a condition.
 4. **The plan wins.** When a runbook in `docs/build/` and `docs/bootstrap-build-plan.md` disagree, the plan is correct. Stop and report the difference.
 5. **Read only what you need.** The specifications are large. Read the sections that the runbook names, not whole files.
 6. **Sign off every commit.** Use `git commit -s` (Developer Certificate of Origin, `CONTRIBUTING.md`). Commit only on the branch of the stage, never on the integration branch or the release branch.

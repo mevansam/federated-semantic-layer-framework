@@ -36,15 +36,21 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 
 | # | Checkpoint | Build | Command |
 |---|---|---|---|
-| 1 | onto-gen | SHACL, DMN, formula contracts, and transition tables, with the schemas of Appendices H.2 and H.3 and the rounding mode of the inputs. | `bootstrap-build/scripts/accept a3 gen` |
+| 1 | onto-gen | Add FEEL-Scala and DMN-Scala to the image and the lock file, with exact versions; regenerate the notices; pass the license check (plan REQ-RUN-5). Then SHACL, DMN, formula contracts, and transition tables, with the schemas of Appendices H.2 and H.3 and the rounding mode of the inputs. | `bootstrap-build/scripts/accept a3 gen` |
 | 2 | onto-convert | Spreadsheet and form templates, and readable pull request tables. | `bootstrap-build/scripts/accept a3 convert` |
 | 3 | rule test kind, V-10, V-11 | The `rule` test kind through the JVM runner; V-10 and V-11. | `bootstrap-build/scripts/accept a3 rules` |
 
 ## 4. Acceptance
 
-Copied from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a3/`, and name the condition in the test. Run all of them with `bootstrap-build/scripts/accept a3`.
+Each condition comes from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a3/`, and name the condition number in the test. Run all of them with `bootstrap-build/scripts/accept a3`.
 
-> the acceptance conditions of WP-G5 and WP-G15. V-10 fails on a rule test with a wrong expected result. V-11 finds a hand-edited generated file.
+| # | Condition (from the plan) |
+|---|---|
+| 1 | The acceptance conditions of WP-G5 and WP-G15. |
+| 2 | V-10 fails on a rule test with a wrong expected result. |
+| 3 | V-11 finds a hand-edited generated file. |
+
+Also run the repository checks before the hand-over: the commands of the CI workflows of this repository (`.github/workflows/`), for example `python -m pytest tools -q` and `python tools/catalog-generator/generate_catalog.py --check`. Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
 
 ## 5. Stop and ask the owner when
 
@@ -55,4 +61,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A5**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The owner merges it into the integration branch only after the review recommends the merge. The stage is `done` when the owner merges it. The next stage in the order is **A5**.

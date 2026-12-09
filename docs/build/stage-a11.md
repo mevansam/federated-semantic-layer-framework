@@ -45,15 +45,19 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 
 ## 4. Acceptance
 
-Copied from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a11/`, and name the condition in the test. Run all of them with `bootstrap-build/scripts/accept a11`.
+Each condition comes from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a11/`, and name the condition number in the test. Run all of them with `bootstrap-build/scripts/accept a11`.
 
-> - Every self-test repository passes its CI.
-> - The content of `{template-repository}` at the release tag is the same as `bootstrap-build/` at the release tag of the distribution repository (REQ-DIST-1).
-> - The published toolkit image has the digest that the release notes give, and it contains the license texts (REQ-DIST-3).
-> - A repository made with **Use this template** from `{template-repository}`, then `onto-gov init`, passes its CI with the published image.
-> - The release notes list the framework version, the template version, the toolkit image digest, the tool versions, the packs and their versions, the supported template versions, and the coding agents and versions that ran the skill acceptance cases.
-> - Upgrade test: a repository made from the previous template version (for the first release, from a pre-release build), with enterprise content and decisions added, is upgraded to the new version. It keeps all enterprise-owned content and passes CI. A local change to a template-owned file stops the upgrade for that file and is reported (REQ-UPG-4). A new check is advisory (REQ-UPG-6).
-> - Rendering test: the upgrade test repository has a base other than `https://onto.example/`. The upgrade renders the new template files with that base and reports no false local change (REQ-UPG-8).
+| # | Condition (from the plan) |
+|---|---|
+| 1 | Every self-test repository passes its CI. |
+| 2 | The content of `{template-repository}` at the release tag is the same as `bootstrap-build/` at the release tag of the distribution repository (REQ-DIST-1). |
+| 3 | The published toolkit image has the digest that the release notes give, and it contains the license texts (REQ-DIST-3). |
+| 4 | A repository made with **Use this template** from `{template-repository}`, then `onto-gov init`, passes its CI with the published image. |
+| 5 | The release notes list the framework version, the template version, the toolkit image digest, the tool versions, the packs and their versions, the supported template versions, and the coding agents and versions that ran the skill acceptance cases. |
+| 6 | Upgrade test: a repository made from the previous template version (for the first release, from a pre-release build), with enterprise content and decisions added, is upgraded to the new version. It keeps all enterprise-owned content and passes CI. A local change to a template-owned file stops the upgrade for that file and is reported (REQ-UPG-4). A new check is advisory (REQ-UPG-6). |
+| 7 | Rendering test: the upgrade test repository has a base other than `https://onto.example/`. The upgrade renders the new template files with that base and reports no false local change (REQ-UPG-8). |
+
+Also run the repository checks before the hand-over: the commands of the CI workflows of this repository (`.github/workflows/`), for example `python -m pytest tools -q` and `python tools/catalog-generator/generate_catalog.py --check`. Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
 
 ## 5. Stop and ask the owner when
 
@@ -70,4 +74,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 7. Done
 
-Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **none: Track A is complete**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The owner merges it into the integration branch only after the review recommends the merge. The stage is `done` when the owner merges it. The next stage in the order is **none: Track A is complete**.

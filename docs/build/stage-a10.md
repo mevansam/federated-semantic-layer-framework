@@ -34,23 +34,27 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 | 1 | AGENTS.md of the template | `bootstrap-build/AGENTS.md` (REQ-PKG-6). | `bootstrap-build/scripts/accept a10 agents_md` |
 | 2 | Skill and agent sources | The 18 skill sources and 8 agent sources, `targets.yaml`. | `bootstrap-build/scripts/accept a10 sources` |
 | 3 | onto-agent render | Folder selection (REQ-PKG-3), `agents.lock`, target fields. | `bootstrap-build/scripts/accept a10 render` |
-| 4 | Extractors | Source extractors with the framework patterns, the source model writer, the coverage report, the plug-in contract tests, and the sample sources and sample glossary of the reference fixture (REQ-EVAL-2). | `bootstrap-build/scripts/accept a10 extractors` |
+| 4 | Extractors | Add the source extractor components of Table 25-2 to the image and the lock file, with exact versions; regenerate the notices; pass the license check (plan REQ-RUN-5). Source extractors with the framework patterns, the source model writer, the coverage report, the plug-in contract tests, and the sample sources and sample glossary of the reference fixture (REQ-EVAL-2). | `bootstrap-build/scripts/accept a10 extractors` |
 | 5 | onto-agent run and CI | Runner adapter, input bundle, output validation, run reuse, runner image recipe, GitHub Actions and Jenkins wrappers. | `bootstrap-build/scripts/accept a10 run` |
 | 6 | Maintainer skills | Move `framework-build-stage`, `framework-review-stage`, and the other `framework-*` skills to `source/skills/framework-*/` of this repository and render them. | `bootstrap-build/scripts/accept a10 maintainer` |
 
 ## 4. Acceptance
 
-Copied from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a10/`, and name the condition in the test. Run all of them with `bootstrap-build/scripts/accept a10`.
+Each condition comes from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a10/`, and name the condition number in the test. Run all of them with `bootstrap-build/scripts/accept a10`.
 
-> - Each skill passes its acceptance cases with at least one coding agent (REQ-EVAL-1, REQ-EVAL-4).
-> - For each combination of selected coding agents in agent skills Section 3.2, `onto-agent render` generates the folders of the table there. Claude Code, the two Grok Build apps, and GitHub Copilot each discover every skill and agent once (REQ-PKG-3, REQ-EVAL-3). Before the first release, the discovery folders of each app are confirmed and `targets.yaml` is corrected where a vendor changed them.
-> - When a coding agent is removed from Q36, the next render removes only the files that it generated for it (REQ-PKG-4).
-> - A generated file that differs from the render of its source fails the template CI (REQ-PKG-5, REQ-AGD-1).
-> - With the reference runner adapter, `onto-agent run` does nothing and exits with code 0. With a configured runner, an invalid output does not reach the repository, a run over the time limit writes a work item, a second run on the same input bundle returns the first result, and a draft pull request is opened by the bot identity, which cannot approve it (REQ-HL-4, REQ-HL-6, REQ-HL-8, REQ-HL-9).
-> - The distribution contains no coding-agent CLI. The runner image recipe builds a runner image for each of the three runners: Claude Code, the Grok Build terminal app, and GitHub Copilot (REQ-HL-7).
-> - `onto-from-code` does not run, build, or connect to anything in the sample sources, and it skips a sample file that holds a test secret (REQ-SRC-2, REQ-SRC-4).
-> - The coverage report lists each sample file as recognized or skipped, with the reason (REQ-SRC-7).
-> - A sample plug-in extractor that writes a valid source model passes the contract tests and is used. One that writes an invalid source model is rejected (REQ-SRC-8).
+| # | Condition (from the plan) |
+|---|---|
+| 1 | Each skill passes its acceptance cases with at least one coding agent (REQ-EVAL-1, REQ-EVAL-4). |
+| 2 | For each combination of selected coding agents in agent skills Section 3.2, `onto-agent render` generates the folders of the table there. Claude Code, the two Grok Build apps, and GitHub Copilot each discover every skill and agent once (REQ-PKG-3, REQ-EVAL-3). Before the first release, the discovery folders of each app are confirmed and `targets.yaml` is corrected where a vendor changed them. |
+| 3 | When a coding agent is removed from Q36, the next render removes only the files that it generated for it (REQ-PKG-4). |
+| 4 | A generated file that differs from the render of its source fails the template CI (REQ-PKG-5, REQ-AGD-1). |
+| 5 | With the reference runner adapter, `onto-agent run` does nothing and exits with code 0. With a configured runner, an invalid output does not reach the repository, a run over the time limit writes a work item, a second run on the same input bundle returns the first result, and a draft pull request is opened by the bot identity, which cannot approve it (REQ-HL-4, REQ-HL-6, REQ-HL-8, REQ-HL-9). |
+| 6 | The distribution contains no coding-agent CLI. The runner image recipe builds a runner image for each of the three runners: Claude Code, the Grok Build terminal app, and GitHub Copilot (REQ-HL-7). |
+| 7 | `onto-from-code` does not run, build, or connect to anything in the sample sources, and it skips a sample file that holds a test secret (REQ-SRC-2, REQ-SRC-4). |
+| 8 | The coverage report lists each sample file as recognized or skipped, with the reason (REQ-SRC-7). |
+| 9 | A sample plug-in extractor that writes a valid source model passes the contract tests and is used. One that writes an invalid source model is rejected (REQ-SRC-8). |
+
+Also run the repository checks before the hand-over: the commands of the CI workflows of this repository (`.github/workflows/`), for example `python -m pytest tools -q` and `python tools/catalog-generator/generate_catalog.py --check`. Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
 
 ## 5. Stop and ask the owner when
 
@@ -61,4 +65,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A11**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The owner merges it into the integration branch only after the review recommends the merge. The stage is `done` when the owner merges it. The next stage in the order is **A11**.

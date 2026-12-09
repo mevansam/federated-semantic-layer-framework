@@ -9,7 +9,7 @@ description: >-
   build", or asks what the next build step is.
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   owner-class: framework
 ---
 
@@ -74,22 +74,24 @@ For each checkpoint of the runbook, in order:
 1. Build the items of the checkpoint. Keep the work inside the paths that the runbook allows.
 2. Write the tests that the checkpoint names, before or with the code.
 3. Run the command of the checkpoint.
-4. When it passes, commit with `git commit -s`, and record the checkpoint in `build-state.yaml` with `status: passed`, the command, and the date.
+4. When it passes, commit with `git commit -s`, and record the checkpoint in `build-state.yaml` with `status: passed`, the command, and the date. When the checkpoint changes a file that a generated file depends on (for example the decision register or the value types file), regenerate that file in the same commit.
 5. When it fails, fix it and run it again. When it fails a second time for the same cause, stop. Record `status: failed` and the cause, and ask the owner.
 6. When you find that the plan, a runbook, or a specification is wrong or incomplete, stop. Do not change the specification on the branch. Describe the problem to the owner, with a proposed fix for a working set.
 
 ## Step 5: Prove acceptance
 
-1. Run each command of the section "Acceptance" of the runbook.
-2. Record each command, its result (`passed` or `failed`), and the date in `build-state.yaml`.
-3. When an acceptance item fails, go back to Step 4. Do not report the stage as complete.
+1. For each acceptance condition of the runbook, run the command that proves it. Record the condition, the command, its result (`passed` or `failed`), and the date in the `acceptance` list of the stage in `build-state.yaml`. One entry for each condition; do not combine conditions in one entry.
+2. When a condition needs a step that the agent cannot do (for example a test pull request on GitHub), ask the owner to do it, and record the evidence that the owner gives (for example the URL of a run).
+3. Only the owner can defer a condition. Record `result: deferred`, the date, and the reason of the owner. Never defer a condition on your own.
+4. Run the repository checks: the commands of the CI workflows of this repository (`.github/workflows/`). Record the result in `repository_checks`. A generated file that is out of date is a failure.
+5. When a condition or a repository check fails, go back to Step 4. Do not report the stage as complete.
 
 ## Step 6: Hand over and stop
 
 1. Set `status: review` in `build-state.yaml` and commit it on the stage branch.
 2. With `review_mode: pull-request`: push the stage branch when `agent_may_push` is `yes` (otherwise ask the owner to push it), and open a pull request **into the integration branch** with the title of the runbook. In the description, list: the checkpoints, the acceptance commands and their results, the owner inputs that the stage used, the open questions, and the coding agent and the model (`build-settings.yaml`). Record the pull request in `build-state.yaml`.
 3. With `review_mode: local`: do not push. Tell the owner the name of the stage branch and the same list.
-4. Tell the owner to run `framework-review-stage` in a new session, with the review model of the settings.
+4. Tell the owner to run `framework-review-stage` in a new session, with the review model of the settings, and to merge only after the review recommends the merge.
 5. Stop. The stage becomes `done` only when the owner merges the stage branch into the integration branch. The next session records it (Step 1). Never push to the integration branch or the release branch, and never merge.
 
 ## Stop conditions

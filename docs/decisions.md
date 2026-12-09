@@ -1367,6 +1367,7 @@ The stage of a record is the stage in which the enterprise decides it. The exit 
 | Needed by | Phase 0, Stage 1 |
 | Owner | Platform owners; domain owners |
 | Question | Which identity groups map to the folder-level code owners of the repository? |
+| Guidance | Map each owner group of `governance/owners.yaml` to an identity group of the enterprise. `onto-gov owners build` generates the code owner file from this mapping (Governance REQ-OWN-2). Use groups, not persons, so that a change of staff does not change the file. |
 | Used in | [Repository: Open decisions](./repository-design-spec.md#open-decisions) |
 | Source | Repository Design Specification, Build Phase 0, and Governance 24.1 (unnumbered open items in version 3.0) |
 
@@ -1394,6 +1395,7 @@ The stage of a record is the stage in which the enterprise decides it. The exit 
 | Needed by | Phase 0, Stage 1 |
 | Owner | Council |
 | Question | Who owns the use-case register and the maturity self-assessment (Section 20.5)? |
+| Guidance | Name one owner for the use-case register and the maturity self-assessment (Governance REQ-UC-1, REQ-UC-3). Each business owner keeps its own entries. Record the owner in an ODR. |
 | Framework default | The council secretariat, with each business owner for its entries. |
 | Used in | [Governance 20.5](./governance-tooling-design-spec.md#205-use-case-register-and-maturity-self-assessment) |
 | Source | Peer review m19 |
@@ -1691,6 +1693,7 @@ The stage of a record is the stage in which the enterprise decides it. The exit 
 | Needed by | Phase 1 |
 | Owner | Business owners; compliance |
 | Question | Will answers of the runtime platform feed risk or regulatory reporting? |
+| Guidance | Answer yes when an answer of the runtime platform goes into risk or regulatory reporting. Then the audit record must let a reviewer trace each fact to its source (Governance REQ-LIN-1). With a domain pack, read the guidance of the pack for the industry principles. |
 | Used in | [Governance 20.6](./governance-tooling-design-spec.md#206-lineage-evidence-for-risk-and-regulatory-reporting) |
 | Source | Peer review m20 |
 
@@ -2212,3 +2215,4 @@ The stage of a record is the stage in which the enterprise decides it. The exit 
 | 4.2 (build runbooks) | Track A stages can run with a coding agent (bootstrap build plan Section 4.1, REQ-RUN-1 to REQ-RUN-3): `AGENTS.md` of the distribution repository, stage runbooks, build state file, and framework inputs file in `docs/build/`, and the skills `framework-build-stage` and `framework-review-stage`. Stage A10, step 1, cites REQ-PKG-6. No decision changed. |
 | 4.2 (Grok Build) | Cursor was renamed the Grok Build desktop app on 2026-11-30, and the Grok Build terminal app took over its agent harness. D-46 amended: the targets `grok-build-desktop` and `grok-build-terminal` replace `cursor`; the render table of Agent skills Section 3.2 is recomputed. D-47: the Grok Build runner is `grok -p`. Q34 and Q36 name Grok Build. |
 | 4.2 (build settings) | The Track A build uses no fixed branch name (bootstrap build plan REQ-RUN-4). A setup runbook (`docs/build/setup.md`) records the release branch, the integration branch, the stage branch pattern, the review mode, the coding agent, the models, and the local tools in `docs/build/build-settings.yaml` before Stage A0. Stage branches start from and merge into the integration branch; the owner merges the integration branch into the release branch before the Stage A11 publication. No decision changed. |
+| 4.2 (build fixes from A0 and A1) | Guidance added to Q17, Q18, and Q23. Governance REQ-CAT-2: a record without Guidance or with an unknown criticality fails the catalog generator. REQ-CAT-3 and new Appendix H.1.1: the value type of each record that a tool reads; Stage A0 copies the file. Appendix E: P-04 and P-19 show their fields. REQ-LIC-2: the framework owner sets the license allowlist at Stage A1, with no exemptions. Bootstrap build plan REQ-RUN-5 (the stage that adds each toolkit component) and REQ-RUN-6 (acceptance per condition, CI commands before hand-over, review before merge). No decision changed. |

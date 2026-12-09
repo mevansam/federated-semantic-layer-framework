@@ -9,7 +9,7 @@ description: >-
   that built the stage.
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   owner-class: framework
 ---
 
@@ -29,14 +29,15 @@ You did not build this stage. Check it as an independent reviewer. Follow `AGENT
 
 1. Run each acceptance command of the runbook yourself. Do not use the results that the build recorded.
 2. Compare your results with the results in `build-state.yaml`. A difference is a finding.
+3. Run the repository checks (the commands of `.github/workflows/`) on the stage branch.
 
 ## Step 3: Check the work
 
 For each item, record `ok` or a finding:
 
-1. **Coverage.** Each acceptance condition of the plan has a test, and the test checks the condition, not a weaker one.
+1. **Coverage.** Each acceptance condition of the plan has its own entry in the `acceptance` list of `build-state.yaml` and a test, and the test checks the condition, not a weaker one. A `deferred` result has a date and a reason of the owner. The repository checks (the commands of `.github/workflows/`) pass, and no generated file is out of date.
 2. **Scope.** The changes are inside the paths of the runbook. No file in `docs/` changed, except `docs/build/build-state.yaml`, `docs/build/framework-inputs.yaml`, and `docs/build/build-settings.yaml`. No file outside `bootstrap-build/` names a branch that is not in `build-settings.yaml` (for example a workflow of this repository that uses `main` when the settings give another name).
-3. **No invented values.** Search the changes for values that no input, decision, or specification gives: base IRIs, versions, checksums, names, numbers. Placeholders that the specifications define (for example `{base}`, `TBD-BEFORE-STAGE-A9`) are correct where the plan keeps them.
+3. **No invented values.** Search the changes for values that no input, decision, or specification gives: base IRIs, versions, checksums, names, numbers, license lists, exemptions. Placeholders that the specifications define (for example `{base}`, `TBD-BEFORE-STAGE-A9`) are correct where the plan keeps them.
 4. **Inputs.** The work reads owner inputs from `framework-inputs.yaml` or from a decision. It does not copy them into code as constants, unless the runbook says so.
 5. **Specifications.** The work follows the requirements that the runbook names. Name each requirement that the work breaks, with the file and line.
 6. **Hygiene.** Every commit has a sign-off. No secret is in a file. Generated files are not edited by hand.

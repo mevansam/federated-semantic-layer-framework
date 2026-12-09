@@ -48,7 +48,7 @@ federated-semantic-layer-framework/
       build-settings.yaml           branches, review mode, coding agent, models, local tools
       setup.md                      setup runbook: the questions of build-settings.yaml
       stage-a0.md ... stage-a11.md  runbooks of the Track A stages for coding agents
-      build-state.yaml              status of each stage and checkpoint
+      build-state.yaml              status of each stage, checkpoint, and acceptance condition
       framework-inputs.yaml         owner inputs of Track A
     domains/
       financial-services/

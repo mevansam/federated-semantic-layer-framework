@@ -4,8 +4,9 @@
 # and the owner reviews each change with the stage.
 # Branch names come from docs/build/build-settings.yaml.
 # Status values: pending | interviewing | building | review | done | blocked
+# Acceptance result values: passed | failed | deferred (deferred only by the owner, with date and reason)
 # A stage becomes done only after the owner merges it into the integration branch.
-schema: build-state/1
+schema: build-state/2
 plan: docs/bootstrap-build-plan.md
 inputs_file: docs/build/framework-inputs.yaml
 settings_file: docs/build/build-settings.yaml
@@ -46,9 +47,32 @@ stages:
         status: pending
         commit: null
     acceptance:
-      command: "python -m pytest tools -q"
-      result: null
-      run: null
+      - id: 1
+        condition: "The catalog has one entry for each enterprise record of the register, with its phase, stage, criticality, and value type."
+        command: "python -m pytest tools/catalog-generator -q -k entries"
+        result: null
+        run: null
+      - id: 2
+        condition: "The value types are those of Governance Appendix H.1.1."
+        command: "python -m pytest tools/catalog-generator -q -k value_types"
+        result: null
+        run: null
+      - id: 3
+        condition: "The generator fails when a stage table and a \"Needed by\" field disagree (REQ-CAT-2)."
+        command: "python -m pytest tools/catalog-generator -q -k disagree"
+        result: null
+        run: null
+      - id: 4
+        condition: "The generator fails when a record has no Guidance field, and when a criticality is not Critical, High, Medium, or Low (REQ-CAT-2)."
+        command: "python -m pytest tools/catalog-generator -q -k missing"
+        result: null
+        run: null
+      - id: 5
+        condition: "A commit without a sign-off fails the CI of the distribution repository."
+        command: null
+        result: null
+        run: null
+    repository_checks: { result: null, run: null }
     pull_request: null
     blocked_by: []
     notes:
@@ -103,9 +127,57 @@ stages:
         status: pending
         commit: null
     acceptance:
-      command: "bootstrap-build/scripts/accept a1"
-      result: null
-      run: null
+      - id: 1
+        condition: "`onto-gov init --pack none` creates a repository whose CI passes on an empty model."
+        command: null
+        result: null
+        run: null
+      - id: 2
+        condition: "`onto-gov phase check 0` fails closed on an empty decision file and lists every missing record, Critical records first (REQ-GATE-1)."
+        command: null
+        result: null
+        run: null
+      - id: 3
+        condition: "With no decision file, a prepared step that needs P-20 runs in the template CI without its own time limit and reports that the budget is undecided (REQ-CFG-5)."
+        command: null
+        result: null
+        run: null
+      - id: 4
+        condition: "`onto-gov init --base https://example.org/` renders a prepared template file that holds the token `{base}` with that base, and `onto-gov rebase` changes it before the Stage 1 gate and refuses after it (REQ-UPG-8, REQ-UPG-9)."
+        command: null
+        result: null
+        run: null
+      - id: 5
+        condition: "`onto-gov owners check` runs without access to an enterprise system (REQ-OWN-1)."
+        command: null
+        result: null
+        run: null
+      - id: 6
+        condition: "In a repository without `governance/template.lock`, CI runs only `onto-gov selftest`, does not change the repository, and passes. The summary states that the next step is `onto-gov init`. After `init`, CI runs the full pipeline (REQ-DIST-5)."
+        command: null
+        result: null
+        run: null
+      - id: 7
+        condition: "`onto-gov config build` refuses an outcome without an ODR."
+        command: null
+        result: null
+        run: null
+      - id: 8
+        condition: "A tool that needs an undecided value stops with exit code 2. A tool does not stop because a parameter of another step is undecided (REQ-CFG-4)."
+        command: null
+        result: null
+        run: null
+      - id: 9
+        condition: "The third-party notices file lists every component of the toolkit image with its license. A component with a license outside the allowlist fails the build. No component is exempt from the check."
+        command: null
+        result: null
+        run: null
+      - id: 10
+        condition: "The recipe and the lock file give the same base image digest, and each component in the lock file has an exact version."
+        command: null
+        result: null
+        run: null
+    repository_checks: { result: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -143,9 +215,22 @@ stages:
         status: pending
         commit: null
     acceptance:
-      command: "bootstrap-build/scripts/accept a4"
-      result: null
-      run: null
+      - id: 1
+        condition: "Each file parses with the pinned RDFLib."
+        command: null
+        result: null
+        run: null
+      - id: 2
+        condition: "pySHACL validates the modules against the meta-shapes of Governance Appendix B (V-01 and V-02, standards shape set) and finds no violation."
+        command: null
+        result: null
+        run: null
+      - id: 3
+        condition: "The TLV shape passes its valid samples and rejects its invalid samples."
+        command: null
+        result: null
+        run: null
+    repository_checks: { result: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -163,7 +248,7 @@ stages:
         by: null
     checkpoints:
       - id: 1
-        name: "JVM runner"
+        name: "Toolkit components and JVM runner"
         status: pending
         commit: null
       - id: 2
@@ -187,9 +272,117 @@ stages:
         status: pending
         commit: null
     acceptance:
-      command: "bootstrap-build/scripts/accept a2"
-      result: null
-      run: null
+      - id: 1
+        condition: "Each check fails on a prepared invalid module and passes on the valid version."
+        command: null
+        result: null
+        run: null
+      - id: 2
+        condition: "The prepared defects include an inconsistent module."
+        command: null
+        result: null
+        run: null
+      - id: 3
+        condition: "The prepared defects include a module outside OWL 2 EL that the fast profile would pass."
+        command: null
+        result: null
+        run: null
+      - id: 4
+        condition: "The prepared defects include a characteristics part with a subclass axiom."
+        command: null
+        result: null
+        run: null
+      - id: 5
+        condition: "The prepared defects include a data property with a datatype outside the OWL 2 datatype map and Table 13-1."
+        command: null
+        result: null
+        run: null
+      - id: 6
+        condition: "The prepared defects include a module with `xsd:date` ranges and literals that a full reasoner must accept."
+        command: null
+        result: null
+        run: null
+      - id: 7
+        condition: "The prepared defects include a tool descriptor with no schema digest."
+        command: null
+        result: null
+        run: null
+      - id: 8
+        condition: "The prepared defects include a recorded tool definition with a different digest."
+        command: null
+        result: null
+        run: null
+      - id: 9
+        condition: "The prepared defects include a description with an instruction to the model."
+        command: null
+        result: null
+        run: null
+      - id: 10
+        condition: "The prepared defects include a production module that imports a `test_only` module."
+        command: null
+        result: null
+        run: null
+      - id: 11
+        condition: "The prepared defects include a sample payload with a literal of the wrong datatype, and one with two values of a functional property."
+        command: null
+        result: null
+        run: null
+      - id: 12
+        condition: "The prepared defects include an output variant that gives a property outside the tool contract, and two variants that tie for one request context."
+        command: null
+        result: null
+        run: null
+      - id: 13
+        condition: "The prepared defects include a rule output dependency cycle."
+        command: null
+        result: null
+        run: null
+      - id: 14
+        condition: "The prepared defects include a mapping that takes provenance from the payload instead of the call envelope, and one that uses a function outside the function list."
+        command: null
+        result: null
+        run: null
+      - id: 15
+        condition: "The YARRRML form and the RML Turtle form of each prepared mapping give the same triples."
+        command: null
+        result: null
+        run: null
+      - id: 16
+        condition: "Morph-KGC passes the mapping test suite."
+        command: null
+        result: null
+        run: null
+      - id: 17
+        condition: "The modules of Stage A4 pass V-01, V-02, V-07, V-13, V-14, V-41, and V-42 with `onto-check module`."
+        command: null
+        result: null
+        run: null
+      - id: 18
+        condition: "The main parts of the core and the RTV are in OWL 2 EL."
+        command: null
+        result: null
+        run: null
+      - id: 19
+        condition: "The tests of the JVM wrapper start the runner and run one request of each operation."
+        command: null
+        result: null
+        run: null
+      - id: 20
+        condition: "A dead runner is started once more, and a second failure exits with code 2 (REQ-JVM-6, REQ-JVM-7)."
+        command: null
+        result: null
+        run: null
+      - id: 21
+        condition: "No CLI starts a JVM tool in another way."
+        command: null
+        result: null
+        run: null
+      - id: 22
+        condition: "The test framework tests T-TF-1 to T-TF-23 give their expected results."
+        command: null
+        result: null
+        run: null
+    repository_checks: { result: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -215,9 +408,22 @@ stages:
         status: pending
         commit: null
     acceptance:
-      command: "bootstrap-build/scripts/accept a3"
-      result: null
-      run: null
+      - id: 1
+        condition: "The acceptance conditions of WP-G5 and WP-G15."
+        command: null
+        result: null
+        run: null
+      - id: 2
+        condition: "V-10 fails on a rule test with a wrong expected result."
+        command: null
+        result: null
+        run: null
+      - id: 3
+        condition: "V-11 finds a hand-edited generated file."
+        command: null
+        result: null
+        run: null
+    repository_checks: { result: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -243,9 +449,27 @@ stages:
         status: pending
         commit: null
     acceptance:
-      command: "bootstrap-build/scripts/accept a5"
-      result: null
-      run: null
+      - id: 1
+        condition: "The acceptance conditions of WP-O8."
+        command: null
+        result: null
+        run: null
+      - id: 2
+        condition: "The fixture runs in the template CI on every change, with no decision file. Steps that need P-20 run without their own time limit (REQ-CFG-5)."
+        command: null
+        result: null
+        run: null
+      - id: 3
+        condition: "`onto-gov init --base https://example.org/` renders the fixture with that base, and the fixture passes (REQ-UPG-8)."
+        command: null
+        result: null
+        run: null
+      - id: 4
+        condition: "The YARRRML form and the RML Turtle form of each fixture mapping give the same triples."
+        command: null
+        result: null
+        run: null
+    repository_checks: { result: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -275,9 +499,17 @@ stages:
         status: pending
         commit: null
     acceptance:
-      command: "bootstrap-build/scripts/accept a6"
-      result: null
-      run: null
+      - id: 1
+        condition: "The integration build of the reference fixture passes GL-01 to GL-17 on the embedded store."
+        command: null
+        result: null
+        run: null
+      - id: 2
+        condition: "The detector finds a prepared label collision and a prepared rule overlap."
+        command: null
+        result: null
+        run: null
+    repository_checks: { result: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -299,9 +531,22 @@ stages:
         status: pending
         commit: null
     acceptance:
-      command: "bootstrap-build/scripts/accept a7"
-      result: null
-      run: null
+      - id: 1
+        condition: "A release of the reference fixture is assembled and verified."
+        command: null
+        result: null
+        run: null
+      - id: 2
+        condition: "A release candidate with a fixture module fails V-39."
+        command: null
+        result: null
+        run: null
+      - id: 3
+        condition: "The documentation site is generated from the release."
+        command: null
+        result: null
+        run: null
+    repository_checks: { result: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -327,9 +572,22 @@ stages:
         status: pending
         commit: null
     acceptance:
-      command: "bootstrap-build/scripts/accept a8"
-      result: null
-      run: null
+      - id: 1
+        condition: "Each reference adapter passes its contract tests."
+        command: null
+        result: null
+        run: null
+      - id: 2
+        condition: "Each workflow runs end to end with the reference adapters, on a laptop and in CI."
+        command: null
+        result: null
+        run: null
+      - id: 3
+        condition: "A second run of a workflow with the same input gives no second output (REQ-CTL-6)."
+        command: null
+        result: null
+        run: null
+    repository_checks: { result: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -355,9 +613,22 @@ stages:
         status: pending
         commit: null
     acceptance:
-      command: "bootstrap-build/scripts/accept a9"
-      result: null
-      run: null
+      - id: 1
+        condition: "A repository created with `--pack financial-services` passes its CI."
+        command: null
+        result: null
+        run: null
+      - id: 2
+        condition: "A pack with a `TBD-BEFORE-STAGE-A9` value fails the pack release check."
+        command: null
+        result: null
+        run: null
+      - id: 3
+        condition: "The worked-example fixture passes the tests of the [financial-services Phase 0 build](../domains/financial-services/phase-0-build.md), Stage 5."
+        command: null
+        result: null
+        run: null
+    repository_checks: { result: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -395,9 +666,52 @@ stages:
         status: pending
         commit: null
     acceptance:
-      command: "bootstrap-build/scripts/accept a10"
-      result: null
-      run: null
+      - id: 1
+        condition: "Each skill passes its acceptance cases with at least one coding agent (REQ-EVAL-1, REQ-EVAL-4)."
+        command: null
+        result: null
+        run: null
+      - id: 2
+        condition: "For each combination of selected coding agents in agent skills Section 3.2, `onto-agent render` generates the folders of the table there. Claude Code, the two Grok Build apps, and GitHub Copilot each discover every skill and agent once (REQ-PKG-3, REQ-EVAL-3). Before the first release, the discovery folders of each app are confirmed and `targets.yaml` is corrected where a vendor changed them."
+        command: null
+        result: null
+        run: null
+      - id: 3
+        condition: "When a coding agent is removed from Q36, the next render removes only the files that it generated for it (REQ-PKG-4)."
+        command: null
+        result: null
+        run: null
+      - id: 4
+        condition: "A generated file that differs from the render of its source fails the template CI (REQ-PKG-5, REQ-AGD-1)."
+        command: null
+        result: null
+        run: null
+      - id: 5
+        condition: "With the reference runner adapter, `onto-agent run` does nothing and exits with code 0. With a configured runner, an invalid output does not reach the repository, a run over the time limit writes a work item, a second run on the same input bundle returns the first result, and a draft pull request is opened by the bot identity, which cannot approve it (REQ-HL-4, REQ-HL-6, REQ-HL-8, REQ-HL-9)."
+        command: null
+        result: null
+        run: null
+      - id: 6
+        condition: "The distribution contains no coding-agent CLI. The runner image recipe builds a runner image for each of the three runners: Claude Code, the Grok Build terminal app, and GitHub Copilot (REQ-HL-7)."
+        command: null
+        result: null
+        run: null
+      - id: 7
+        condition: "`onto-from-code` does not run, build, or connect to anything in the sample sources, and it skips a sample file that holds a test secret (REQ-SRC-2, REQ-SRC-4)."
+        command: null
+        result: null
+        run: null
+      - id: 8
+        condition: "The coverage report lists each sample file as recognized or skipped, with the reason (REQ-SRC-7)."
+        command: null
+        result: null
+        run: null
+      - id: 9
+        condition: "A sample plug-in extractor that writes a valid source model passes the contract tests and is used. One that writes an invalid source model is rejected (REQ-SRC-8)."
+        command: null
+        result: null
+        run: null
+    repository_checks: { result: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []
@@ -431,9 +745,42 @@ stages:
         status: pending
         commit: null
     acceptance:
-      command: "bootstrap-build/scripts/accept a11"
-      result: null
-      run: null
+      - id: 1
+        condition: "Every self-test repository passes its CI."
+        command: null
+        result: null
+        run: null
+      - id: 2
+        condition: "The content of `{template-repository}` at the release tag is the same as `bootstrap-build/` at the release tag of the distribution repository (REQ-DIST-1)."
+        command: null
+        result: null
+        run: null
+      - id: 3
+        condition: "The published toolkit image has the digest that the release notes give, and it contains the license texts (REQ-DIST-3)."
+        command: null
+        result: null
+        run: null
+      - id: 4
+        condition: "A repository made with **Use this template** from `{template-repository}`, then `onto-gov init`, passes its CI with the published image."
+        command: null
+        result: null
+        run: null
+      - id: 5
+        condition: "The release notes list the framework version, the template version, the toolkit image digest, the tool versions, the packs and their versions, the supported template versions, and the coding agents and versions that ran the skill acceptance cases."
+        command: null
+        result: null
+        run: null
+      - id: 6
+        condition: "Upgrade test: a repository made from the previous template version (for the first release, from a pre-release build), with enterprise content and decisions added, is upgraded to the new version. It keeps all enterprise-owned content and passes CI. A local change to a template-owned file stops the upgrade for that file and is reported (REQ-UPG-4). A new check is advisory (REQ-UPG-6)."
+        command: null
+        result: null
+        run: null
+      - id: 7
+        condition: "Rendering test: the upgrade test repository has a base other than `https://onto.example/`. The upgrade renders the new template files with that base and reports no false local change (REQ-UPG-8)."
+        command: null
+        result: null
+        run: null
+    repository_checks: { result: null, run: null }
     pull_request: null
     blocked_by: []
     notes: []

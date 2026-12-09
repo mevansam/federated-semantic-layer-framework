@@ -27,7 +27,8 @@ Ask one question at a time. Give the recommended answer first. Record each answe
 Read only these sections:
 
 - [Governance Section 25.6 (decision file and phase gate)](../governance-tooling-design-spec.md#256-decision-file-and-phase-gate)
-- [Governance Appendix H.1 (decision catalog), with REQ-CAT-1 and REQ-CAT-2](../governance-tooling-design-spec.md#h1-decision-catalog)
+- [Governance Appendix H.1 (decision catalog), with REQ-CAT-1 to REQ-CAT-3](../governance-tooling-design-spec.md#h1-decision-catalog)
+- [Governance Appendix H.1.1 (decision value types)](../governance-tooling-design-spec.md#h11-decision-value-types)
 - [Decision register Section 1 (how to use) and Section 4.1 (Phase 0 stage tables)](../decisions.md#1-how-to-use-this-register)
 - CONTRIBUTING.md (sign-off rule), and [Governance REQ-LIC-5](../governance-tooling-design-spec.md#255-what-the-distribution-contains)
 
@@ -38,16 +39,20 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 | # | Checkpoint | Build | Command |
 |---|---|---|---|
 | 1 | Folders | Create `bootstrap-build/` with a short `README.md` that states that Stages A1 to A11 build it. Create `tools/`. | `test -d bootstrap-build && test -d tools` |
-| 2 | Sign-off check | Write `tools/ci/check_signoff.py`: it reads the commits of a range and fails on a commit without a `Signed-off-by:` line. Write its tests with prepared commit messages. Add `.github/workflows/dco.yml` that runs it on pull requests and on pushes to the integration branch and the release branch, with the branch names of `build-settings.yaml` and the scope of the interview. | `python -m pytest tools/ci -q` |
-| 3 | Catalog generator | Write `tools/catalog-generator/` by REQ-CAT-1 and REQ-CAT-2. It reads the enterprise records of `docs/decisions.md` and writes `bootstrap-build/governance/catalog/decision-catalog.yaml` in the format of Governance Appendix H.1. Write tests: the record count, the fields of one known record, and a prepared register copy in which a stage table and a "Needed by" field disagree. Add a CI job that regenerates the catalog and fails when the committed file differs. | `python -m pytest tools/catalog-generator -q` |
+| 2 | Sign-off check | Write `tools/ci/check_signoff.py`: it reads the commits of a range and fails on a commit whose last paragraph (the trailer block) has no `Signed-off-by:` line with the name and email of the commit author. It skips merge commits. Write its tests with prepared commit messages, including a sign-off in the body that is not in the trailer block, and a sign-off of another person. Add `.github/workflows/dco.yml` that runs it on pull requests and on pushes to the integration branch and the release branch, with the branch names of `build-settings.yaml` and the scope of the interview. | `python -m pytest tools/ci -q` |
+| 3 | Catalog generator | Pin `pytest` and `PyYAML` with exact versions in `tools/requirements.txt`, and install them from it in `venv/` and in CI. Copy the YAML of Governance Appendix H.1.1 to `bootstrap-build/governance/catalog/decision-value-types.yaml` without a change. Write `tools/catalog-generator/` by REQ-CAT-1 to REQ-CAT-3. It reads the enterprise records of `docs/decisions.md` and the value types file, and writes `bootstrap-build/governance/catalog/decision-catalog.yaml` in the format of Governance Appendix H.1. It never fills a missing field from another field. Write tests: the record identifiers equal the `#### ` headings of the enterprise records in the register (read in the test, not a fixed count); the fields of one known record; the value types equal the file of Appendix H.1.1; and prepared register copies in which a stage table and a "Needed by" field disagree, a record has no Guidance, and a criticality is not one of the four levels. Add a CI job that regenerates the catalog and fails when the committed file differs. | `python -m pytest tools/catalog-generator -q` |
 
 ## 4. Acceptance
 
 | # | Condition (from the plan) | Command |
 |---|---|---|
 | 1 | The catalog has one entry for each enterprise record of the register, with its phase, stage, criticality, and value type. | `python -m pytest tools/catalog-generator -q -k entries` |
-| 2 | The generator fails when a stage table and a "Needed by" field disagree (REQ-CAT-2). | `python -m pytest tools/catalog-generator -q -k disagree` |
-| 3 | A commit without a sign-off fails the CI of the distribution repository. | `python -m pytest tools/ci -q`, and a test pull request with an unsigned commit that the `dco` workflow rejects |
+| 2 | The value types are those of Governance Appendix H.1.1. | `python -m pytest tools/catalog-generator -q -k value_types` |
+| 3 | The generator fails when a stage table and a "Needed by" field disagree (REQ-CAT-2). | `python -m pytest tools/catalog-generator -q -k disagree` |
+| 4 | The generator fails when a record has no Guidance field, and when a criticality is not Critical, High, Medium, or Low (REQ-CAT-2). | `python -m pytest tools/catalog-generator -q -k missing` |
+| 5 | A commit without a sign-off fails the CI of the distribution repository. | `python -m pytest tools/ci -q`, and a test pull request: on a branch from the integration branch, commit with no sign-off (`git commit --allow-empty -m "DCO test"`), push, open a pull request into the integration branch, confirm that the `dco` check fails, record the URL of the failed run, then close the pull request and delete the branch. Branch protection is not necessary for this test. |
+
+Also run the repository checks before the hand-over: the commands of the CI workflows of this repository (`.github/workflows/`), for example `python -m pytest tools -q` and `python tools/catalog-generator/generate_catalog.py --check`. Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
 
 ## 5. Stop and ask the owner when
 
@@ -62,4 +67,4 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 
 ## 7. Done
 
-Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A1**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The owner merges it into the integration branch only after the review recommends the merge. The stage is `done` when the owner merges it. The next stage in the order is **A1**.

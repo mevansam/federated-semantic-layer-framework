@@ -40,9 +40,15 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 
 ## 4. Acceptance
 
-Copied from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a9/`, and name the condition in the test. Run all of them with `bootstrap-build/scripts/accept a9`.
+Each condition comes from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a9/`, and name the condition number in the test. Run all of them with `bootstrap-build/scripts/accept a9`.
 
-> a repository created with `--pack financial-services` passes its CI. A pack with a `TBD-BEFORE-STAGE-A9` value fails the pack release check. The worked-example fixture passes the tests of the [financial-services Phase 0 build](../domains/financial-services/phase-0-build.md), Stage 5.
+| # | Condition (from the plan) |
+|---|---|
+| 1 | A repository created with `--pack financial-services` passes its CI. |
+| 2 | A pack with a `TBD-BEFORE-STAGE-A9` value fails the pack release check. |
+| 3 | The worked-example fixture passes the tests of the [financial-services Phase 0 build](../domains/financial-services/phase-0-build.md), Stage 5. |
+
+Also run the repository checks before the hand-over: the commands of the CI workflows of this repository (`.github/workflows/`), for example `python -m pytest tools -q` and `python tools/catalog-generator/generate_catalog.py --check`. Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
 
 ## 5. Stop and ask the owner when
 
@@ -53,4 +59,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A10**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The owner merges it into the integration branch only after the review recommends the merge. The stage is `done` when the owner merges it. The next stage in the order is **A10**.

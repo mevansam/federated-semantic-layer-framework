@@ -1638,7 +1638,7 @@ The CLIs are one Python package with one entry point for each command group (D-3
 | `onto-docs` | Documentation | `build` | Static documentation site from the release | WP-G12 |
 | `onto-agent` | Agent skills and agents | `render`, `run --skill <name> [--trigger <trigger>]`, `eval --skill <name> [--runner <runner>]` | Generates the skill and agent files of each coding agent that the enterprise selects (Q36) from `source/skills/` and `source/agents/`; runs a skill headless with a deterministic input bundle and output validation; runs the acceptance cases of a skill (Agent skills and agents design specification, Sections 6 to 8) | Bootstrap build plan Stage A10 |
 
-**Table 25-2. Toolkit image content (D-35, D-43).** Stage A1 of the bootstrap build pins the exact version of each component in a lock file (REQ-CTL-4). An enterprise can replace a component only through an override with an ODR, and the replacement must pass the template self-test.
+**Table 25-2. Toolkit image content (D-35, D-43).** Each stage of the bootstrap build adds the components that it is the first to use, and pins the exact version of each component in a lock file (REQ-CTL-4; bootstrap build plan REQ-RUN-5). An enterprise can replace a component only through an override with an ODR, and the replacement must pass the template self-test.
 
 | Function | Component |
 |---|---|
@@ -1734,7 +1734,7 @@ The first commit that **Use this template** makes therefore passes CI, and the t
 
 **REQ-LIC-1.** The distribution SHALL be licensed under the Apache License, Version 2.0, with the copyright holder Mevan Samaratunga in `NOTICE`. One license covers the specifications, the template, and the domain packs, so that text copied from a specification into a repository has the same license as the code.
 
-**REQ-LIC-2.** The template SHALL generate a third-party notices file from the lock file of the toolkit image: each component with its version and license. A license check SHALL fail the template build when a component has a license that is not in the allowlist of the template. When a built toolkit image is published, it SHALL include the license texts, and for LGPL components (HermiT) a link to their source.
+**REQ-LIC-2.** The template SHALL generate a third-party notices file from the lock file of the toolkit image: each component with its version and license. A license check SHALL fail the template build when a component has a license that is not in the allowlist of the template. The framework owner sets the allowlist at Stage A1 of the bootstrap build. No component, the runtimes included, is exempt from the check. When a built toolkit image is published, it SHALL include the license texts, and for LGPL components (HermiT) a link to their source.
 
 **REQ-LIC-3.** A domain pack SHALL NOT contain the files of an external ontology. It SHALL contain the pinned release identifiers and their checksums. `onto-gov init` gets the releases into `vendor/` through the artifact source adapter. A module that a pack or an enterprise extracts from an external ontology SHALL keep the copyright and license statements of the source.
 
@@ -2045,7 +2045,10 @@ parameters:
   P-01: { name: enterprise_release_cadence, value: undecided, odr: null }
   P-02: { name: release_cutoff_point, value: undecided, odr: null }
   P-03: { name: council_meeting_cadence, value: undecided, odr: null }
-  P-04: { name: forum_cadences, value: undecided, odr: null }
+  P-04:
+    name: forum_cadences
+    value: { domain_triage: undecided, rule_and_hint_review: undecided, provider_binding_review: undecided, cross_domain_working_session: undecided }
+    odr: null
   P-05: { name: expedited_review_response_time, value: undecided, odr: null }
   P-06:
     name: finding_response_times
@@ -2066,7 +2069,7 @@ parameters:
   P-16: { name: maximum_expansion_rounds, value: undecided, odr: null }
   P-17: { name: triple_store, value: undecided, odr: null }
   P-18: { name: taxonomy_to_ontology_mapping_predicate, value: undecided, odr: null }
-  P-19: { name: test_coverage_thresholds, value: undecided, odr: null }
+  P-19: { name: test_coverage_thresholds, value: { ratio: undecided, uncovered_severity: undecided }, odr: null }
   P-20: { name: test_time_budgets, value: undecided, odr: null }
   P-21: { name: context_combination_limit, value: undecided, odr: null }
   P-22: { name: obqc_rule_thresholds, value: { catch_rate: undecided, false_alarm_rate: undecided, question_set_size: undecided }, odr: null }
@@ -2671,15 +2674,92 @@ records:
     guidance: "Define how payload mappings mint instance IRIs ..."
     pack_outcomes:            # outcomes of the packs in packs/ (empty when none)
       financial-services: null
-    value_type: free-text     # free-text | iri | integer | boolean | duration | enum
+    value_type: free-text     # free-text | iri | integer | number | boolean | duration | enum | object | map | list
     allowed_values: []        # for value_type enum
+    value_schema: null        # the entry of Appendix H.1.1 for the record, or null for free-text
 ```
 
 **REQ-CAT-1.** The generator SHALL read each record from its section `#### {ID} {Title}` in `decisions.md`: the `Phase`, `Criticality`, `Needed by`, `Owner`, `Guidance`, and `FS pack outcome` fields. The `Needed by` field is the only source of the stage.
 
-**REQ-CAT-2.** The generator SHALL fail when a stage table of Section 4.1 of the register lists a record at a stage that differs from its `Needed by` field, or when a record is in no table. The stage tables are generated views of the record fields. They are not a second source.
+**REQ-CAT-2.** The generator SHALL fail when a stage table of Section 4.1 of the register lists a record at a stage that differs from its `Needed by` field, when a record is in no table, when a record has no `Phase`, `Criticality`, `Needed by`, `Owner`, or `Guidance` field, or when a criticality is not Critical, High, Medium, or Low. The generator does not fill a missing field from another field. The stage tables are generated views of the record fields. They are not a second source.
 
-**REQ-CAT-3.** A record has `value_type: free-text` unless `governance/catalog/decision-value-types.yaml` states another type for its identifier. The template ships this overlay file with an entry for each record that a tool reads as a value (Appendix E), and for PH-01 (`iri`, ends with `/`). `onto-gov decisions check` validates an outcome against the type (REQ-GATE-2).
+**REQ-CAT-3.** A record has `value_type: free-text` unless `governance/catalog/decision-value-types.yaml` states another type for its identifier. The template ships this file with the content of Appendix H.1.1: an entry for each record that a tool reads as a value (Appendix E). Stage A0 copies it. `onto-gov decisions check` and `onto-gov config validate` validate an outcome against the type (REQ-GATE-2).
+
+### H.1.1 Decision value types
+
+`governance/catalog/decision-value-types.yaml` is template-owned. Copy it as it is. A change of a type is a change of this specification.
+
+Types: `free-text` (any text), `iri` (an absolute IRI), `integer`, `number` (decimal), `boolean`, `duration` (ISO 8601 duration, for example `P2W`), `enum` (one of `allowed_values`), `object` (the keys of `fields`, each with its own type), `map` (keys that the enterprise names, each value of the type `values`), and `list` (items of the type `items`). `min` and `max` limit an `integer` or `number`. `ends_with` limits an `iri`.
+
+```yaml
+format: decision-value-types/1
+records:
+  PH-01: { value_type: iri, ends_with: "/" }                # enterprise base IRI
+  PH-02:                                                    # pinned external releases (Appendix H.7)
+    value_type: list
+    items:
+      value_type: object
+      fields:
+        id: { value_type: free-text }
+        purpose: { value_type: free-text }
+        release: { value_type: free-text }
+        url: { value_type: iri }
+        sha256: { value_type: free-text }
+  PH-10: { value_type: free-text }                          # instance IRI policy
+  P-01: { value_type: duration }                            # enterprise release cadence
+  P-02: { value_type: duration }                            # release cut-off: time before the release date
+  P-03: { value_type: duration }                            # council meeting cadence
+  P-04:                                                     # forum cadences
+    value_type: object
+    fields:
+      domain_triage: { value_type: duration }
+      rule_and_hint_review: { value_type: duration }
+      provider_binding_review: { value_type: duration }
+      cross_domain_working_session: { value_type: duration }
+  P-05: { value_type: duration }                            # expedited review response time
+  P-06:                                                     # finding response times
+    value_type: object
+    fields:
+      critical: { value_type: object, fields: { acknowledge: { value_type: duration }, resolve: { value_type: duration } } }
+      high: { value_type: object, fields: { acknowledge: { value_type: duration }, resolve: { value_type: duration } } }
+      medium: { value_type: object, fields: { acknowledge: { value_type: duration }, resolve: { value_type: duration } } }
+  P-07: { value_type: duration }                            # publication objection window
+  P-08: { value_type: duration }                            # minimum Provisional period
+  P-09: { value_type: duration }                            # minimum deprecation period
+  P-10: { value_type: integer, min: 1 }                     # minimum test cases per rule type
+  P-11:                                                     # AI detector review
+    value_type: object
+    fields:
+      cadence: { value_type: duration }
+      precision_threshold: { value_type: number, min: 0, max: 1 }
+  P-12: { value_type: duration }                            # standards review cadence
+  P-13: { value_type: free-text }                           # metric targets (no check enforces them)
+  P-14: { value_type: map, values: { value_type: duration } }   # phase durations, by phase
+  P-15: { value_type: map, values: { value_type: duration } }   # taxonomy refresh cadences, by source
+  P-16: { value_type: integer, min: 1 }                     # maximum expansion rounds
+  P-17: { value_type: free-text }                           # triple store product and version
+  P-18: { value_type: iri }                                 # taxonomy-to-ontology mapping predicate
+  P-19:                                                     # test coverage thresholds
+    value_type: object
+    fields:
+      ratio: { value_type: number, min: 0, max: 1 }
+      uncovered_severity: { value_type: enum, allowed_values: [Critical, High, Medium, Low] }
+  P-20:                                                     # test time budgets, by test level
+    value_type: map
+    values: { value_type: object, fields: { budget: { value_type: duration }, timeout: { value_type: duration } } }
+  P-21: { value_type: integer, min: 1 }                     # context combination limit
+  P-22:                                                     # OBQC rule thresholds
+    value_type: object
+    fields:
+      catch_rate: { value_type: number, min: 0, max: 1 }
+      false_alarm_rate: { value_type: number, min: 0, max: 1 }
+      question_set_size: { value_type: integer, min: 1 }
+  P-23:                                                     # intent selection threshold
+    value_type: object
+    fields:
+      score: { value_type: number, min: 0, max: 1 }
+      margin: { value_type: number, min: 0, max: 1 }
+```
 
 ### H.2 Owners and groups (identity reference adapter)
 

@@ -97,6 +97,7 @@ The [decision register](./decisions.md) gives each record in full.
 
 | Input | Needed before | Source |
 |---|---|---|
+| The license allowlist of the toolkit image: the licenses that a component may have | Stage A1 | Governance REQ-LIC-2 |
 | The value of `{framework-base}`, the IRI root of RTV, CRV, TLV, `ent`, and `nav` | Stage A4 | D-50, Ontology Section 5.1 |
 | Confirmation of the default rounding mode of formula outputs, `round half even` | Stage A3 | Ontology Appendix H.2, step 5 |
 | Confirmation of the draft definitions of `crv:path`, `crv:trigger`, `crv:severity`, `crv:effect`, and `crv:OutputBinding`. Stage A4 builds them as drafts. | Stage A11 | Ontology Appendix G |
@@ -138,7 +139,7 @@ A coding agent can build each stage. The agent interviews the owner for the inpu
 | `AGENTS.md` (repository root) | The rules for each coding agent in the distribution repository: the owner decides, no invented values, checks decide what is done, the plan wins |
 | `docs/build/build-settings.yaml` and `docs/build/setup.md` | How the build proceeds: the release branch, the integration branch, the stage branch pattern, the review mode, the coding agent, the models, and the local tools. The setup runbook asks for them once, before Stage A0. |
 | `docs/build/stage-a0.md` to `docs/build/stage-a11.md` | One runbook for each stage: the interview questions with recommended answers, the sections to read, the checkpoints, and the acceptance commands |
-| `docs/build/build-state.yaml` | The status of each stage and checkpoint. Coding agents have no memory between sessions, so this file is the memory. |
+| `docs/build/build-state.yaml` | The status of each stage, checkpoint, and acceptance condition. Coding agents have no memory between sessions, so this file is the memory. |
 | `docs/build/framework-inputs.yaml` | The owner inputs of Section 3 |
 | Skill `framework-build-stage` | Selects the next stage, interviews the owner one question at a time, builds the checkpoints, runs the acceptance commands, and opens the pull request |
 | Skill `framework-review-stage` | Reviews the pull request of a stage in a new session, against the plan and the runbook, and changes nothing |
@@ -151,6 +152,19 @@ A coding agent can build each stage. The agent interviews the owner for the inpu
 
 **REQ-RUN-4.** No runbook, skill, or check of the distribution repository uses a fixed branch name. The build uses three branches from `build-settings.yaml`: each stage branch (`stage_branch_pattern`) starts from the integration branch (`integration_branch`) and merges into it; after Stage A11, the owner merges the integration branch into the release branch (`release_branch`), and the release is tagged and published from the release branch.
 
+**REQ-RUN-5.** A component of Governance Table 25-2 enters the toolkit image no later than the first stage that uses it:
+
+| Stage | Components that it adds |
+|---|---|
+| A1 | Python with RDFLib, pySHACL, PyYAML, and pytest; the Java runtime |
+| A2 | ROBOT with the ELK and HermiT reasoners; `owlrl`; Oxigraph; Morph-KGC |
+| A3 | FEEL-Scala and DMN-Scala |
+| A10 | The source extractors of `onto-from-code` |
+
+The stage adds each component to the lock file with its exact version and license, regenerates the third-party notices, and passes the license check. At Stage A11, the image has every component of Table 25-2.
+
+**REQ-RUN-6.** The build state records each acceptance condition of a stage, with the command that proves it and the result. Before the agent hands a stage to the owner, it also runs the commands of the CI workflows of the distribution repository, and records the results. Only the owner can defer a condition, with a date and a reason. The owner merges a stage only after the review recommends the merge.
+
 To start, the owner opens the distribution repository in a coding agent and says "run the next build stage". The first time, the agent asks the setup questions of `docs/build/setup.md` and records the answers in `build-settings.yaml`. The owner runs `framework-review-stage` in a new session before each merge. Until Stage A10, the two skills are in `.claude/skills/` of the distribution repository. Claude Code, Grok Build (both apps), and GitHub Copilot read this folder. Stage A10, step 8, moves them to `source/skills/framework-*/`.
 
 ### Stage A0: Setup
@@ -159,9 +173,9 @@ To start, the owner opens the distribution repository in a coding agent and says
 
 1. Create the folder `bootstrap-build/` in the distribution repository (D-37).
 2. Add `LICENSE` (Apache License, Version 2.0), `NOTICE`, and `CONTRIBUTING.md` with the Developer Certificate of Origin to the distribution repository. Add the sign-off check to its CI (Governance REQ-LIC-1, REQ-LIC-5).
-3. Create the decision catalog generator: it reads the enterprise decision records of the [decision register](./decisions.md) and writes `governance/catalog/decision-catalog.yaml` with the schema of Governance Appendix H.1 (REQ-CAT-1, REQ-CAT-2).
+3. Create the decision catalog generator: it reads the enterprise decision records of the [decision register](./decisions.md) and writes `governance/catalog/decision-catalog.yaml` with the schema of Governance Appendix H.1 (REQ-CAT-1, REQ-CAT-2). Copy the value types file of Governance Appendix H.1.1 to `governance/catalog/decision-value-types.yaml` (REQ-CAT-3). Pin the Python test dependencies of the distribution tools with exact versions in `tools/requirements.txt`.
 
-**Acceptance:** the catalog generator gives one entry for each enterprise record of the register, with its phase, stage, criticality, and value type. It fails when a stage table and a "Needed by" field disagree (REQ-CAT-2). A commit without a sign-off fails the CI of the distribution repository.
+**Acceptance:** the catalog generator gives one entry for each enterprise record of the register, with its phase, stage, criticality, and value type. The value types are those of Governance Appendix H.1.1. It fails when a stage table and a "Needed by" field disagree, when a record has no Guidance field, and when a criticality is not Critical, High, Medium, or Low (REQ-CAT-2). A commit without a sign-off fails the CI of the distribution repository.
 
 ### Stage A1: Skeleton, toolkit image, `onto-gov`, and CI
 
@@ -170,10 +184,10 @@ To start, the owner opens the distribution repository in a coding agent and says
 **Actions:**
 
 1. Create the enterprise repository layout of the Repository Design Specification in `bootstrap-build/`.
-2. Write the recipe of the toolkit image in `source/pipelines/toolkit-image/`, with the components of Governance Table 25-2. Pin every version in its lock file (REQ-CTL-4). Make the CI workflows read the image reference (by digest) from the governance configuration (REQ-DIST-4).
+2. Write the recipe of the toolkit image in `source/pipelines/toolkit-image/`, with the components of Governance Table 25-2 that Section 4.1 assigns to Stage A1 (REQ-RUN-5). Pin each exact version in its lock file: the base image by digest, the Python version, the Java version, and each library (REQ-CTL-4). The recipe uses the references of the lock file. Make the CI workflows read the image reference (by digest) from the governance configuration (REQ-DIST-4).
 3. Build `onto-gov`: `init --pack [--base]`, `rebase`, `decisions check`, `phase check`, `config build`, `config validate`, `odr new`, `owners check`, `owners build`, and `selftest`. Store the template files that hold enterprise IRIs with the token `{base}`, and render them at `init` (Governance REQ-UPG-8, REQ-UPG-9).
 4. Build the file-based registry and the owners file. Generate the code owner file from the owners file with `onto-gov owners build` (Governance Appendix H.2).
-5. Generate the third-party notices file from the lock file of the toolkit image, and add the license allowlist check (Governance REQ-LIC-2).
+5. Generate the third-party notices file from the lock file of the toolkit image, and add the license allowlist check with the allowlist of the framework owner (Governance REQ-LIC-2).
 6. Add the GitHub Actions workflows for pull requests, integration builds, and releases. Keep the CI-specific part in a thin wrapper around the CLIs, so that other CI services can call the same commands.
 
 **Acceptance:**
@@ -186,7 +200,8 @@ To start, the owner opens the distribution repository in a coding agent and says
 - In a repository without `governance/template.lock`, CI runs only `onto-gov selftest`, does not change the repository, and passes. The summary states that the next step is `onto-gov init`. After `init`, CI runs the full pipeline (REQ-DIST-5).
 - `onto-gov config build` refuses an outcome without an ODR.
 - A tool that needs an undecided value stops with exit code 2. A tool does not stop because a parameter of another step is undecided (REQ-CFG-4).
-- The third-party notices file lists every component of the toolkit image with its license. A component with a license outside the allowlist fails the build.
+- The third-party notices file lists every component of the toolkit image with its license. A component with a license outside the allowlist fails the build. No component is exempt from the check.
+- The recipe and the lock file give the same base image digest, and each component in the lock file has an exact version.
 
 ### Stage A2: Module checks, the test runner, and the mapping runner
 
@@ -194,7 +209,7 @@ To start, the owner opens the distribution repository in a coding agent and says
 
 **Actions:**
 
-1. Build the JVM runner and its Python wrapper in `source/libs/jvm/` (Governance Appendix I, REQ-JVM-1 to REQ-JVM-7). Every later step that uses ROBOT, ELK, HermiT, or the FEEL and DMN engines calls it. Measure its start time on the reference fixture and record it in the open items.
+1. Add ROBOT with ELK and HermiT, `owlrl`, Oxigraph, and Morph-KGC to the toolkit image and its lock file (REQ-RUN-5). Build the JVM runner and its Python wrapper in `source/libs/jvm/` (Governance Appendix I, REQ-JVM-1 to REQ-JVM-7). Every later step that uses ROBOT, ELK, HermiT, or the FEEL and DMN engines calls it. Measure its start time on the reference fixture and record it in the open items.
 2. Build `onto-check module` with every module-level check of the check catalog (Governance Table 12-1): V-01 to V-09, V-12 to V-20, V-25 to V-32, V-34, V-35, V-37 to V-42. V-10 and V-11 need generated artifacts and belong to Stage A3.
 3. Build the closure builder with the EL closure and the full closure (Ontology REQ-PROF-5) and the datatype transformation of the reasoner input (Ontology REQ-DT-3).
 4. Implement V-13 at module level on the EL closure with the OWL 2 EL profile test, and on the full closure when the EL closure is outside OWL 2 EL.
@@ -234,7 +249,7 @@ The test framework tests T-TF-1 to T-TF-23 give their expected results.
 
 **Actions:**
 
-1. Build `onto-gen` (SHACL, DMN, formula contracts, transition tables) with the artifact schemas of Ontology Appendices H.2 and H.3, and `onto-convert` (spreadsheet and form templates, readable pull request tables).
+1. Add FEEL-Scala and DMN-Scala to the toolkit image and its lock file (REQ-RUN-5). Build `onto-gen` (SHACL, DMN, formula contracts, transition tables) with the artifact schemas of Ontology Appendices H.2 and H.3, and `onto-convert` (spreadsheet and form templates, readable pull request tables).
 2. Add the `rule` test kind to `onto-test`. It runs the generated artifacts through the JVM runner (Governance Appendix I).
 3. Implement V-10 (rule test cases pass) and V-11 (generated artifacts unmodified).
 

@@ -5,6 +5,13 @@
 # environment variables or in the CI secret store.
 schema: framework-inputs/1
 inputs:
+  # The licenses that a component of the toolkit image may have. No exemptions.
+  license_allowlist:
+    value: []   # SPDX identifiers; for each, the component that needs it
+    needed_before: A1
+    source: "Governance REQ-LIC-2; bootstrap build plan REQ-RUN-5"
+    recorded: null
+    by: null
   # IRI root of RTV, CRV, TLV, ent, and nav. https, ends with /, not https://onto.example/.
   framework_base:
     value: null

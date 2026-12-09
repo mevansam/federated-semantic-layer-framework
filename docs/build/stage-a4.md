@@ -51,15 +51,15 @@ Commit after each checkpoint passes (`git commit -s`), and record it in the buil
 
 ## 4. Acceptance
 
-Copied from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a4/`, and name the condition in the test. Run all of them with `bootstrap-build/scripts/accept a4`.
+Each condition comes from the plan. Write one test for each condition in `bootstrap-build/source/tests/acceptance/a4/`, and name the condition number in the test. Run all of them with `bootstrap-build/scripts/accept a4`.
 
-> Stage A4 runs before `onto-check` exists (Section 4), so it uses the tools of the toolkit image directly:
-> 
-> - Each file parses with the pinned RDFLib.
-> - pySHACL validates the modules against the meta-shapes of Governance Appendix B (V-01 and V-02, standards shape set) and finds no violation.
-> - The TLV shape passes its valid samples and rejects its invalid samples.
-> 
-> Stage A2 runs the other checks of these modules with `onto-check module`.
+| # | Condition (from the plan) |
+|---|---|
+| 1 | Each file parses with the pinned RDFLib. |
+| 2 | pySHACL validates the modules against the meta-shapes of Governance Appendix B (V-01 and V-02, standards shape set) and finds no violation. |
+| 3 | The TLV shape passes its valid samples and rejects its invalid samples. |
+
+Also run the repository checks before the hand-over: the commands of the CI workflows of this repository (`.github/workflows/`), for example `python -m pytest tools -q` and `python tools/catalog-generator/generate_catalog.py --check`. Record each acceptance condition, its command, and its result in `build-state.yaml` (plan REQ-RUN-6). Only the owner can defer a condition.
 
 ## 5. Stop and ask the owner when
 
@@ -70,4 +70,4 @@ Copied from the plan. Write one test for each condition in `bootstrap-build/sour
 
 ## 6. Done
 
-Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The stage is `done` when the owner merges it into the integration branch. The next stage in the order is **A2**.
+Set `status: review` and open the pull request (or, with `review_mode: local`, tell the owner that the stage branch is ready). The owner merges it into the integration branch only after the review recommends the merge. The stage is `done` when the owner merges it. The next stage in the order is **A2**.
