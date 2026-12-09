@@ -26,7 +26,7 @@ def test_third_party_notices_lists_every_component_and_license() -> None:
     for comp in lock["components"]:
         assert comp["name"] in notices
         assert comp["license"] in notices
-    assert "hermit" in notices and "LGPL-3.0" in notices
+    assert "hermit" in notices and "LGPL-3.0-or-later" in notices
 
 
 def test_disallowed_license_fails_build(tmp_path: Path) -> None:

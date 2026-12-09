@@ -73,8 +73,7 @@ def build_notices(lock_path: Path) -> str:
 def validate_licenses(components: list[dict[str, Any]], allowlist: set[str]) -> None:
     for comp in components:
         lic = comp.get("license", "")
-        exempt = bool(comp.get("allowlist_exempt", False))
-        if not exempt and lic not in allowlist:
+        if lic not in allowlist:
             raise LicenseCheckError(
                 f"Component '{comp.get('name')}' has disallowed license '{lic}'."
             )

@@ -5,13 +5,17 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+from registry.config_reader import read_parameter
 
 TEMPLATE_VERSION = "0.1.0-dev"
 FRAMEWORK_VERSION = "4.2"
@@ -21,6 +25,13 @@ CRITICALITY_ORDER = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
 RENDER_DIRS = (
     "fixtures",
     "semantic-model/shared/ontologies/core",
+)
+
+REBASE_DIRS = (
+    "fixtures",
+    "semantic-model",
+    "docs",
+    "registries",
 )
 
 TEMPLATE_OWNED_DIRS = (
@@ -50,6 +61,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_config_build(repo)
     if args.command == "config" and args.subcommand == "validate":
         return cmd_config_validate(repo)
+    if args.command == "param" and args.subcommand == "check":
+        return cmd_param_check(repo, args.param_id)
     if args.command == "odr" and args.subcommand == "new":
         return cmd_odr_new(repo, args.title)
     if args.command == "owners" and args.subcommand == "check":
@@ -88,6 +101,10 @@ def build_parser() -> argparse.ArgumentParser:
     cfg_sub.add_parser("build")
     cfg_sub.add_parser("validate")
 
+    p_param = sub.add_parser("param", help="On-demand parameter check (REQ-CFG-4/5)")
+    p_param_check = p_param.add_subparsers(dest="subcommand").add_parser("check")
+    p_param_check.add_argument("param_id", help="Parameter identifier, e.g. P-20")
+
     p_odr = sub.add_parser("odr", help="Ontology Decision Records")
     p_odr_new = p_odr.add_subparsers(dest="subcommand").add_parser("new")
     p_odr_new.add_argument("title", help="Short title of the ODR")
@@ -106,7 +123,7 @@ def cmd_init(repo: Path, pack: str, base_arg: str | None) -> int:
         print(f"ERROR: base IRI must start with https:// and end with /: {base}", file=sys.stderr)
         return 2
 
-    render_token_files(repo, "{base}", base)
+    render_token_files(repo, RENDER_DIRS, "{base}", base)
 
     decisions: list[dict[str, Any]] = []
     if base_arg is not None:
@@ -114,10 +131,8 @@ def cmd_init(repo: Path, pack: str, base_arg: str | None) -> int:
         decisions.append(
             {
                 "id": "PH-01",
-                "status": "decided",
+                "status": "proposed",
                 "outcome": base,
-                "decided_on": dt.date.today().isoformat(),
-                "decided_by": "standards-governance-team",
                 "source": "enterprise",
                 "odr": odr_rel,
             }
@@ -163,7 +178,7 @@ def cmd_rebase(repo: Path, new_base: str) -> int:
 
     lock = yaml.safe_load(lock_path.read_text(encoding="utf-8"))
     old_base = lock["base"]
-    render_token_files(repo, old_base, new_base)
+    render_token_files(repo, REBASE_DIRS, old_base, new_base)
 
     decisions_path = repo / "governance" / "decisions.yaml"
     if decisions_path.is_file():
@@ -201,11 +216,26 @@ def cmd_selftest(repo: Path) -> int:
             if not (copy_dir / "governance" / "template.lock").is_file():
                 print(f"FAIL: template.lock missing after init for pack={pack}", file=sys.stderr)
                 return 1
+            ci_script = copy_dir / "scripts" / "ci-run"
+            if ci_script.is_file():
+                ci_res = subprocess.run(
+                    ["bash", str(ci_script), str(copy_dir)],
+                    capture_output=True,
+                    text=True,
+                )
+                if ci_res.returncode != 0:
+                    print(f"FAIL: selftest CI failed for pack={pack}:\n{ci_res.stderr}", file=sys.stderr)
+                    return ci_res.returncode
 
-    print(
+    summary = (
         "Repository is not initialized (no governance/template.lock). "
         "Template self-test passed. Next step: run 'onto-gov init --pack <pack>'."
     )
+    print(summary)
+    summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_file:
+        with open(summary_file, "a", encoding="utf-8") as fh:
+            fh.write(summary + "\n")
     return 0
 
 
@@ -215,6 +245,7 @@ def cmd_decisions_check(repo: Path) -> int:
     if catalog is None or decisions_data is None:
         return 2
 
+    value_types = load_value_types_overlay(repo)
     catalog_by_id = {r["id"]: r for r in catalog.get("records", [])}
     errors: list[str] = []
 
@@ -223,16 +254,21 @@ def cmd_decisions_check(repo: Path) -> int:
         if rec_id not in catalog_by_id:
             errors.append(f"Unknown decision id: {rec_id}")
             continue
-        if entry.get("status") == "decided":
+        status = entry.get("status")
+        if status in ("decided", "proposed"):
             odr = entry.get("odr")
             if not odr or not (repo / odr).is_file():
                 errors.append(f"Decision {rec_id} is missing ODR file: {odr}")
             rec = catalog_by_id[rec_id]
-            vtype = rec.get("value_type", "free-text")
+            vt_override = value_types.get(rec_id, {})
+            vtype = vt_override.get("value_type", rec.get("value_type", "free-text"))
+            allowed = vt_override.get("allowed_values", rec.get("allowed_values", []))
             outcome = entry.get("outcome")
             if vtype == "iri" and (not isinstance(outcome, str) or not is_valid_base_iri(outcome)):
                 errors.append(f"Decision {rec_id} outcome must be an https IRI ending with '/': {outcome}")
-            if vtype == "enum" and outcome not in rec.get("allowed_values", []):
+            if vtype == "integer" and not isinstance(outcome, int):
+                errors.append(f"Decision {rec_id} outcome must be an integer: {outcome}")
+            if vtype == "enum" and outcome not in allowed:
                 errors.append(f"Decision {rec_id} outcome '{outcome}' not in allowed_values")
 
     if errors:
@@ -243,7 +279,7 @@ def cmd_decisions_check(repo: Path) -> int:
     return 0
 
 
-def cmd_phase_check(repo: Path, phase: str, stage: int | None) -> int:
+def cmd_phase_check(repo: Path, phase: str, stage: int | None, open_work_items: bool = True) -> int:
     catalog = load_catalog(repo)
     if catalog is None:
         return 2
@@ -275,8 +311,28 @@ def cmd_phase_check(repo: Path, phase: str, stage: int | None) -> int:
 
     if missing:
         print(f"FAIL: phase {phase} gate has {len(missing)} missing decision(s):", file=sys.stderr)
+        wi_dir = repo / "governance" / "work-items"
+        if open_work_items:
+            wi_dir.mkdir(parents=True, exist_ok=True)
         for rec in missing:
             print(f"  - [{rec['criticality']}] {rec['id']}: {rec['title']}", file=sys.stderr)
+            if open_work_items:
+                wi_path = wi_dir / f"WI-DECISION-{rec['id']}.yaml"
+                wi_path.write_text(
+                    yaml.safe_dump(
+                        {
+                            "format": "work-item/1",
+                            "id": f"WI-DECISION-{rec['id']}",
+                            "kind": "decision",
+                            "decision_id": rec["id"],
+                            "criticality": rec["criticality"],
+                            "status": "open",
+                            "opened_on": dt.date.today().isoformat(),
+                        },
+                        sort_keys=False,
+                    ),
+                    encoding="utf-8",
+                )
         return 1
 
     print(f"OK: phase {phase} gate passed.")
@@ -325,6 +381,15 @@ def cmd_config_validate(repo: Path) -> int:
         print("FAIL: unknown governance-parameters format.", file=sys.stderr)
         return 2
     print("OK: governance-parameters.yaml is valid.")
+    return 0
+
+
+def cmd_param_check(repo: Path, param_id: str) -> int:
+    value, warning = read_parameter(repo, param_id)
+    if warning:
+        print(warning)
+        return 0
+    print(f"OK: {param_id} = {value}")
     return 0
 
 
@@ -410,8 +475,8 @@ def is_valid_base_iri(value: str) -> bool:
     return value.startswith("https://") and value.endswith("/") and len(value) > len("https:///")
 
 
-def render_token_files(repo: Path, old_token: str, new_value: str) -> None:
-    for rel_dir in RENDER_DIRS:
+def render_token_files(repo: Path, dirs: tuple[str, ...], old_token: str, new_value: str) -> None:
+    for rel_dir in dirs:
         target_dir = repo / rel_dir
         if not target_dir.is_dir():
             continue
@@ -452,7 +517,7 @@ def write_template_lock(repo: Path, pack: str, base: str) -> None:
 
 
 def is_stage1_gate_passed(repo: Path) -> bool:
-    return cmd_phase_check(repo, "0", 1) == 0
+    return cmd_phase_check(repo, "0", 1, open_work_items=False) == 0
 
 
 def create_odr_file(repo: Path, title: str, status: str = "proposed") -> str:
@@ -481,6 +546,15 @@ def load_catalog(repo: Path) -> dict[str, Any] | None:
         print("FAIL: unknown decision-catalog format.", file=sys.stderr)
         return None
     return data
+
+
+def load_value_types_overlay(repo: Path) -> dict[str, dict[str, Any]]:
+    path = repo / "governance" / "catalog" / "decision-value-types.yaml"
+    if path.is_file():
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        if isinstance(data, dict):
+            return data.get("records", {}) or {}
+    return {}
 
 
 def load_decisions_file(repo: Path, allow_missing: bool = False) -> dict[str, Any] | None:

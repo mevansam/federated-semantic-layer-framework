@@ -22,6 +22,7 @@ def _copy_template(tmp_path: Path) -> Path:
 
 
 def test_ci_workflows_exist_and_are_valid_yaml() -> None:
+    """Verify PR, integration, and release workflows exist and are valid YAML."""
     for name in ("pr.yml", "integration.yml", "release.yml"):
         wf = ROOT / ".github" / "workflows" / name
         assert wf.is_file(), f"Missing workflow: {name}"
@@ -30,10 +31,10 @@ def test_ci_workflows_exist_and_are_valid_yaml() -> None:
 
 
 def test_ci_req_dist_5_uninitialized_then_initialized(tmp_path: Path) -> None:
+    """Acceptance condition: without template.lock CI runs only selftest; after init CI runs full pipeline including P-20 (REQ-DIST-5, REQ-CFG-5)."""
     repo = _copy_template(tmp_path)
     assert not (repo / "governance" / "template.lock").exists()
 
-    # Without template.lock: runs selftest only, does not modify repo, names onto-gov init
     before = subprocess.run(
         ["bash", str(repo / "scripts" / "ci-run"), str(repo)],
         capture_output=True,
@@ -43,7 +44,6 @@ def test_ci_req_dist_5_uninitialized_then_initialized(tmp_path: Path) -> None:
     assert not (repo / "governance" / "template.lock").exists()
     assert "onto-gov init" in before.stdout
 
-    # After onto-gov init --pack none: runs full pipeline and passes on an empty model
     subprocess.run(
         ["onto-gov", "--repo", str(repo), "init", "--pack", "none"],
         capture_output=True,
@@ -56,4 +56,5 @@ def test_ci_req_dist_5_uninitialized_then_initialized(tmp_path: Path) -> None:
         text=True,
         check=True,
     )
+    assert "P-20" in after.stdout and "undecided" in after.stdout.lower()
     assert "Full pipeline passed." in after.stdout

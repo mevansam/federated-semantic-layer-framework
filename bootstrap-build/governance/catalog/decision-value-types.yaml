@@ -3,3 +3,18 @@ records:
   PH-01:
     value_type: iri
     allowed_values: []
+  P-08:
+    value_type: duration
+    allowed_values: []
+  P-09:
+    value_type: duration
+    allowed_values: []
+  P-10:
+    value_type: integer
+    allowed_values: []
+  P-16:
+    value_type: integer
+    allowed_values: []
+  P-20:
+    value_type: free-text
+    allowed_values: []
